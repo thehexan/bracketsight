@@ -236,6 +236,15 @@
     padding-right: 10px;
   }
 }
+/* Small phones: the menu still fits on one line down to 360 pixels. */
+@media (max-width: 389px) {
+  .site-header nav {
+    column-gap: 4px;
+  }
+  .site-header nav a {
+    font-size: 14px;
+  }
+}
 /* A phone on its side: drawing left, instruction and buttons right */
 @media (max-width: 1023px) and (max-height: 500px) and (orientation: landscape) {
   .stage,

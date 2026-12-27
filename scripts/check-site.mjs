@@ -125,6 +125,9 @@ for (const f of files.filter((x) => x.endsWith('.html'))) {
     if (w[k] > budget[k] * KB) errors.push(`${f}: ${k} is ${(w[k] / KB).toFixed(1)} KB, over ${budget[k]} KB`);
   if (/<img(?![^>]*\bwidth=)/.test(html)) errors.push(`${f}: image without a width`);
 }
+// Every address in both sitemaps is the same.
+if (readFileSync(join(dist, 'sitemap.txt'), 'utf8').trim() !== listed.map((p) => site + p).join('\n'))
+  errors.push('sitemap.txt and sitemap.xml are different');
 for (const f of files.filter((x) => /^og.*\.png$/.test(x)))
   if (statSync(join(dist, f)).size > 150 * KB) errors.push(`${f} is over 150 KB`);
 if (!/aboutads\.info/.test(readFileSync(join(dist, 'privacy-policy/index.html'), 'utf8')))
@@ -134,7 +137,8 @@ if (!/aboutads\.info/.test(readFileSync(join(dist, 'privacy-policy/index.html'),
 for (const line of readFileSync(join(dist, '_redirects'), 'utf8').split('\n')) {
   if (!line.startsWith('/')) continue;
   const [from, to] = line.split(/\s+/);
-  if (!pages.has(to)) errors.push(`_redirects sends ${from} to ${to}, which does not exist`);
+  if (!pages.has(to) && !existsSync(join(dist, to)))
+    errors.push(`_redirects sends ${from} to ${to}, which does not exist`);
   if (pages.has(from)) errors.push(`_redirects hides the page ${from}`);
 }
 
@@ -145,6 +149,9 @@ for (const [file, part] of [
   ['_astro/.htaccess', 'immutable'],
   ['report/.htaccess', "script-src 'self';"],
   ['ads.txt', publisher],
+  ['sitemap.txt', `${site}/stick-drift-test/`],
+  ['.well-known/security.txt', 'Contact: mailto:'],
+  ['robots.txt', `Sitemap: ${site}/sitemap.xml`],
 ])
   if (!existsSync(join(dist, file)) || !readFileSync(join(dist, file), 'utf8').includes(part))
     errors.push(`${file} is missing, or has no "${part}"`);

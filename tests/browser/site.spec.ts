@@ -30,6 +30,74 @@ for (const path of paths) {
   });
 }
 
+test('nothing on any page moves when the fonts arrive late', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium reports layout shifts');
+  test.setTimeout(120_000);
+  for (const [width, height] of [
+    [390, 844],
+    [768, 1024],
+    [1350, 940],
+    [1920, 1080],
+  ] as const) {
+    const context = await browser.newContext({ viewport: { width, height }, baseURL: 'http://localhost:4322' });
+    await context.route('**/*.woff2', async (route) => {
+      await new Promise((r) => setTimeout(r, 250));
+      await route.continue();
+    });
+    await context.addInitScript(() => {
+      const shifts = ((window as unknown as { shifts: number[] }).shifts = []) as number[];
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) shifts.push((e as unknown as { value: number }).value);
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    for (const path of paths) {
+      const page = await context.newPage();
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(80);
+      const total = await page.evaluate(() =>
+        (window as unknown as { shifts: number[] }).shifts.reduce((a, b) => a + b, 0),
+      );
+      expect.soft(total, `${path} at ${width}px`).toBeLessThan(0.05);
+      await page.close();
+    }
+    await context.close();
+  }
+});
+test('the menu fits on one line on every phone from 360 pixels', async ({ page }) => {
+  for (const width of [360, 375, 390, 412, 430]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const tops = await page
+      .locator('.site-header nav a')
+      .evaluateAll((l) => l.map((a) => a.getBoundingClientRect().top));
+    expect(new Set(tops.map(Math.round)).size, `${width}px`).toBe(1);
+  }
+});
+test('answers at the addresses that search engines and programs ask for', async ({ request }) => {
+  for (const [path, type, part] of [
+    ['/ads.txt', 'text/plain', 'google.com, pub-2801570923331123, DIRECT, f08c47fec0942fa0'],
+    ['/robots.txt', 'text/plain', 'Sitemap: https://bracketsight.com/sitemap.xml'],
+    ['/sitemap.xml', 'application/xml', '<loc>https://bracketsight.com/stick-drift-test/</loc>'],
+    ['/sitemap.txt', 'text/plain', 'https://bracketsight.com/stick-drift-test/'],
+    ['/llms.txt', 'text/plain', '# BracketSight'],
+    ['/.well-known/security.txt', 'text/plain', 'Contact: mailto:info@bracketsight.com'],
+    ['/site.webmanifest', 'application/manifest+json', '"icons"'],
+    ['/favicon.ico', 'image/', ''],
+    ['/apple-touch-icon.png', 'image/png', ''],
+  ] as const) {
+    const r = await request.get(path);
+    expect(r.status(), path).toBe(200);
+    expect(r.headers()['content-type'], path).toContain(type);
+    if (part) expect(await r.text(), path).toContain(part);
+  }
+  for (const guess of ['/sitemap', '/sitemap_index.xml', '/sitemap-index.xml']) {
+    const r = await request.get(guess, { maxRedirects: 0 });
+    expect([r.status(), r.headers()['location']], guess).toEqual([301, '/sitemap.xml']);
+  }
+});
+
 const move = (page: Page, axes: number[]) =>
   page.evaluate((a) => {
     window.pad!.axes = a;

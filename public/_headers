@@ -2,6 +2,7 @@
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src https:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
   # Browsers always ask again. Hostinger's servers near the visitor may answer for ten minutes.
   Cache-Control: public, max-age=0, s-maxage=600, must-revalidate
+  Strict-Transport-Security: max-age=2592000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: gamepad=(self), hid=(self), camera=(), microphone=(), geolocation=()
@@ -21,3 +22,15 @@
 /sw.js
   ! Cache-Control
   Cache-Control: no-cache
+
+/favicon.ico
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/icon.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/apple-touch-icon.png
+  ! Cache-Control
+  Cache-Control: public, max-age=604800

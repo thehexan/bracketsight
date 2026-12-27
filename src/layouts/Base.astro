@@ -3,6 +3,7 @@ import '../styles/index.css';
 import Mark from '../components/Mark.astro';
 import displayFont from '../assets/red-hat-display.woff2?url';
 import textFont from '../assets/red-hat-text.woff2?url';
+import theme from '../../public/theme.js?raw';
 import owner from '../data/owner.json';
 import { loadsAds, publisher } from '../data/adsense.ts';
 import { getPage, isProduction, pages, shareImage } from '../data/pages.ts';
@@ -123,12 +124,14 @@ const ownPicture = shareImage(page) !== '/og.png';
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#FF7538" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
-    <script is:inline src="/theme.js"></script>
+    {/* Part of the page, so that nothing waits for it. The strict pages allow no inline script and load the file. */}
+    {page.kind === 'utility' ? <script is:inline src="/theme.js" /> : <script is:inline set:html={theme} />}
     {loadsAds(page) && (
       <script
         is:inline

@@ -37,6 +37,15 @@ button:disabled {
   text-decoration: none;
   cursor: default;
 }
+/* The theme button needs a script. Its room is kept, so that the menu does not move when it appears. */
+button[data-theme-toggle][hidden] {
+  display: inline-flex !important;
+  visibility: hidden;
+}
+[data-theme-name] {
+  min-width: 2.7em;
+  text-align: right;
+}
 button.quiet {
   gap: 0.3em;
   border-color: transparent;

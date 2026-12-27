@@ -215,6 +215,22 @@ progress::-moz-progress-bar {
 [data-state='testing'] .stage {
   grid-template-rows: 1fr auto auto 1fr auto;
 }
+/* Between a phone and a wide screen, two labels do not fit side by side in every font. */
+@media (min-width: 901px) {
+  :is([data-state='waiting'], [data-state='disconnected']) .tool-action {
+    min-height: 144px;
+    align-items: flex-start;
+  }
+  :is([data-state='waiting'], [data-state='disconnected']) .tool-action > button {
+    white-space: nowrap;
+  }
+}
+@media (min-width: 901px) and (max-width: 1439px) {
+  :is([data-state='waiting'], [data-state='disconnected']) .tool-action {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+}
 /* The instruction is the headline now, so it leaves its card. */
 [data-state='testing'] .status {
   background: none;

@@ -1,4 +1,4 @@
-// Runs Lighthouse on every tool and guide page, phone profile, and fails when the middle run misses a goal in section 19.
+// Runs Lighthouse on every tool and guide page, phone and desktop profile, and fails when the middle run misses a goal in section 19.
 // Usage: node scripts/check-speed.mjs [runs]. Needs `npm run build` and Playwright's Chromium.
 import { spawn } from 'node:child_process';
 import { chromium } from '@playwright/test';
@@ -12,12 +12,18 @@ const DEBUG = 9399;
 /** Simulated connections. None of them stands for a country. */
 const networks = {
   'slow 4G': { rttMs: 150, throughputKbps: 1638.4, cpuSlowdownMultiplier: 4 },
+  desktop: { rttMs: 40, throughputKbps: 10240, cpuSlowdownMultiplier: 1 },
   ...(process.env.ALL_NETWORKS
     ? {
         broadband: { rttMs: 40, throughputKbps: 10240, cpuSlowdownMultiplier: 4 },
         'very slow, 300 ms away': { rttMs: 300, throughputKbps: 700, cpuSlowdownMultiplier: 4 },
       }
     : {}),
+};
+/** A phone can look steady while a wide screen jumps, so both are measured. */
+const DESKTOP = {
+  formFactor: 'desktop',
+  screenEmulation: { mobile: false, width: 1350, height: 940, deviceScaleFactor: 1, disabled: false },
 };
 const middle = (v) => [...v].sort((a, b) => a - b)[v.length >> 1];
 const server = spawn('node', ['scripts/serve.mjs'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
@@ -40,6 +46,7 @@ try {
           port: DEBUG,
           logLevel: 'error',
           throttling,
+          ...(network === 'desktop' ? DESKTOP : {}),
           onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
         });
         const a = lhr.audits;
@@ -65,9 +72,9 @@ try {
       console.log(
         `${network} | ${path} | performance ${m.performance} | LCP ${(m.lcp / 1000).toFixed(2)} s | CLS ${m.cls.toFixed(3)} | blocking ${Math.round(m.tbt)} ms | accessibility ${m.accessibility} | best practices ${m.practices} | SEO problems: ${all[0].seo.join(', ') || 'none'}`,
       );
-      if (network !== 'slow 4G') continue;
+      if (network !== 'slow 4G' && network !== 'desktop') continue;
       const need = (ok, what) => {
-        if (!ok) errors.push(`${path}: ${what}`);
+        if (!ok) errors.push(`${path} on ${network}: ${what}`);
       };
       need(m.performance >= 95, `performance is ${m.performance}`);
       need(m.lcp <= 2000, `LCP is ${Math.round(m.lcp)} ms`);

@@ -10,22 +10,57 @@
   font-weight: 400 700;
   font-display: swap;
 }
-/* Arial, resized to match, so text does not jump when the fonts arrive. */
+/* For long reading text: used if it is ready at once, and never swapped in later, so paragraphs cannot move. */
+@font-face {
+  font-family: 'Red Hat Text Steady';
+  src: url('../assets/red-hat-text.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: optional;
+}
+/* Arial, resized for each weight to match the real fonts, so that no line breaks differently when they arrive. */
 @font-face {
   font-family: 'Display Fallback';
-  src: local('Arial Bold'), local('Liberation Sans Bold');
-  font-weight: 700 900;
-  size-adjust: 97.7%;
-  ascent-override: 104.2%;
-  descent-override: 31.2%;
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold');
+  font-weight: 700 800;
+  size-adjust: 97.5%;
+  ascent-override: 104.4%;
+  descent-override: 31.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Display Fallback';
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold');
+  font-weight: 900;
+  size-adjust: 103.3%;
+  ascent-override: 98.5%;
+  descent-override: 29.5%;
   line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Text Fallback';
-  src: local('Arial'), local('Liberation Sans');
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  font-weight: 400;
   size-adjust: 100%;
   ascent-override: 101.8%;
   descent-override: 30.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Text Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  font-weight: 500;
+  size-adjust: 101.8%;
+  ascent-override: 100%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Text Fallback';
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Roboto Bold');
+  font-weight: 700;
+  size-adjust: 102%;
+  ascent-override: 99.8%;
+  descent-override: 29.9%;
   line-gap-override: 0%;
 }
 :root {

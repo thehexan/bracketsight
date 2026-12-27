@@ -15,6 +15,7 @@ const types = {
   '.xml': 'application/xml',
   '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
+  '.ico': 'image/x-icon',
 };
 const rules = readHeaders(readFileSync('dist/_headers', 'utf8')).map((h) => ({
   prefix: h.path.replace(/\*$/, ''),

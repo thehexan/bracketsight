@@ -5,3 +5,9 @@
 /contact-us/ /contact/ 301
 /terms-and-conditions /terms/ 301
 /terms-and-conditions/ /terms/ 301
+# Addresses that people and programs guess
+/sitemap /sitemap.xml 301
+/sitemap_index.xml /sitemap.xml 301
+/sitemap-index.xml /sitemap.xml 301
+/security.txt /.well-known/security.txt 301
+/apple-touch-icon-precomposed.png /apple-touch-icon.png 301

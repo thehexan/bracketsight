@@ -1,15 +1,33 @@
 // Draws the PNG icons and social image from the site itself. Needs `npm run preview` running.
 import { chromium } from '@playwright/test';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const executablePath = process.env.CHROMIUM_PATH;
 const browser = await chromium.launch(executablePath ? { executablePath } : {});
 const page = await browser.newPage({ colorScheme: 'light', bypassCSP: true });
 const icon = readFileSync('public/icon.svg', 'utf8');
-for (const size of [180, 192, 512]) {
+for (const [size, name] of [
+  [180, 'apple-touch-icon'],
+  [192, 'icon-192'],
+  [512, 'icon-512'],
+]) {
   await page.setViewportSize({ width: size, height: size });
   await page.setContent(`<body style="margin:0;background:#ff7538;display:grid">${icon}`);
-  await page.screenshot({ path: `public/icon-${size}.png` });
+  await page.screenshot({ path: `public/${name}.png` });
 }
+// Some programs ask for this address whatever the page says. An .ico file may simply hold a PNG.
+await page.setViewportSize({ width: 48, height: 48 });
+await page.setContent(`<body style="margin:0;display:grid">${icon}`);
+const png = await page.screenshot({ omitBackground: true });
+const head = Buffer.alloc(22);
+head.writeUInt16LE(1, 2); // an icon
+head.writeUInt16LE(1, 4); // holding one picture
+head.writeUInt8(48, 6);
+head.writeUInt8(48, 7);
+head.writeUInt16LE(1, 10);
+head.writeUInt16LE(32, 12);
+head.writeUInt32LE(png.length, 14);
+head.writeUInt32LE(22, 18);
+writeFileSync('public/favicon.ico', Buffer.concat([head, png]));
 await page.setViewportSize({ width: 1200, height: 630 });
 /** One picture for the site and one for each tool page, with that page's own drawing. */
 const pictures = {

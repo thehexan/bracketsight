@@ -63,7 +63,7 @@ test('a page that was opened once works after the server is gone', async ({ page
         if (!(await caches.has('bs-pages'))) return [];
         return (await (await caches.open('bs-pages')).keys()).map((r) => new URL(r.url).pathname);
       });
-    await expect.poll(kept).toEqual(expect.arrayContaining(['/offline/', '/stick-drift-test/', '/theme.js']));
+    await expect.poll(kept).toEqual(expect.arrayContaining(['/offline/', '/stick-drift-test/']));
     await expect.poll(async () => (await kept()).filter((p) => /_astro.*\.js$/.test(p)).length).toBeGreaterThan(1);
   } finally {
     const gone = once(server, 'exit');

@@ -29,6 +29,19 @@ for (const [from, to] of [
     errors.push(`${from} from the earlier site does not lead to ${to}`);
 }
 
+for (const [path, part] of [
+  ['/ads.txt', 'google.com, pub-'],
+  ['/sitemap.txt', 'https://bracketsight.com/stick-drift-test/'],
+  ['/llms.txt', '# BracketSight'],
+  ['/.well-known/security.txt', 'Contact: '],
+  ['/site.webmanifest', 'icons'],
+  ['/favicon.ico', ''],
+  ['/apple-touch-icon.png', ''],
+]) {
+  const r = await get(path);
+  if (r.status !== 200 || !(await r.text()).includes(part)) errors.push(`${path} is missing or wrong (${r.status})`);
+}
+
 const wrong = await get('/this-page-does-not-exist/');
 if (wrong.status !== 404) errors.push(`a wrong address answered ${wrong.status}, not 404`);
 
@@ -67,4 +80,6 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log(`${paths.length} pages, the 404 page, robots.txt, 6 crawler names and the security headers are in order.`);
+console.log(
+  `${paths.length} pages, the 404 page, robots.txt, ads.txt, both sitemaps, icons, 6 crawler names and the security headers are in order.`,
+);

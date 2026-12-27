@@ -46,6 +46,7 @@ AddDefaultCharset utf-8
 <IfModule mod_mime.c>
   AddType application/manifest+json .webmanifest
   AddType font/woff2 .woff2
+  AddType image/x-icon .ico
   AddType text/javascript .js
 </IfModule>
 <IfModule mod_rewrite.c>
