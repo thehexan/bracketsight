@@ -25,8 +25,8 @@ for (const line of readFileSync('dist/_headers', 'utf8').split('\n')) {
 }
 createServer((req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
-  let file = join('dist', path),
-    status = 200;
+  let file = join('dist', path);
+  let status = 200;
   if (existsSync(file) && statSync(file).isDirectory()) {
     if (!path.endsWith('/')) {
       res.writeHead(308, { Location: `${path}/` }).end();

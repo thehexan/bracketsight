@@ -1,11 +1,11 @@
 import { sources } from '../data/sources.ts';
-import { compareCosts, route, type Case, type Costs, type Family, type Problem } from './engine/repair.ts';
-import { worstStick } from './engine/verdict.ts';
-import { el, link, stickName, table, when } from './dom';
-import { list } from './history';
-import { price } from './price.ts';
-import { advise } from './repair-text.ts';
-import { verdictWords } from './report';
+import { compareCosts, route, type Case, type Costs, type Family, type Problem } from '../lib/engine/repair.ts';
+import { worstStick } from '../lib/engine/verdict.ts';
+import { el, link, stickName, table, when } from '../lib/view/dom.ts';
+import { list } from '../lib/storage/history.ts';
+import { price } from '../lib/engine/price.ts';
+import { advise } from '../lib/view/repair-text.ts';
+import { verdictWords } from '../lib/view/report.ts';
 
 const costNames: Record<keyof Costs, string> = {
   clean: 'Clean it yourself',
@@ -15,10 +15,10 @@ const costNames: Record<keyof Costs, string> = {
 };
 
 function mount(form: HTMLFormElement) {
-  const out = document.querySelector<HTMLElement>('[data-route]')!,
-    from = document.querySelector<HTMLElement>('[data-from]')!;
-  const costs = document.querySelector<HTMLFormElement>('[data-costs]')!,
-    costOut = document.querySelector<HTMLElement>('[data-cost-result]')!;
+  const out = document.querySelector<HTMLElement>('[data-route]')!;
+  const from = document.querySelector<HTMLElement>('[data-from]')!;
+  const costs = document.querySelector<HTMLFormElement>('[data-costs]')!;
+  const costOut = document.querySelector<HTMLElement>('[data-cost-result]')!;
   const value = (name: string) => String(new FormData(form).get(name) ?? '');
 
   function draw() {
@@ -29,8 +29,8 @@ function mount(form: HTMLFormElement) {
       done: value('done'),
       skill: value('skill'),
     } as Case;
-    const r = route(c),
-      a = advise(r.action, c);
+    const r = route(c);
+    const a = advise(r.action, c);
     out.replaceChildren(el('p', 'Do this next', 'route-label'), el('h2', a.title), el('p', a.why));
     const ol = el('ol');
     ol.append(...a.steps.map((s) => el('li', s)));
@@ -55,10 +55,10 @@ function mount(form: HTMLFormElement) {
     }
   }
   function drawCosts() {
-    const data = new FormData(costs),
-      c = Object.fromEntries(
-        (Object.keys(costNames) as (keyof Costs)[]).map((k) => [k, price(String(data.get(k) ?? ''))]),
-      ) as Costs;
+    const data = new FormData(costs);
+    const c = Object.fromEntries(
+      (Object.keys(costNames) as (keyof Costs)[]).map((k) => [k, price(String(data.get(k) ?? ''))]),
+    ) as Costs;
     let wrong = false;
     for (const input of costs.querySelectorAll('input')) {
       const bad = input.value.trim() !== '' && price(input.value) === null;

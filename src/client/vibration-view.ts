@@ -1,4 +1,4 @@
-import { button, el, link } from './dom';
+import { button, el, link } from '../lib/view/dom.ts';
 import {
   PULSE_MS,
   STEPS,
@@ -8,7 +8,7 @@ import {
   type Effect,
   type Felt,
   type Motor,
-} from './engine/vibration.ts';
+} from '../lib/engine/vibration.ts';
 
 type Actuator = { playEffect(type: 'dual-rumble', params: Effect): Promise<string>; reset?(): Promise<string> };
 type Rumbling = Gamepad & { vibrationActuator?: Actuator | null };
@@ -16,16 +16,16 @@ const words: Record<Motor, string> = { strong: 'low, heavy', weak: 'high, light'
 
 function mount(root: HTMLElement) {
   const $ = <T extends Element = HTMLElement>(n: string) => root.querySelector<T>(`[data-${n}]`)!;
-  const title = $('title'),
-    detail = $('detail'),
-    step = $('step'),
-    answersBox = $('answers'),
-    results = $('results');
-  const action = $<HTMLButtonElement>('action'),
-    second = $<HTMLButtonElement>('second');
-  let index: number | null = null,
-    answers: Answers = {},
-    run = 0;
+  const title = $('title');
+  const detail = $('detail');
+  const step = $('step');
+  const answersBox = $('answers');
+  const results = $('results');
+  const action = $<HTMLButtonElement>('action');
+  const second = $<HTMLButtonElement>('second');
+  let index: number | null = null;
+  let answers: Answers = {};
+  let run = 0;
   let onAction = () => {};
   const say = (a: string, b: string) => {
     title.textContent = a;
@@ -148,8 +148,8 @@ function mount(root: HTMLElement) {
   function finish() {
     quiet();
     step.hidden = answersBox.hidden = second.hidden = true;
-    const f = judge(answers),
-      box = el('div', '', `finding ${f.tone}`);
+    const f = judge(answers);
+    const box = el('div', '', `finding ${f.tone}`);
     box.append(el('h3', f.title), el('p', f.advice));
     results.replaceChildren(el('h2', 'Vibration result'), box);
     if (answers.strong && answers.weak)

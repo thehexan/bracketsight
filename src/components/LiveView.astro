@@ -1,24 +1,28 @@
 ---
 import Controller from './Controller.astro';
-import { distance, format } from '../lib/dial';
-import { good, worn } from '../data/example';
-import { isProduction } from '../data/pages';
+import { distance, format } from '../lib/view/dial.ts';
+import { good, worn } from '../data/example.ts';
+import { isProduction } from '../data/pages.ts';
 interface Props {
   heading: string;
   intro: string;
   tests: 'drift' | 'full';
+  /** Draws the controller with a left stick above the cross and A, B, X, Y. */
+  xbox?: boolean;
 }
-const { heading, intro, tests } = Astro.props;
+const { heading, intro, tests, xbox = false } = Astro.props;
+const layout = xbox ? 'staggered' : 'level';
+const drawing = xbox ? ({ layout, letters: ['A', 'B', 'X', 'Y'] } as const) : ({ layout } as const);
 ---
 
-<section class="tool" data-live={tests} data-state="example" aria-labelledby="tool-heading">
+<section class="tool" data-live={tests} data-state="example" data-layout={layout} aria-labelledby="tool-heading">
   <div class="stage" data-stage-box>
     <div class="tool-intro">
       <h1 id="tool-heading">{heading}</h1>
       <p class="lead">{intro}</p>
     </div>
     <div class="tool-dial">
-      <Controller live label="Drawing of a controller that follows yours" sticks={[worn, good]} />
+      <Controller live label="Drawing of a controller that follows yours" sticks={[worn, good]} {...drawing} />
     </div>
     <div class="status">
       <p class="step" data-step hidden></p>
@@ -95,5 +99,5 @@ const { heading, intro, tests } = Astro.props;
   )}
 </section>
 <script>
-  import '../lib/live-view';
+  import '../client/live/index.ts';
 </script>

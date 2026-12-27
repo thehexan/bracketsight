@@ -5,9 +5,9 @@ import { chromium } from '@playwright/test';
 import lighthouse from 'lighthouse';
 
 const paths = ['/', '/stick-drift-test/', '/fix-stick-drift/', '/controller-vibration-test/'];
-const runs = Number(process.argv[2] ?? 3),
-  PORT = 4399,
-  DEBUG = 9399;
+const runs = Number(process.argv[2] ?? 3);
+const PORT = 4399;
+const DEBUG = 9399;
 /** Simulated connections. None of them stands for a country. */
 const networks = {
   'slow 4G': { rttMs: 150, throughputKbps: 1638.4, cpuSlowdownMultiplier: 4 },

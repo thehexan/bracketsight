@@ -1,10 +1,10 @@
 ---
-import '../styles/global.css';
+import '../styles/index.css';
 import Mark from '../components/Mark.astro';
 import displayFont from '../assets/red-hat-display.woff2?url';
 import textFont from '../assets/red-hat-text.woff2?url';
 import owner from '../data/owner.json';
-import { getPage, isProduction, pages } from '../data/pages';
+import { getPage, isProduction, pages } from '../data/pages.ts';
 interface Props {
   path: string;
 }

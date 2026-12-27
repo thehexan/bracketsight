@@ -1,5 +1,5 @@
-import type { SourceKey } from '../data/sources.ts';
-import type { Action, Case, Family } from './engine/repair.ts';
+import type { SourceKey } from '../../data/sources.ts';
+import type { Action, Case, Family } from '../engine/repair.ts';
 
 export type Advice = { title: string; why: string; steps: string[]; sources: SourceKey[] };
 const sony = (f: Family) => f === 'dualsense' || f === 'edge' || f === 'dualshock4';

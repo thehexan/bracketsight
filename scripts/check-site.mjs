@@ -2,16 +2,16 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { brotliCompressSync } from 'node:zlib';
 import { join } from 'node:path';
-const dist = 'dist',
-  site = 'https://bracketsight.com',
-  production = process.env.SITE_ENV === 'production';
+const dist = 'dist';
+const site = 'https://bracketsight.com';
+const production = process.env.SITE_ENV === 'production';
 const files = readdirSync(dist, { recursive: true }).map(String);
 const errors = [];
 const hidden = ['/404/', '/offline/', '/report/'];
 const linked = new Set();
-const pages = new Map(),
-  titles = new Map(),
-  abouts = new Map();
+const pages = new Map();
+const titles = new Map();
+const abouts = new Map();
 const all = (html, re) => [...html.matchAll(re)].map((m) => m[1]);
 for (const f of files.filter((x) => x.endsWith('.html'))) {
   const html = readFileSync(join(dist, f), 'utf8');
@@ -28,8 +28,8 @@ for (const f of files.filter((x) => x.endsWith('.html'))) {
     if (!ok) errors.push(`${path}: ${msg}`);
   };
   need(all(html, /<title>([^<]+)<\/title>/g).length === 1, 'needs one title');
-  const title = (all(html, /<title>([^<]+)<\/title>/g)[0] ?? '').replace(/&#?\w+;/g, '_'),
-    about = (all(html, /<meta name="description" content="([^"]*)"/g)[0] ?? '').replace(/&#?\w+;/g, '_');
+  const title = (all(html, /<title>([^<]+)<\/title>/g)[0] ?? '').replace(/&#?\w+;/g, '_');
+  const about = (all(html, /<meta name="description" content="([^"]*)"/g)[0] ?? '').replace(/&#?\w+;/g, '_');
   need(title.length <= 65, `title is ${title.length} characters, over 65`);
   need(about.length > 20 && about.length <= 165, `description is ${about.length} characters`);
   for (const [set, text, what] of [
@@ -73,8 +73,8 @@ for (const p of pages.keys()) {
 }
 
 // Weight budgets, section 19: compressed bytes on first load, for each page.
-const KB = 1024,
-  budget = { html: 20, css: 12, js: 40, font: 30, page: 150 };
+const KB = 1024;
+const budget = { html: 20, css: 12, js: 40, font: 30, page: 150 };
 const size = (p) => {
   const b = readFileSync(join(dist, p));
   return p.endsWith('.woff2') ? b.length : brotliCompressSync(b).length;

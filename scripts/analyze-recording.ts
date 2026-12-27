@@ -1,7 +1,7 @@
 // Replays saved recordings through the current engine: node scripts/analyze-recording.ts file.json ...
 import { readFileSync } from 'node:fs';
 import { Session } from '../src/lib/engine/session.ts';
-import { unpack, type Recording } from '../src/lib/recording.ts';
+import { unpack, type Recording } from '../src/lib/storage/recording.ts';
 
 for (const file of process.argv.slice(2)) {
   const r = JSON.parse(readFileSync(file, 'utf8')) as Recording;

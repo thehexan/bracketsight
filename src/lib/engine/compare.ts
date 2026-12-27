@@ -23,8 +23,8 @@ const spikeLevel = (n: number) => (n === 0 ? 0 : n < limit.spikeCount ? 1 : 2);
 
 export function compareStick(a: StickResult, b: StickResult): StickComparison | null {
   const rows: Row[] = [];
-  const x = a.rest?.measured,
-    y = b.rest?.measured;
+  const x = a.rest?.measured;
+  const y = b.rest?.measured;
   if (x && y) {
     for (const key of ['offset', 'scatter', 'jitter'] as const)
       rows.push({ key, before: x[key], after: y[key], change: change(x[key], y[key], -1) });
@@ -36,8 +36,8 @@ export function compareStick(a: StickResult, b: StickResult): StickComparison | 
       change: Math.abs(s) < 2 ? 'same' : s < 0 ? 'improved' : 'worse',
     });
   }
-  const r = a.range?.measured,
-    q = b.range?.measured;
+  const r = a.range?.measured;
+  const q = b.range?.measured;
   if (r && q)
     rows.push({ key: 'minReach', before: r.minReach, after: q.minReach, change: change(r.minReach, q.minReach, 1) });
   if (!rows.length) return null;

@@ -1,0 +1,12 @@
+/* Space for one labeled ad. Its height is fixed, so nothing moves when an ad loads. */
+.ad {
+  margin-top: clamp(72px, 9vw, 128px);
+}
+.ad > div {
+  min-height: 300px;
+  padding-top: 12px;
+  border-block: 1px solid var(--line);
+  text-align: center;
+  font-size: 15px;
+  color: var(--ink-soft);
+}

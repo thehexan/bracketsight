@@ -1,4 +1,4 @@
-import type { Frame, Stage } from './engine/types.ts';
+import type { Frame, Stage } from '../engine/types.ts';
 /** Buttons are stored as [pressed, value]. `skips` lists frames after which the person ended a step early. */
 export type Recording = {
   format: 'bracketsight-recording';

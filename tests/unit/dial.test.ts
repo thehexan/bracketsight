@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { R, SECTORS, STICKS, distance, format, ticks, toDial, tracePath, view } from '../../src/lib/dial';
-import { good, worn } from '../../src/data/example';
-import { thresholds } from '../../src/lib/engine/thresholds';
+import { R, SECTORS, STICKS, distance, format, ticks, toDial, tracePath, view } from '../../src/lib/view/dial.ts';
+import { good, worn } from '../../src/data/example.ts';
+import { thresholds } from '../../src/lib/engine/thresholds.ts';
 
 describe('dial geometry', () => {
   it('puts a centerd stick at the center and full right at the edge', () => {
@@ -19,11 +19,12 @@ describe('dial geometry', () => {
   });
   it('moves in on a stick without changing the shape of the drawing', () => {
     const [, , fullWidth, fullHeight] = view(null);
-    for (const i of [0, 1] as const) {
-      const [x, y, w, h] = view(i);
-      expect(w / h).toBeCloseTo(fullWidth / fullHeight);
-      expect([x + w / 2, y + h / 2]).toEqual([STICKS[i].x, STICKS[i].y]);
-    }
+    for (const layout of ['level', 'staggered'] as const)
+      for (const i of [0, 1] as const) {
+        const [x, y, w, h] = view(i, layout);
+        expect(w / h).toBeCloseTo(fullWidth / fullHeight);
+        expect([x + w / 2, y + h / 2]).toEqual([STICKS[layout][i].x, STICKS[layout][i].y]);
+      }
   });
   it('starts a trace once', () =>
     expect(

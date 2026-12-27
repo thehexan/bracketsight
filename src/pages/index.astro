@@ -1,10 +1,10 @@
 ---
 import Tool from '../layouts/Tool.astro';
-import { distance, format } from '../lib/dial';
-import { Session } from '../lib/engine/session';
-import { thresholds as t } from '../lib/engine/thresholds';
-import type { Stage } from '../lib/engine/types';
-import { profiles, simulate } from '../lib/sim/simulate';
+import { distance, format } from '../lib/view/dial.ts';
+import { Session } from '../lib/engine/session.ts';
+import { thresholds as t } from '../lib/engine/thresholds.ts';
+import type { Stage } from '../lib/engine/types.ts';
+import { profiles, simulate } from '../lib/sim/simulate.ts';
 
 /* The sample is worked out by the real test engine, from two simulated controllers. */
 const stages: Stage[] = [
@@ -17,8 +17,8 @@ const measure = (name: 'offset' | 'healthy') => {
   const s = session.result.sticks[0]!;
   return { ...s.rest!.measured!, points: s.rest!.points!, reach: s.range!.measured!.minReach };
 };
-const before = measure('offset'),
-  after = measure('healthy');
+const before = measure('offset');
+const after = measure('healthy');
 const SCALE = 1480;
 const samples = [
   { name: 'Worn stick', at: before, good: false, text: 'rests off center' },

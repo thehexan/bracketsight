@@ -1,0 +1,39 @@
+/* Buttons, and links that act as buttons */
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 8px 28px;
+  border: 2px solid var(--key);
+  border-radius: 28px;
+  background: transparent;
+  color: var(--ink);
+  font: 700 17px/1.2 var(--text);
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover,
+.button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+button.primary,
+.button.primary {
+  background: var(--key);
+  color: var(--on-key);
+}
+button:disabled {
+  border-color: var(--control-line);
+  color: var(--ink-soft);
+  text-decoration: none;
+  cursor: default;
+}
+button.quiet {
+  gap: 0.3em;
+  border-color: transparent;
+  padding-inline: 0;
+  font-weight: 500;
+  min-height: 44px;
+}

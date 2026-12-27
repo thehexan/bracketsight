@@ -1,0 +1,75 @@
+/* The controller drawing */
+.pad {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1000 / 690;
+  border-radius: 32px;
+}
+.stick:focus {
+  outline: none;
+}
+.stick:focus-visible .rim {
+  stroke: #fff;
+  stroke-width: 9;
+}
+[data-dial] {
+  touch-action: none;
+  cursor: grab;
+}
+[data-dial]:active {
+  cursor: grabbing;
+}
+[data-state='live'] [data-dial],
+[data-state='testing'] [data-dial],
+[data-state='result'] [data-dial] {
+  cursor: default;
+}
+.key.lit {
+  fill: var(--hot);
+}
+/* The shoulders and triggers sit on the orange field, so they light up white. */
+.key.lit:is([data-button='4'], [data-button='5'], [data-button='6'], [data-button='7']) {
+  fill: #fff;
+}
+.cap-edge {
+  fill: none;
+  stroke: #8a6f60;
+  stroke-width: 2.5;
+}
+.cap-edge.lit {
+  stroke: var(--hot);
+  stroke-width: 7;
+}
+.reached {
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 6;
+}
+.target {
+  fill: var(--hot);
+}
+.cross {
+  fill: none;
+  stroke: #dbcbc1;
+  stroke-width: 1;
+}
+.trace {
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.dot {
+  fill: #fff;
+}
+
+.letter {
+  font: 800 28px var(--display);
+  text-anchor: middle;
+  fill: #fff;
+  pointer-events: none;
+}
+.key.lit + .letter {
+  fill: #1f130d;
+}

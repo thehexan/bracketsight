@@ -1,7 +1,7 @@
 (function () {
-  var root = document.documentElement,
-    key = 'bs-theme',
-    saved = null;
+  var root = document.documentElement;
+  var key = 'bs-theme';
+  var saved = null;
   try {
     saved = localStorage.getItem(key);
   } catch (e) {}

@@ -1,17 +1,17 @@
 /** Draws one saved result, or two side by side. Used under a test and on /report/. */
-import { compareSessions, type Change, type Row as ChangeRow } from './engine/compare.ts';
-import { explain, type Finding } from './engine/advice.ts';
-import { TRIGGERS } from './engine/buttons.ts';
-import { buttonNames } from './engine/names.ts';
-import { suggestedDeadzone } from './engine/rest.ts';
-import { stickVerdict, type Verdict } from './engine/verdict.ts';
-import type { SessionResult, StickResult } from './engine/session.ts';
-import { thresholds as t } from './engine/thresholds.ts';
-import { format } from './dial';
-import { el, stickName, table, when, whenExactly, type Row } from './dom';
-import type { Entry } from './history';
-import { closeUp, closeUpReach, outline } from './plot';
-import type { Saved } from './share.ts';
+import { compareSessions, type Change, type Row as ChangeRow } from '../engine/compare.ts';
+import { explain, type Finding } from '../engine/advice.ts';
+import { TRIGGERS } from '../engine/buttons.ts';
+import { buttonNames } from '../engine/names.ts';
+import { suggestedDeadzone } from '../engine/rest.ts';
+import { stickVerdict, type Verdict } from '../engine/verdict.ts';
+import type { SessionResult, StickResult } from '../engine/session.ts';
+import { thresholds as t } from '../engine/thresholds.ts';
+import { format } from './dial.ts';
+import { el, stickName, table, when, whenExactly, type Row } from './dom.ts';
+import type { Entry } from '../storage/history.ts';
+import { closeUp, closeUpReach, outline } from './plot.ts';
+import type { Saved } from '../storage/share.ts';
 
 export const verdictWords: Record<Verdict, string> = {
   healthy: 'looks healthy',
@@ -206,8 +206,8 @@ export function renderComparison(root: HTMLElement, before: Saved, after: Saved)
   root.append(el('p', comparisonHeadline(all), 'compare-headline'));
   if (after.action) root.append(el('p', `Done in between: ${after.action.toLowerCase()}.`));
   for (const c of all) {
-    const a = before.sticks.find((s) => s.stick === c.stick)!,
-      b = after.sticks.find((s) => s.stick === c.stick)!;
+    const a = before.sticks.find((s) => s.stick === c.stick)!;
+    const b = after.sticks.find((s) => s.stick === c.stick)!;
     const box = el('section', '', 'report-stick');
     box.append(el('h3', `${stickName(c.stick)}: ${changeWords[c.overall].toLowerCase()}`));
     const p = plots([

@@ -1,13 +1,12 @@
 import type { SessionResult, StickResult } from './session.ts';
 
 /** One word for a stick, used by the repair finder, the history and the comparison. */
-const verdicts = ['healthy', 'offset', 'unstable', 'short', 'unclear', 'incomplete'] as const;
-export type Verdict = (typeof verdicts)[number];
+export type Verdict = 'healthy' | 'offset' | 'unstable' | 'short' | 'unclear' | 'incomplete';
 
 /** Wear outranks everything, because it changes what must not be done next. */
 export function stickVerdict(s: StickResult): Verdict {
-  const rest = s.rest?.verdict,
-    range = s.range?.verdict;
+  const rest = s.rest?.verdict;
+  const range = s.range?.verdict;
   if (rest === 'unstable') return 'unstable';
   if (rest === 'offset') return 'offset';
   if (range === 'short') return 'short';

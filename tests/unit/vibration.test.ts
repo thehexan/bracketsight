@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { effect, judge } from '../../src/lib/engine/vibration.ts';
-import { price } from '../../src/lib/price.ts';
+import { price } from '../../src/lib/engine/price.ts';
 
 describe('vibration', () => {
   it('runs one motor at a time and never asks for more than the hardware range', () => {

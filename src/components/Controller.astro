@@ -1,6 +1,6 @@
 ---
 /* An original drawing of a generic controller. It copies no maker's design. */
-import { STICKS, ticks, toDial, view, type Point } from '../lib/dial';
+import { STICKS, ticks, toDial, view, type Layout, type Point } from '../lib/view/dial.ts';
 interface Props {
   label: string;
   /** Where the two sticks rest before any script runs. */
@@ -9,9 +9,12 @@ interface Props {
   live?: boolean;
   /** Show a vibration motor in each handle. */
   motors?: boolean;
+  layout?: Layout;
+  /** Letters on the four face buttons, in the order of the standard layout. */
+  letters?: readonly [string, string, string, string];
 }
 const zero = { x: 0, y: 0 };
-const { label, sticks = [zero, zero], live = false, motors = false } = Astro.props;
+const { label, sticks = [zero, zero], live = false, motors = false, layout = 'level', letters } = Astro.props;
 const all = ticks();
 const join = (major: boolean) =>
   all
@@ -76,14 +79,22 @@ const cross = [
     ></path>
   </g>
   <path d="M132 214C156 148 198 116 262 115h476c64 1 106 33 130 99" fill="none" stroke="#fff" stroke-width="5"></path>
-  <path d="M210 178h50v42h42v50h-42v42h-50v-42h-42v-50h42Z" transform="translate(3 7)" fill="#cbb9ae"></path>
-  {cross.map(([i, d]) => (
-    <path class="key" data-button={String(i)} d={String(d)} fill="#2b1b13" />
-  ))}
+  <g transform={layout === 'staggered' ? 'translate(133 123)' : undefined}>
+    {layout === 'staggered' && <circle cx="235" cy="245" r="96" fill="#eadfd8" />}
+    <path d="M210 178h50v42h42v50h-42v42h-50v-42h-42v-50h42Z" transform="translate(3 7)" fill="#cbb9ae"></path>
+    {cross.map(([i, d]) => (
+      <path class="key" data-button={String(i)} d={String(d)} fill="#2b1b13" />
+    ))}
+  </g>
   {face.map(([i, x, y]) => (
     <>
       <circle cx={x! + 3} cy={y! + 7} r="27" fill="#cbb9ae" />
       <circle class="key" data-button={i} cx={x} cy={y} r="27" fill="#2b1b13" />
+      {letters && (
+        <text class="letter" x={x} y={y! + 10}>
+          {letters[i!]}
+        </text>
+      )}
     </>
   ))}
   <rect class="key" data-button="8" x="408" y="172" width="54" height="22" rx="11" fill="#8a6f60"></rect>
@@ -92,7 +103,7 @@ const cross = [
     <path d="M484 226h-12v52h12M516 226h12v52h-12"></path>
     <circle cx="500" cy="252" r="7" fill="#f4581c" stroke="none"></circle>
   </g>
-  {STICKS.map((at, i) => {
+  {STICKS[layout].map((at, i) => {
     const p = toDial(sticks[i]!);
     const name = i ? 'Right stick' : 'Left stick';
     return (

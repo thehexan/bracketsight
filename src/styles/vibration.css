@@ -1,0 +1,63 @@
+/* Vibration test */
+.motor-core {
+  fill: #8a6f60;
+}
+.wave {
+  fill: none;
+  stroke: var(--night);
+  opacity: 0;
+}
+[data-buzz='strong'] .motor-core,
+[data-buzz='weak'] .motor-core,
+[data-buzz='both'] .motor-core {
+  fill: var(--hot);
+}
+[data-buzz='strong'] .wave,
+[data-buzz='both'] .wave {
+  opacity: 1;
+  stroke-width: 11;
+}
+[data-buzz='weak'] .wave {
+  opacity: 1;
+  stroke-width: 4;
+}
+[data-buzz='both'][data-strength='0.25'] .wave {
+  stroke-width: 2;
+}
+[data-buzz='both'][data-strength='0.5'] .wave {
+  stroke-width: 5;
+}
+[data-buzz='both'][data-strength='0.75'] .wave {
+  stroke-width: 8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-buzz='strong'] .motor,
+  [data-buzz='both'] .motor {
+    animation: buzz 90ms linear infinite;
+  }
+  [data-buzz='weak'] .motor {
+    animation: buzz 45ms linear infinite;
+  }
+}
+@keyframes buzz {
+  25% {
+    transform: translate(3px, -2px);
+  }
+  75% {
+    transform: translate(-3px, 2px);
+  }
+}
+.answers {
+  grid-area: 3 / 3;
+  z-index: 1;
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 24px 0 24px 40px;
+}
+.answers button {
+  background: var(--on-night);
+  border-color: var(--on-night);
+  color: var(--night);
+}

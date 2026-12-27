@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { again, drift, everything, fakePad, plug, runTest } from './fake-pad.ts';
 import { Session } from '../../src/lib/engine/session.ts';
-import { encode, type Saved } from '../../src/lib/share.ts';
+import { encode, type Saved } from '../../src/lib/storage/share.ts';
 import { profiles, simulate, type Profile } from '../../src/lib/sim/simulate.ts';
 
 const widths = [320, 360, 390, 430, 600, 768, 820, 844, 1024, 1280, 1440, 1920, 2560];

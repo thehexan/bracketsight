@@ -4,7 +4,7 @@ import { compareCosts, route, type Case } from '../../src/lib/engine/repair.ts';
 import { Session } from '../../src/lib/engine/session.ts';
 import type { Stage } from '../../src/lib/engine/types.ts';
 import { stickVerdict, worstStick } from '../../src/lib/engine/verdict.ts';
-import { decode, encode, makerOf, type Saved } from '../../src/lib/share.ts';
+import { decode, encode, makerOf, type Saved } from '../../src/lib/storage/share.ts';
 import { profiles, simulate, type Profile } from '../../src/lib/sim/simulate.ts';
 
 const both: Stage[] = [
@@ -39,8 +39,8 @@ describe('one word for a stick', () => {
     expect(stickVerdict(run(profiles[name]).sticks[0]!)).toBe(verdict);
   });
   it('lets the worse stick decide, and never calls half a test healthy', () => {
-    const good = run(profiles.healthy).sticks[0]!,
-      bad = { ...run(profiles.unstable).sticks[1]! };
+    const good = run(profiles.healthy).sticks[0]!;
+    const bad = { ...run(profiles.unstable).sticks[1]! };
     expect(worstStick({ engine: '', sticks: [good, bad] })).toEqual({ stick: 1, verdict: 'unstable' });
     expect(stickVerdict({ stick: 0, rest: good.rest!, range: { verdict: 'incomplete', measured: null } })).toBe(
       'incomplete',
@@ -50,8 +50,8 @@ describe('one word for a stick', () => {
 });
 
 describe('before and after', () => {
-  const a = run(profiles.offset).sticks,
-    b = run(profiles.healthy).sticks;
+  const a = run(profiles.offset).sticks;
+  const b = run(profiles.healthy).sticks;
   it('sees a repair, and its reverse', () => {
     expect(compareSessions(a, b).map((c) => c.overall)).toEqual(['improved', 'improved']);
     expect(compareSessions(b, a).map((c) => c.overall)).toEqual(['worse', 'worse']);
@@ -159,8 +159,8 @@ describe('share link', () => {
     for (const b of bad) expect(decode(b, NOW), b.slice(0, 40)).toBeNull();
   });
   it('refuses a link whose offset was edited to look healthy', () => {
-    const s = encode([saved(profiles.offset)]),
-      i = s.indexOf('0r') + 2;
+    const s = encode([saved(profiles.offset)]);
+    const i = s.indexOf('0r') + 2;
     expect(decode(s, NOW)).not.toBeNull();
     expect(decode(`${s.slice(0, i)}00${s.slice(i + 2)}`, NOW)).toBeNull();
   });
@@ -187,8 +187,8 @@ describe('share link', () => {
 
 describe('an interrupted test', () => {
   it('continues from the finished steps and ends the same', () => {
-    const first = new Session(both),
-      frames = simulate(profiles.offset, both);
+    const first = new Session(both);
+    const frames = simulate(profiles.offset, both);
     let at = 0;
     while (first.index < 2) first.feed(frames[at++]!);
     const copy = JSON.parse(JSON.stringify({ index: first.index, result: first.result }));

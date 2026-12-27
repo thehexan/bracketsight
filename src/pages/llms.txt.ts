@@ -1,4 +1,4 @@
-import { indexable } from '../data/pages';
+import { indexable } from '../data/pages.ts';
 const list = (kind: string) =>
   indexable
     .filter((p) => p.kind === kind)

@@ -5,8 +5,8 @@ export type Finding = { tone: 'ok' | 'warn' | 'fault' | 'none'; title: string; a
 /** Plain words for one stick. "Suggests" and "likely" are deliberate: a reading is not proof. */
 export function explain(r: StickResult): Finding[] {
   const out: Finding[] = [];
-  const rest = r.rest?.verdict,
-    range = r.range?.verdict;
+  const rest = r.rest?.verdict;
+  const range = r.range?.verdict;
   if (rest === 'healthy')
     out.push({
       tone: 'ok',

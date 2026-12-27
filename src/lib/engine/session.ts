@@ -61,8 +61,8 @@ export class Session {
     if (a.kind === 'buttons') a.run.feed(f.buttons, f.t);
     else if (a.kind === 'quick') a.run.feed(f);
     else {
-      const x = f.axes[a.stick * 2],
-        y = f.axes[a.stick * 2 + 1];
+      const x = f.axes[a.stick * 2];
+      const y = f.axes[a.stick * 2 + 1];
       if (x === undefined || y === undefined) return;
       a.run.feed({ t: f.t, x, y });
     }

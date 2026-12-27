@@ -3,8 +3,8 @@
  * When the browser blocks storage, the same calls work from memory until the
  * page is closed, and `kept` says so.
  */
-import type { SessionResult } from './engine/session.ts';
-import type { Stage } from './engine/types.ts';
+import type { SessionResult } from '../engine/session.ts';
+import type { Stage } from '../engine/types.ts';
 import type { Saved } from './share.ts';
 
 /** `id` is the moment the test was saved. Button results stay on this device and are not put in a link. */
@@ -18,9 +18,9 @@ export type Unfinished = {
   index: number;
   result: SessionResult;
 };
-const NAME = 'bs-history',
-  LIMIT = 30,
-  FRESH_MS = 30 * 60_000;
+const NAME = 'bs-history';
+const LIMIT = 30;
+const FRESH_MS = 30 * 60_000;
 
 let memory: { tests: Entry[]; unfinished: Unfinished | null } = { tests: [], unfinished: null };
 let opened: Promise<IDBDatabase | null> | null = null;
@@ -53,8 +53,8 @@ async function run<T>(
   if (!db) return undefined;
   return new Promise((resolve) => {
     try {
-      const t = db.transaction(store, mode),
-        r = f(t.objectStore(store));
+      const t = db.transaction(store, mode);
+      const r = f(t.objectStore(store));
       t.oncomplete = () => resolve(r.result);
       t.onerror = t.onabort = () => resolve(undefined);
     } catch {

@@ -17,9 +17,9 @@ export const button = (text: string, onClick: () => void, className = '') => {
 };
 export type Row = [label: string, ...cells: string[]];
 export function table(caption: string, rows: Row[], head: string[] = []) {
-  const wrap = el('div', '', 'table'),
-    tb = el('table'),
-    body = el('tbody');
+  const wrap = el('div', '', 'table');
+  const tb = el('table');
+  const body = el('tbody');
   tb.append(el('caption', caption));
   if (head.length) {
     const tr = el('tr');
@@ -33,8 +33,8 @@ export function table(caption: string, rows: Row[], head: string[] = []) {
     tb.append(thead);
   }
   for (const [a, ...cells] of rows) {
-    const tr = el('tr'),
-      th = el('th', a);
+    const tr = el('tr');
+    const th = el('th', a);
     th.scope = 'row';
     tr.append(th, ...cells.map((c) => el('td', c)));
     body.append(tr);
@@ -48,3 +48,7 @@ const dates = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle:
 export const when = (t: number) => dates.format(new Date(t));
 const seconds = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'medium' });
 export const whenExactly = (t: number) => seconds.format(new Date(t));
+/** Writes only when the text is different, so screen readers are not told the same thing twice. */
+export const setText = (e: Element, text: string) => {
+  if (e.textContent !== text) e.textContent = text;
+};

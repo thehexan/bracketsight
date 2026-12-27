@@ -13,8 +13,8 @@ for (const size of [180, 192, 512]) {
 await page.setViewportSize({ width: 1200, height: 630 });
 await page.goto('http://localhost:4322/');
 await page.evaluate(() => {
-  const pad = document.querySelector('.pad').outerHTML,
-    logo = document.querySelector('.logo').outerHTML;
+  const pad = document.querySelector('.pad').outerHTML;
+  const logo = document.querySelector('.logo').outerHTML;
   document.body.innerHTML = `<div id="og">${logo}<p>See what your controller is really doing.</p>${pad}</div>`;
 });
 await page.addStyleTag({

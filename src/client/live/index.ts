@@ -1,118 +1,64 @@
-import { afterTest } from './after-test';
-import { R, STICKS, distance, format, tickPath, toDial, tracePath, view, type Box, type Point } from './dial';
-import { buttonNames } from './engine/names.ts';
-import { directionPoint, directions } from './engine/rest.ts';
-import { Session } from './engine/session.ts';
-import { ENGINE_VERSION, capture } from './engine/thresholds.ts';
-import type { Frame, Stage } from './engine/types.ts';
-import { keepUnfinished, unfinished, type Unfinished } from './history';
-import { pack, sampleRate, type Recording } from './recording';
-import { headline, renderResults } from './results';
-import { profiles, simulate } from './sim/simulate.ts';
-import { good, worn } from '../data/example';
+import { format, type Layout } from '../../lib/view/dial.ts';
+import { setText } from '../../lib/view/dom.ts';
+import { buttonNames } from '../../lib/engine/names.ts';
+import { directionPoint, directions } from '../../lib/engine/rest.ts';
+import { Session } from '../../lib/engine/session.ts';
+import { capture } from '../../lib/engine/thresholds.ts';
+import type { Frame, Stage } from '../../lib/engine/types.ts';
+import { keepUnfinished, unfinished, type Unfinished } from '../../lib/storage/history.ts';
+import { headline, renderResults } from '../../lib/view/results.ts';
+import { profiles, simulate } from '../../lib/sim/simulate.ts';
+import { afterTest } from '../after-test.ts';
+import { createCamera } from './camera.ts';
+import { createHandControl } from './hand-control.ts';
+import { createRecorder } from './recorder.ts';
+import { stickView, type StickView } from './stick-view.ts';
 
 type State = 'example' | 'live' | 'testing' | 'result' | 'disconnected' | 'unsupported';
-const TRACE_LENGTH = 260;
 const EXAMPLE_SPEED = 4;
-const set = (e: Element, v: string) => {
-  if (e.textContent !== v) e.textContent = v;
-};
-
-/** One stick on the drawing, with its numbers. It remembers its own trace. */
-function dialView(root: Element, readout: Element) {
-  const $ = <T extends Element>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
-  const cap = $<SVGGElement>('cap'),
-    dot = $<SVGCircleElement>('dot'),
-    trace = $<SVGPathElement>('trace'),
-    reached = $<SVGPathElement>('reached'),
-    target = $<SVGCircleElement>('target');
-  const [outDistance, outX, outY] = ['distance', 'x', 'y'].map((n) => readout.querySelector(`[data-${n}]`)!);
-  let points: Point[] = [],
-    drawn = '';
-  return {
-    clear() {
-      points = [];
-      drawn = '';
-      trace.setAttribute('d', '');
-    },
-    draw(p: Point) {
-      const q = toDial(p),
-        key = `${q.x} ${q.y}`;
-      if (key === drawn) return;
-      drawn = key;
-      cap.setAttribute('transform', `translate(${key})`);
-      dot.setAttribute('cx', String(q.x));
-      dot.setAttribute('cy', String(q.y));
-      trace.setAttribute('d', tracePath(points));
-      set(outDistance!, format(distance(p)));
-      set(outX!, format(p.x));
-      set(outY!, format(p.y));
-    },
-    follow(p: Point) {
-      const last = points.at(-1);
-      if (!last || Math.hypot(last.x - p.x, last.y - p.y) > 0.004) {
-        points.push(p);
-        if (points.length > TRACE_LENGTH) points.shift();
-      }
-      this.draw(p);
-    },
-    aim(p: Point | null) {
-      target.toggleAttribute('hidden', !p);
-      if (p) {
-        target.setAttribute('cx', String(p.x * 72));
-        target.setAttribute('cy', String(p.y * 72));
-      }
-    },
-    reach(sectors: number[]) {
-      reached.setAttribute('d', sectors.map((r, i) => (r ? tickPath(i) : '')).join(''));
-    },
-  };
-}
-
 function mount(root: HTMLElement) {
   const $ = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
-  const drawing = $<SVGSVGElement>('pad'),
-    readouts = [...root.querySelectorAll<HTMLElement>('[data-readout]')],
-    grips = [...root.querySelectorAll<SVGGElement>('[data-dial]')],
-    dials = grips.map((g, i) => dialView(g, readouts[i]!)),
-    lamps = [...root.querySelectorAll('[data-button]')];
-  const title = $('title'),
-    detail = $('detail'),
-    step = $('step'),
-    bar = $<HTMLProgressElement>('progress');
-  const action = $<HTMLButtonElement>('action'),
-    second = $<HTMLButtonElement>('second');
-  const keys = $('keys'),
-    readings = $('readings'),
-    pressed = $('pressed'),
-    outSeen = $('seen'),
-    results = $('results');
-  const save = root.querySelector<HTMLButtonElement>('[data-save]'),
-    condition = root.querySelector<HTMLSelectElement>('[data-condition]');
+  const drawing = $<SVGSVGElement>('pad');
+  const readouts = [...root.querySelectorAll<HTMLElement>('[data-readout]')];
+  const grips = [...root.querySelectorAll<SVGGElement>('[data-dial]')];
+  const dials = grips.map((g, i) => stickView(g, readouts[i]!));
+  const lamps = [...root.querySelectorAll('[data-button]')];
+  const title = $('title');
+  const detail = $('detail');
+  const step = $('step');
+  const bar = $<HTMLProgressElement>('progress');
+  const action = $<HTMLButtonElement>('action');
+  const second = $<HTMLButtonElement>('second');
+  const keys = $('keys');
+  const readings = $('readings');
+  const pressed = $('pressed');
+  const outSeen = $('seen');
+  const results = $('results');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const full = root.dataset['live'] === 'full';
+  const layout = root.dataset['layout'] as Layout;
+  const recorder = createRecorder(root);
 
   let state: State = 'example';
   let pad: { index: number; id: string; standard: boolean; sticks: number } | null = null;
   let names: string[] = [];
   let session: Session | null = null;
   let example: { frames: Frame[]; at: number; start: number } | null = null;
-  let recording: Recording | null = null;
   let stage = -1;
-  let onAction = () => {},
-    onSecond = () => {};
+  let onAction = () => {};
+  let onSecond = () => {};
   /** Sticks whose last test was unclear, so a second one can say so. */
   const unclear = new Set<number>();
 
   const say = (a: string, b: string) => {
-    set(title, a);
-    set(detail, b);
+    setText(title, a);
+    setText(detail, b);
   };
   const setState = (s: State) => {
     state = s;
     root.dataset['state'] = s;
   };
-  const both = (f: (d: ReturnType<typeof dialView>) => void) => dials.forEach(f);
+  const both = (f: (d: StickView) => void) => dials.forEach(f);
   /** Buttons the browser has reported since this controller was connected. */
   const seen = new Set<number>();
   function light(down: boolean[]) {
@@ -121,25 +67,19 @@ function mount(root: HTMLElement) {
       l.classList.toggle('lit', !!down[i]);
     }
     down.forEach((d, i) => d && i < 16 && seen.add(i));
-    set(outSeen, String(seen.size));
+    setText(outSeen, String(seen.size));
   }
 
-  /** The drawing moves in on one stick while that stick is tested, then back out. */
-  let box: Box = view(null),
-    goal: Box = box;
-  const look = (stick: 0 | 1 | null) => {
-    goal = view(stick);
-    if (calm.matches) frame(goal);
-  };
-  function frame(b: Box) {
-    box = b;
-    drawing.setAttribute('viewBox', b.map((v) => v.toFixed(1)).join(' '));
-  }
-  function glide() {
-    if (box === goal) return;
-    const next = box.map((v, i) => v + (goal[i]! - v) * 0.16) as Box;
-    frame(next.every((v, i) => Math.abs(v - goal[i]!) < 0.5) ? goal : next);
-  }
+  const camera = createCamera(drawing, layout, calm);
+  const hand = createHandControl({
+    drawing,
+    grips,
+    views: dials,
+    layout,
+    calm,
+    free: () => !pad && !session,
+    say,
+  });
 
   type Choice = [label: string, run: () => void, primary?: boolean];
   const actions = (a: Choice, b?: Choice) => {
@@ -153,8 +93,8 @@ function mount(root: HTMLElement) {
 
   function follow(f: Frame) {
     dials.forEach((d, i) => {
-      const x = f.axes[i * 2],
-        y = f.axes[i * 2 + 1];
+      const x = f.axes[i * 2];
+      const y = f.axes[i * 2 + 1];
       if (x !== undefined && y !== undefined) d.follow({ x, y });
     });
     // On an unknown layout nobody can say which button on the drawing was pressed.
@@ -198,15 +138,15 @@ function mount(root: HTMLElement) {
   }
 
   function showStage() {
-    const s = session!,
-      a = s.active!;
+    const s = session!;
+    const a = s.active!;
     if (stage !== s.index) {
       stage = s.index;
       root.dataset['stage'] = a.kind;
       both((d) => d.clear());
       clearTestMarks();
       step.hidden = bar.hidden = false;
-      look(a.kind === 'rest' || a.kind === 'range' ? a.stick : null);
+      camera.look(a.kind === 'rest' || a.kind === 'range' ? a.stick : null);
       if (a.kind === 'buttons') {
         readings.hidden = true;
         keys.hidden = false;
@@ -224,7 +164,7 @@ function mount(root: HTMLElement) {
           : a.kind === 'quick'
             ? 'both sticks at rest'
             : `${a.stick ? 'right' : 'left'} stick, ${a.kind === 'rest' ? 'at rest' : 'full range'}`;
-      set(
+      setText(
         step,
         `${example ? 'Simulated example. ' : ''}${a.kind === 'quick' ? 'Quick check' : `Step ${s.index + 1} of ${s.stages.length}`}: ${what}`,
       );
@@ -241,9 +181,9 @@ function mount(root: HTMLElement) {
     if (a.kind === 'quick')
       say('Take your thumbs off both sticks', 'Put the controller down or hold it still for 3 seconds.');
     else if (a.kind === 'rest') {
-      const dial = dials[a.stick]!,
-        d = directionPoint(a.run.target % capture.directions),
-        way = directions[a.run.target % capture.directions]!;
+      const dial = dials[a.stick]!;
+      const d = directionPoint(a.run.target % capture.directions);
+      const way = directions[a.run.target % capture.directions]!;
       dial.aim(a.run.phase === 'push' ? d : null);
       if (a.run.phase === 'push') say(`Push ${way}, then let go`, 'Let the stick spring back by itself.');
       else say('Thumb off, hold still', 'Recording where the stick settles. This takes one second.');
@@ -266,12 +206,13 @@ function mount(root: HTMLElement) {
     }
   }
 
-  function finish() {
-    const s = session!,
-      simulated = !!example;
+  /** `pressed` means a button ended the test, so the hand is still on the mouse. */
+  function finish(pressed = false) {
+    const s = session!;
+    const simulated = !!example;
     example = null;
     clearTestMarks();
-    look(null);
+    camera.look(null);
     const first = s.result.sticks[0]?.rest?.measured;
     if (!simulated)
       for (const r of s.result.sticks) {
@@ -283,7 +224,7 @@ function mount(root: HTMLElement) {
     renderResults(results, s.result, names, simulated);
     results.hidden = false;
     if (simulated) {
-      idle[0] = first ? { ...first.rest } : { ...worn };
+      hand.restLeftAt(first?.rest);
       light([]);
       setState('example');
       say(
@@ -301,11 +242,12 @@ function mount(root: HTMLElement) {
         void keepUnfinished(null);
         void afterTest(results, s.result, pad!.id);
       }
-      if (save) save.disabled = false;
+      recorder.offer();
     }
     both((d) => d.clear());
     session = null;
-    results.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+    // A smooth scroll would slide the buttons away from under the next press.
+    results.scrollIntoView({ block: 'nearest', behavior: pressed || calm.matches ? 'auto' : 'smooth' });
   }
 
   function feed(f: Frame) {
@@ -314,9 +256,9 @@ function mount(root: HTMLElement) {
   }
   function skipStep() {
     if (!session) return;
-    recording?.skips.push(recording.frames.length - 1);
+    recorder.skip();
     session.next();
-    if (session.done) finish();
+    if (session.done) finish(true);
   }
 
   function play() {
@@ -353,23 +295,7 @@ function mount(root: HTMLElement) {
       from?.stages ??
       (quick ? [{ kind: 'quick' }] : full ? [...each('rest'), ...each('range'), { kind: 'buttons' }] : each('rest'));
     if (!from) void keepUnfinished(null);
-    // A continued test has frames missing, so it is not offered as a recording.
-    recording = null;
-    if (save) {
-      save.disabled = true;
-      if (!from)
-        recording = {
-          format: 'bracketsight-recording',
-          version: 1,
-          engine: ENGINE_VERSION,
-          sampleRate: 0,
-          controller: pad.id,
-          condition: 'unknown',
-          stages,
-          skips: [],
-          frames: [],
-        };
-    }
+    recorder.start(pad.id, stages, !!from);
     begin(stages, from);
   }
 
@@ -381,7 +307,7 @@ function mount(root: HTMLElement) {
     example = null;
     clearTestMarks();
     both((d) => d.clear());
-    look(null);
+    camera.look(null);
     setState('live');
     say(message, more);
     if (pad!.standard && pad!.sticks) usual();
@@ -406,7 +332,7 @@ function mount(root: HTMLElement) {
     seen.clear();
     light([]);
     readouts.forEach((r, i) => {
-      set(
+      setText(
         r.querySelector('[data-name]')!,
         pad!.standard ? ['Left stick', 'Right stick'][i]! : `Axes ${i * 2 + 1} and ${i * 2 + 2}`,
       );
@@ -438,12 +364,12 @@ function mount(root: HTMLElement) {
   }
 
   function disconnect() {
-    const during = state === 'testing',
-      kept = during && session?.active?.kind !== 'quick' && (session?.index ?? 0) > 0;
+    const during = state === 'testing';
+    const kept = during && session?.active?.kind !== 'quick' && (session?.index ?? 0) > 0;
     pad = null;
     session = null;
     clearTestMarks();
-    look(null);
+    camera.look(null);
     light([]);
     grips.forEach((g) => g.setAttribute('tabindex', '0'));
     setState('disconnected');
@@ -460,7 +386,7 @@ function mount(root: HTMLElement) {
       const found = g.find((p) => p?.connected);
       if (found) connect(found);
       else if (example) stepExample(now);
-      else settle();
+      else hand.settle();
     } else {
       const p = g[pad.index];
       const other = session
@@ -475,99 +401,26 @@ function mount(root: HTMLElement) {
           buttons: p.buttons.map((b) => ({ pressed: b.pressed, value: b.value })),
         };
         if (session) {
-          recording?.frames.push(pack(f));
+          recorder.add(f);
           feed(f);
         }
         follow(f);
         if (session?.active) showStage();
       }
     }
-    glide();
+    camera.glide();
     requestAnimationFrame(poll);
   }
   function exampleOnly(now: number) {
     if (example) stepExample(now);
-    else settle();
-    glide();
+    else hand.settle();
+    camera.glide();
     requestAnimationFrame(exampleOnly);
   }
 
-  /** Without a controller, the drawing can be moved by hand. Its left stick is worn and does not come back to the center. */
-  const idle: [Point, Point] = [{ ...worn }, { ...good }],
-    held: (Point | null)[] = [null, null],
-    now: Point[] = idle.map((p) => ({ ...p }));
-  function settle() {
-    now.forEach((p, i) => {
-      const to = held[i] ?? idle[i]!,
-        k = calm.matches ? 1 : 0.32;
-      p.x += (to.x - p.x) * k;
-      p.y += (to.y - p.y) * k;
-      if (distance({ x: to.x - p.x, y: to.y - p.y }) < 0.001) Object.assign(p, to);
-      dials[i]!.draw(p);
-    });
-  }
-  const loose = () => !pad && !session;
-  const letGo = (i: number) => {
-    if (!held[i]) return;
-    held[i] = null;
-    if (!loose()) return;
-    const d = format(distance(idle[i]!));
-    if (i)
-      say('This stick came back to the center', `It reads ${d}. The left stick on this simulated controller does not.`);
-    else say('That is stick drift', `You let go, but this simulated stick still rests ${d} from center.`);
-  };
-  const arrows: Record<string, Point> = {
-    ArrowUp: { x: 0, y: -1 },
-    ArrowDown: { x: 0, y: 1 },
-    ArrowLeft: { x: -1, y: 0 },
-    ArrowRight: { x: 1, y: 0 },
-  };
-  grips.forEach((g, i) => {
-    const at = (e: PointerEvent) => {
-      const m = drawing.getScreenCTM();
-      if (!m) return;
-      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()),
-        x = (p.x - STICKS[i]!.x) / (R * 1.5),
-        y = (p.y - STICKS[i]!.y) / (R * 1.5),
-        d = Math.max(1, Math.hypot(x, y));
-      held[i] = { x: x / d, y: y / d };
-    };
-    g.addEventListener('pointerdown', (e) => {
-      if (!loose()) return;
-      g.setPointerCapture(e.pointerId);
-      at(e);
-    });
-    g.addEventListener('pointermove', (e) => {
-      if (held[i] && g.hasPointerCapture(e.pointerId)) at(e);
-    });
-    for (const end of ['pointerup', 'pointercancel', 'blur']) g.addEventListener(end, () => letGo(i));
-    g.addEventListener('keydown', (e) => {
-      const p = arrows[e.key];
-      if (!p || !loose()) return;
-      e.preventDefault();
-      held[i] = p;
-    });
-    g.addEventListener('keyup', (e) => {
-      if (arrows[e.key]) letGo(i);
-    });
-  });
   action.addEventListener('click', () => onAction());
   second.addEventListener('click', () => onSecond());
   actions(['Play the example', play]);
-  save?.addEventListener('click', () => {
-    if (!recording) return;
-    const url = URL.createObjectURL(
-      new Blob(
-        [JSON.stringify({ ...recording, sampleRate: sampleRate(recording.frames), condition: condition!.value })],
-        { type: 'application/json' },
-      ),
-    );
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `bracketsight-recording-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
 
   if (typeof navigator.getGamepads === 'function') requestAnimationFrame(poll);
   else {

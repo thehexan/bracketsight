@@ -1,4 +1,4 @@
-import { indexable } from '../data/pages';
+import { indexable } from '../data/pages.ts';
 export const GET = () =>
   new Response(
     `<?xml version="1.0" encoding="UTF-8"?>

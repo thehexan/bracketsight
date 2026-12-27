@@ -1,0 +1,80 @@
+@font-face {
+  font-family: 'Red Hat Display';
+  src: url('../assets/red-hat-display.woff2') format('woff2');
+  font-weight: 700 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Red Hat Text';
+  src: url('../assets/red-hat-text.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+/* Arial, resized to match, so text does not jump when the fonts arrive. */
+@font-face {
+  font-family: 'Display Fallback';
+  src: local('Arial Bold'), local('Liberation Sans Bold');
+  font-weight: 700 900;
+  size-adjust: 97.7%;
+  ascent-override: 104.2%;
+  descent-override: 31.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Text Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  size-adjust: 100%;
+  ascent-override: 101.8%;
+  descent-override: 30.5%;
+  line-gap-override: 0%;
+}
+:root {
+  color-scheme: light;
+  /* These stay the same in both themes. Text on orange is always dark. */
+  --hot: #f4581c;
+  --night: #1f130d;
+  --on-night: #fff;
+  --on-night-soft: #dbcbc1;
+  --gutter: max(5vw, 16px);
+  --display: 'Red Hat Display', 'Display Fallback', Arial, sans-serif;
+  --text: 'Red Hat Text', 'Text Fallback', Arial, sans-serif;
+
+  --bg: #fff;
+  --panel: #f6f1ed;
+  --ink: #1f130d;
+  --ink-soft: #6a5a51;
+  --line: #e6ddd7;
+  --control-line: #927c6f;
+  --key: #1f130d;
+  --on-key: #fff;
+  --ok: #11683f;
+  --fault: #a3260f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #17100c;
+    --panel: #241a14;
+    --ink: #fbf3ee;
+    --ink-soft: #bfaea4;
+    --line: #40322a;
+    --control-line: #8a7568;
+    --key: #fbf3ee;
+    --on-key: #1f130d;
+    --ok: #6fd3a0;
+    --fault: #ff9f86;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #17100c;
+  --panel: #241a14;
+  --ink: #fbf3ee;
+  --ink-soft: #bfaea4;
+  --line: #40322a;
+  --control-line: #8a7568;
+  --key: #fbf3ee;
+  --on-key: #1f130d;
+  --ok: #6fd3a0;
+  --fault: #ff9f86;
+}

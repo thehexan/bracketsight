@@ -1,14 +1,22 @@
 /** Geometry for a stick on the controller drawing. Pure functions: numbers in, SVG strings out. */
-import type { Point } from './engine/types.ts';
+import type { Point } from '../engine/types.ts';
 export type { Point };
 /** How far the cap moves for a stick reading of 1, in units of the drawing. The stick's center is 0, 0. */
 export const R = 40;
 export const SECTORS = 72;
+/** Level sticks, or a left stick above the cross as on Xbox controllers. */
+export type Layout = 'level' | 'staggered';
 /** Where each stick sits on the 1000 by 690 drawing. */
-export const STICKS: readonly [Point, Point] = [
-  { x: 368, y: 368 },
-  { x: 632, y: 368 },
-];
+export const STICKS: Readonly<Record<Layout, readonly [Point, Point]>> = {
+  level: [
+    { x: 368, y: 368 },
+    { x: 632, y: 368 },
+  ],
+  staggered: [
+    { x: 235, y: 245 },
+    { x: 632, y: 368 },
+  ],
+};
 const LIMIT = 1.1;
 const n = (v: number) => (Math.round(v * 10) / 10).toString();
 
@@ -39,11 +47,11 @@ export const tracePath = (points: Point[]) =>
 
 export type Box = [x: number, y: number, width: number, height: number];
 /** The part of the drawing to show: all of it, or a close look at one stick. Every box has the same shape. */
-export const view = (stick: 0 | 1 | null): Box => {
+export const view = (stick: 0 | 1 | null, layout: Layout = 'level'): Box => {
   if (stick === null) return [42, 34, 930, 930 * 0.69];
-  const w = 340,
-    h = w * 0.69;
-  return [STICKS[stick].x - w / 2, STICKS[stick].y - h / 2, w, h];
+  const w = 340;
+  const h = w * 0.69;
+  return [STICKS[layout][stick].x - w / 2, STICKS[layout][stick].y - h / 2, w, h];
 };
 
 export const format = (v: number) => {

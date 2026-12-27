@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { drift, everything, fakePad, plug, runTest } from './fake-pad.ts';
 import { Session } from '../../src/lib/engine/session.ts';
-import { unpack, type Recording } from '../../src/lib/recording.ts';
+import { unpack, type Recording } from '../../src/lib/storage/recording.ts';
 import { profiles, simulate } from '../../src/lib/sim/simulate.ts';
 
 const widths = [320, 360, 390, 430, 600, 768, 820, 844, 1024, 1280, 1440, 1920, 2560];
@@ -190,8 +190,8 @@ test.describe('with a fake controller', () => {
     await page.getByRole('button', { name: 'Start the full test' }).click();
     await expect(page.getByText('Push up, then let go')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.tool-dial')).toBeInViewport({ ratio: 0.99 });
-    const dial = (await page.locator('.tool-dial').boundingBox())!,
-      bar = (await page.locator('.tool-action').boundingBox())!;
+    const dial = (await page.locator('.tool-dial').boundingBox())!;
+    const bar = (await page.locator('.tool-action').boundingBox())!;
     expect(dial.y + dial.height).toBeLessThanOrEqual(bar.y + 1);
   });
   test('a cable pulled during the test gives no result', async ({ page }) => {

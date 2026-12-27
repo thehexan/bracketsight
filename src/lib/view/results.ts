@@ -1,8 +1,8 @@
-import { explain } from './engine/advice.ts';
-import type { SessionResult } from './engine/session.ts';
-import { format } from './dial';
-import { el, link, stickName, table, type Row } from './dom';
-import { bigNumber, buttonSection, finding, measurementRows, stickPlots } from './report';
+import { explain } from '../engine/advice.ts';
+import type { SessionResult } from '../engine/session.ts';
+import { format } from './dial.ts';
+import { el, link, stickName, table, type Row } from './dom.ts';
+import { bigNumber, buttonSection, finding, measurementRows, stickPlots } from './report.ts';
 
 export function headline(r: SessionResult): string {
   if (r.quick) {
@@ -56,12 +56,12 @@ export function renderResults(root: HTMLElement, r: SessionResult, names: string
     grid.append(box);
   }
   for (const s of r.sticks) {
-    const box = el('section'),
-      text = el('div'),
-      data = el('div', '', 'result-data');
-    const number = bigNumber(s),
-      plot = stickPlots(s),
-      rows = measurementRows(s);
+    const box = el('section');
+    const text = el('div');
+    const data = el('div', '', 'result-data');
+    const number = bigNumber(s);
+    const plot = stickPlots(s);
+    const rows = measurementRows(s);
     text.append(el('h3', stickName(s.stick)));
     if (number) text.append(number);
     text.append(...explain(s).map(finding));

@@ -7,11 +7,11 @@
  * the measurements, so a link cannot claim a result its own numbers contradict.
  * It never holds the controller's name, serial number or address.
  */
-import { judgeRange, type RangeMeasurement } from './engine/range.ts';
-import { judgeRest, type RestMeasurement } from './engine/rest.ts';
-import type { StickResult } from './engine/session.ts';
-import type { Point } from './engine/types.ts';
-import { capture } from './engine/thresholds.ts';
+import { judgeRange, type RangeMeasurement } from '../engine/range.ts';
+import { judgeRest, type RestMeasurement } from '../engine/rest.ts';
+import type { StickResult } from '../engine/session.ts';
+import type { Point } from '../engine/types.ts';
+import { capture } from '../engine/thresholds.ts';
 
 const makers = ['PlayStation', 'Xbox', 'Nintendo', 'Other'] as const;
 export type Maker = (typeof makers)[number];
@@ -28,8 +28,8 @@ export const actions = ['', 'Cleaned', 'Stick replaced', 'Calibrated', 'Somethin
 
 const DIGITS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
 const put = (n: number, width: number) => {
-  let v = Math.max(0, Math.min(64 ** width - 1, Math.round(n))),
-    out = '';
+  let v = Math.max(0, Math.min(64 ** width - 1, Math.round(n)));
+  let out = '';
   for (let i = 0; i < width; i++) {
     out = DIGITS[v % 64] + out;
     v = Math.floor(v / 64);
@@ -48,10 +48,10 @@ const REST = 2 + 2 + 2 + 2 + 2 + 1 + capture.directions * 4 + 4;
 const RANGE = 6 + capture.sectors;
 
 function packStick(s: StickResult): string {
-  const a = s.rest?.measured,
-    p = s.rest?.points,
-    b = s.range?.measured,
-    r = s.range?.sectors;
+  const a = s.rest?.measured;
+  const p = s.rest?.points;
+  const b = s.range?.measured;
+  const r = s.range?.sectors;
   let out = String(s.stick);
   if (a && p?.length === capture.directions)
     out += `r${size(a.offset)}${size(a.scatter)}${size(a.restMax)}${put(a.jitter * 1e4, 2)}00${put(Math.min(a.spikes, 63), 1)}${pos(a.rest.x)}${pos(a.rest.y)}${p.map((q) => pos(q.x) + pos(q.y)).join('')}`;

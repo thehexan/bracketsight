@@ -54,8 +54,8 @@ export class QuickCapture {
   get results(): QuickResult[] {
     if (!this.done) return [];
     return this.samples.map((s, i) => {
-      const rest = center(s, mean),
-        offset = Math.hypot(rest.x, rest.y);
+      const rest = center(s, mean);
+      const offset = Math.hypot(rest.x, rest.y);
       const jitter = Math.sqrt(mean(s.map((p) => gap(p, rest) ** 2)));
       return { stick: i as 0 | 1, rest, offset, jitter, seen: offset >= limit.offset, steady: jitter < limit.jitter };
     });

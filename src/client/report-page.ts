@@ -1,12 +1,12 @@
-import { shareRow } from './after-test';
-import { button, el, link, when } from './dom';
-import { clear, kept, list, type Entry } from './history';
-import { renderComparison, renderSession, testName } from './report';
-import { decode } from './share.ts';
+import { shareRow } from './after-test.ts';
+import { button, el, link, when } from '../lib/view/dom.ts';
+import { clear, kept, list, type Entry } from '../lib/storage/history.ts';
+import { renderComparison, renderSession, testName } from '../lib/view/report.ts';
+import { decode } from '../lib/storage/share.ts';
 
-const title = document.querySelector<HTMLElement>('[data-report-title]')!,
-  lead = document.querySelector<HTMLElement>('[data-report-lead]')!,
-  body = document.querySelector<HTMLElement>('[data-report-body]')!;
+const title = document.querySelector<HTMLElement>('[data-report-title]')!;
+const lead = document.querySelector<HTMLElement>('[data-report-lead]')!;
+const body = document.querySelector<HTMLElement>('[data-report-body]')!;
 const print = () => button('Print', () => window.print());
 /** Set before the text, so a slower answer from an earlier view cannot replace a newer one. */
 let view = 0;
@@ -34,8 +34,8 @@ function shared(text: string) {
 
 async function saved() {
   const mine = ++view;
-  const all = await list(),
-    lasting = await kept();
+  const all = await list();
+  const lasting = await kept();
   if (mine !== view) return;
   title.textContent = 'Saved tests';
   lead.textContent = lasting
@@ -49,11 +49,11 @@ async function saved() {
     );
     return;
   }
-  const fields = el('div', '', 'fields'),
-    out = el('div');
+  const fields = el('div', '', 'fields');
+  const out = el('div');
   const pick = (text: string, extra?: string) => {
-    const label = el('label', text),
-      s = el('select');
+    const label = el('label', text);
+    const s = el('select');
     if (extra) {
       const o = el('option', extra);
       o.value = '';
@@ -68,12 +68,12 @@ async function saved() {
     fields.append(label);
     return s;
   };
-  const show = pick('Show'),
-    against = pick('Compare with an earlier test', 'Nothing');
+  const show = pick('Show');
+  const against = pick('Compare with an earlier test', 'Nothing');
   const get = (s: HTMLSelectElement): Entry | undefined => all.find((e) => String(e.id) === s.value);
   const pair = () => {
-    const a = get(show)!,
-      b = get(against);
+    const a = get(show)!;
+    const b = get(against);
     return b && b.id !== a.id
       ? ([a, b].sort((x, y) => x.at - y.at || x.id - y.id) as [Entry, Entry])
       : ([a] as [Entry]);

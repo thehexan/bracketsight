@@ -1,10 +1,10 @@
 /** Small drawings of a finished test, built in the browser from stored numbers. */
-import { capture, thresholds as limit } from './engine/thresholds.ts';
-import type { Point } from './engine/types.ts';
+import { capture, thresholds as limit } from '../engine/thresholds.ts';
+import type { Point } from '../engine/types.ts';
 
-const NS = 'http://www.w3.org/2000/svg',
-  SIZE = 320,
-  MID = SIZE / 2;
+const NS = 'http://www.w3.org/2000/svg';
+const SIZE = 320;
+const MID = SIZE / 2;
 const make = (tag: string, attrs: Record<string, string | number>, text = '') => {
   const e = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
@@ -59,8 +59,8 @@ export function outline(sectors: number[], name: string) {
   const svg = canvas(`${name}. Outline of how far the stick reached, against a full circle.`);
   const path = sectors.flatMap((r, i) => {
     if (!r) return [];
-    const a = (i / capture.sectors) * Math.PI * 2,
-      k = Math.min(r, 1.1);
+    const a = (i / capture.sectors) * Math.PI * 2;
+    const k = Math.min(r, 1.1);
     return [`${n(MID + Math.cos(a) * k * R)} ${n(MID + Math.sin(a) * k * R)}`];
   });
   svg.append(

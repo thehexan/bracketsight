@@ -1,15 +1,15 @@
 /** Everything offered once a real test is finished: save, compare, share, and the next step. */
-import { worstStick } from './engine/verdict.ts';
-import type { SessionResult } from './engine/session.ts';
-import { button, el, link } from './dom';
-import { add, kept, list, setAction, type Entry } from './history';
-import { renderComparison, testName } from './report';
-import { actions, encode, makerOf, type Saved } from './share.ts';
+import { worstStick } from '../lib/engine/verdict.ts';
+import type { SessionResult } from '../lib/engine/session.ts';
+import { button, el, link } from '../lib/view/dom.ts';
+import { add, kept, list, setAction, type Entry } from '../lib/storage/history.ts';
+import { renderComparison, testName } from '../lib/view/report.ts';
+import { actions, encode, makerOf, type Saved } from '../lib/storage/share.ts';
 
 /** Copies a link, or shows it to copy by hand where the browser will not. */
 export function shareRow(get: () => Saved[]) {
-  const row = el('div', '', 'share'),
-    note = el('p', '', 'share-note');
+  const row = el('div', '', 'share');
+  const note = el('p', '', 'share-note');
   note.setAttribute('aria-live', 'polite');
   const b = button('Copy a link to this result', async () => {
     const url = `${location.origin}/report/#${encode(get())}`;
@@ -71,8 +71,8 @@ export async function afterTest(root: HTMLElement, result: SessionResult, contro
   if (chosen) {
     const fields = el('div', '', 'fields');
     const field = (text: string, options: [string, string][], onChange: (v: string) => void) => {
-      const label = el('label', text),
-        s = el('select');
+      const label = el('label', text);
+      const s = el('select');
       for (const [v, t] of options) {
         const o = el('option', t);
         o.value = v;
