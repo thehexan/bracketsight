@@ -11,6 +11,7 @@ const paths = [
   '/',
   '/stick-drift-test/',
   '/fix-stick-drift/',
+  '/xbox-controller-test/',
   '/controller-vibration-test/',
   '/report/',
   '/about/',
@@ -193,6 +194,15 @@ test.describe('with a fake controller', () => {
     const dial = (await page.locator('.tool-dial').boundingBox())!;
     const bar = (await page.locator('.tool-action').boundingBox())!;
     expect(dial.y + dial.height).toBeLessThanOrEqual(bar.y + 1);
+  });
+  test('on a phone the button bar never covers the live numbers', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await plug(page);
+    await page.locator('.tool-dial').evaluate((e) => e.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    const numbers = (await page.locator('[data-distance]').first().boundingBox())!;
+    const bar = (await page.locator('.tool-action').boundingBox())!;
+    expect(numbers.y + numbers.height).toBeLessThanOrEqual(bar.y);
   });
   test('a cable pulled during the test gives no result', async ({ page }) => {
     await page.goto('/');

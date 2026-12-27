@@ -16,12 +16,23 @@ declare global {
     pad: FakePad | null;
     simFrames: Frame[] | null;
     startedAt: number;
-    effects: { strongMagnitude: number; weakMagnitude: number; duration: number }[];
+    effects: {
+      strongMagnitude: number;
+      weakMagnitude: number;
+      duration: number;
+      leftTrigger?: number;
+      rightTrigger?: number;
+    }[];
     stopped: number;
   }
 }
 
-export const plug = (page: Page, mapping = 'standard', id = 'Test pad (Vendor: 054c Product: 0ce6)', motors = false) =>
+export const plug = (
+  page: Page,
+  mapping = 'standard',
+  id = 'Test pad (Vendor: 054c Product: 0ce6)',
+  motors: boolean | 'triggers' = false,
+) =>
   page.evaluate(
     ([m, i, v]) => {
       window.effects = [];
@@ -40,6 +51,7 @@ export const plug = (page: Page, mapping = 'standard', id = 'Test pad (Vendor: 0
             window.effects.push(p);
             return new Promise((r) => setTimeout(() => r('complete'), 40));
           },
+          effects: v === 'triggers' ? ['dual-rumble', 'trigger-rumble'] : ['dual-rumble'],
           reset: () => {
             window.stopped++;
             return Promise.resolve('complete');

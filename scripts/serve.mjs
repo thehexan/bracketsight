@@ -1,4 +1,4 @@
-// Serves dist/ the way Cloudflare Pages does: applies _headers, compresses, and answers 404 for unknown pages.
+// Serves dist/ the way Cloudflare Pages does: applies _headers and _redirects, compresses, and answers 404 for unknown pages.
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
@@ -23,8 +23,20 @@ for (const line of readFileSync('dist/_headers', 'utf8').split('\n')) {
     rules.at(-1).set.push([k, v]);
   }
 }
+const moved = new Map(
+  readFileSync('dist/_redirects', 'utf8')
+    .split('\n')
+    .filter((line) => line.startsWith('/'))
+    .map((line) => line.split(/\s+/))
+    .map(([from, to, status]) => [from, { to, status: Number(status) }]),
+);
 createServer((req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  const redirect = moved.get(path);
+  if (redirect) {
+    res.writeHead(redirect.status, { Location: redirect.to }).end();
+    return;
+  }
   let file = join('dist', path);
   let status = 200;
   if (existsSync(file) && statSync(file).isDirectory()) {
@@ -34,7 +46,7 @@ createServer((req, res) => {
     }
     file = join(file, 'index.html');
   }
-  if (!existsSync(file) || path === '/_headers') {
+  if (!existsSync(file) || path === '/_headers' || path === '/_redirects') {
     file = 'dist/404.html';
     status = 404;
   }

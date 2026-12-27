@@ -46,6 +46,15 @@ export const pages = [
       'Run each rumble motor in your controller on its own, find out which one has failed, and check that the strength rises. Free, in Chrome, Edge and Safari.',
   },
   {
+    path: '/xbox-controller-test/',
+    name: 'Xbox controller test',
+    kind: 'tool',
+    updated: d,
+    title: 'Xbox Controller Tester: Sticks and Buttons | BracketSight',
+    description:
+      'Test an Xbox controller in your browser: both sticks, every button and the full travel of each trigger. See what Microsoft’s recalibration tool can and cannot fix.',
+  },
+  {
     path: '/about/',
     name: 'About',
     kind: 'trust',
@@ -169,5 +178,6 @@ export const getPage = (path: string): Page => {
 };
 export const indexable: Page[] = pages.filter((p) => p.kind !== 'utility');
 export const isProduction = process.env.SITE_ENV === 'production';
-/** Shows the reserved ad spaces. Leave it off until AdSense has approved the site and the privacy page is updated. */
-export const adsOn = process.env.ADS === 'on';
+
+/** Each tool page has its own picture for links in chats and social posts. `scripts/make-images.mjs` draws them. */
+export const shareImage = (path: string) => (path === '/' ? '/og.png' : `/og${path.replace(/\/$/, '')}.png`);

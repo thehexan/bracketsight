@@ -18,7 +18,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run check:site && npm run test:browser",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "check:live": "node scripts/check-live.mjs"
   },
   "dependencies": {
     "astro": "^7.5.3"

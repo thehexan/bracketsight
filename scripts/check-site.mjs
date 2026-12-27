@@ -8,6 +8,8 @@ const production = process.env.SITE_ENV === 'production';
 const files = readdirSync(dist, { recursive: true }).map(String);
 const errors = [];
 const hidden = ['/404/', '/offline/', '/report/'];
+/** Section 10: ads stay on the testing and repair pages. */
+const adPages = ['/stick-drift-test/', '/fix-stick-drift/', '/controller-vibration-test/', '/xbox-controller-test/'];
 const linked = new Set();
 const pages = new Map();
 const titles = new Map();
@@ -40,7 +42,15 @@ for (const f of files.filter((x) => x.endsWith('.html'))) {
     set.set(text, path);
   }
   need(!/ style="/.test(html), 'has an inline style, which the security policy blocks');
-  need(!/coming soon/i.test(html), 'says “coming soon”');
+  // Google does not accept unfinished pages, and a promise about later goes out of date.
+  const words = html.replace(/<details[^]*?<\/details>/g, '').replace(/<[^>]+>/g, ' ');
+  need(!/coming soon|under construction|not in this version|in a future version/i.test(words), 'reads as unfinished');
+  const image = all(html, /<meta property="og:image" content="([^"]*)"/g)[0] ?? '';
+  need(existsSync(join(dist, image.replace(site, ''))), `sharing image is missing: ${image}`);
+  if (html.includes('data-ad')) {
+    need(adPages.includes(path), 'must not carry an ad');
+    need(html.indexOf('data-ad') > html.indexOf('data-results'), 'has an ad above its tool');
+  }
   need(all(html, /<h1[\s>]([^]*?)<\/h1>/g).length === 1, 'needs exactly one h1');
   if (!utility) need(html.includes(`<link rel="canonical" href="${site}${path}"`), 'canonical is wrong');
   need(
@@ -104,9 +114,19 @@ for (const f of files.filter((x) => x.endsWith('.html'))) {
     if (w[k] > budget[k] * KB) errors.push(`${f}: ${k} is ${(w[k] / KB).toFixed(1)} KB, over ${budget[k]} KB`);
   if (/<img(?![^>]*\bwidth=)/.test(html)) errors.push(`${f}: image without a width`);
 }
-if (statSync(join(dist, 'og.png')).size > 150 * KB) errors.push('og.png is over 150 KB');
+for (const f of files.filter((x) => /^og.*\.png$/.test(x)))
+  if (statSync(join(dist, f)).size > 150 * KB) errors.push(`${f} is over 150 KB`);
+if (process.env.ADS === 'on' && !/aboutads\.info/.test(readFileSync(join(dist, 'privacy-policy/index.html'), 'utf8')))
+  errors.push('ads are on, but the privacy policy does not say so');
 
 // Section 22: pages may not repeat each other. Legal pages are exempt.
+for (const line of readFileSync(join(dist, '_redirects'), 'utf8').split('\n')) {
+  if (!line.startsWith('/')) continue;
+  const [from, to] = line.split(/\s+/);
+  if (!pages.has(to)) errors.push(`_redirects sends ${from} to ${to}, which does not exist`);
+  if (pages.has(from)) errors.push(`_redirects hides the page ${from}`);
+}
+
 const legal = [
   '/privacy-policy/',
   '/cookie-policy/',

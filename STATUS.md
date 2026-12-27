@@ -1,21 +1,27 @@
 # Status
 
-**Phase 3: Diagnosis, history and report.** Built and tested with simulated controllers. Phase 2 is still open: the thresholds have not been tuned with real recordings.
+**Phase 5, ahead of phase 4: search pages and launch.** The parts that need no hardware or accounts are built and tested with simulated controllers. Phase 2 is still open: the thresholds have not been tuned with real recordings. Phase 4, calibration, is on hold.
 
 ## Finished
 
 - Phase 1. The owner approved the look on December 27, 2026, then replaced it the same day.
 - New look on every page: orange field, live controller drawing, Red Hat fonts. Approved by the owner on December 27, 2026. Section 9 of the specification describes it.
-- Reserved, labeled ad space on the three testing and repair pages. It is off until `ADS=on` is set for the build.
+- Reserved, labeled ad space on the testing and repair pages. It is off until `ADS=on` is set for the build.
 - Phase 2 engine, guided test, example and recording tool.
 - Phase 3: close-up of the eight rest points, one-word verdicts, local history, before and after, share link, `/report/`, `/fix-stick-drift/` with a cost comparison, `/controller-vibration-test/`, both sticks live on one drawing, and continuing an unfinished test after a refresh.
 - Fixed after the owner's review: saved results show every measurement, buttons and triggers included; two tests in one minute get different names; a price such as "-5" is refused and explained.
+- Phase 5 so far: `/xbox-controller-test/`, a trigger vibration test, common questions on the tool pages, offline use, a sharing picture for each tool page, redirects for three old addresses, a check for the live site, a daily check that waits for launch, and an IndexNow script that refuses to run before launch.
+- AdSense preparation: ownership tag and `/ads.txt` from one build setting, and policies that match what the site does. No ad code. See `docs/launch.md`.
+- On phones the live numbers sit under the drawing, so the button bar cannot cover them.
+- For an Xbox stick that rests steadily off center, the repair finder suggests Microsoft's free recalibration tool before a repair.
+- Standard folders, one stylesheet for each part, and ESLint.
 - The About page gives fuller details about Ali Hassan and Lehexan, at the owner's request. Section 16 of the specification is updated to match.
 - `docs/sources.md` records every outside claim. `docs/usefulness.md` has the visitor test, still empty.
 - `check:site` also checks title and description length and uniqueness, inline styles and "coming soon". `check:speed` runs Lighthouse on the tool pages.
 
 ## Test results, December 27, 2026
 
+- Latest: 87 unit tests, and 309 browser tests in Chromium, Firefox and WebKit. All pass.
 - New look: 83 unit tests, and 276 browser tests in Chromium, Firefox and WebKit. All pass. Looking at it by eye found two flaws, both fixed: the left vibration ring was cut off, and one instruction left a single word on its own line.
 - Before the new look: 83 unit tests, and 270 browser tests in Chromium, Firefox and WebKit. All pass. This was the first run in Firefox and WebKit. It found a select too short to tap in WebKit, and a false error when a vibration test was stopped. Both are fixed.
 - Lighthouse: see `docs/speed-log.md`.
@@ -51,11 +57,13 @@
 - No screenshot comparison tests. Reference pictures have to be made on the machine that compares them, so add them when GitHub Actions runs.
 - GitHub Actions has never run. This is now its own repository, so it will run after the first push to GitHub.
 - `npm audit` reports some issues in tools used while building. Nothing affected is sent to visitors.
-- Xbox warranty terms could not be read automatically. See `docs/sources.md`.
+- Xbox warranty length was not found. See `docs/sources.md`.
+- Real ads need a looser security policy on the pages that show them. See `docs/launch.md`.
+- The live site and the domain's email are at Hostinger, not Cloudflare. `docs/launch.md` lists what to copy first.
 
 ## Next
 
 1. Owner: connect a real controller, check that the drawing follows, run the vibration test, and save recordings.
 2. Tune `thresholds.ts` with them.
 3. Phase 4, PlayStation calibration, is on hold. The owner has no spare PS5 controller, and section 14 does not allow calibration to go public before it is checked on real hardware.
-4. Work that needs no hardware: the Xbox page, the offline service worker and the rest of phase 5.
+4. Owner: follow `docs/launch.md`, starting with a private preview.

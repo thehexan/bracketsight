@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { effect, judge } from '../../src/lib/engine/vibration.ts';
+import { effect, judge, judgeTriggers, triggerEffect } from '../../src/lib/engine/vibration.ts';
 import { price } from '../../src/lib/engine/price.ts';
 
 describe('vibration', () => {
@@ -29,6 +29,24 @@ describe('vibration', () => {
     expect(judge({ strong: 'left', weak: 'both', steps: 'no' }).tone).toBe('warn');
   });
 });
+describe('trigger vibration', () => {
+  it('runs one trigger and leaves the handles still', () => {
+    expect(triggerEffect('left')).toMatchObject({
+      leftTrigger: 1,
+      rightTrigger: 0,
+      strongMagnitude: 0,
+      weakMagnitude: 0,
+    });
+  });
+  it('says nothing when the triggers were not tested, and names the silent one when they were', () => {
+    expect(judgeTriggers({ strong: 'left' })).toBeNull();
+    expect(judgeTriggers({ triggers: { left: 'yes' } })).toBeNull();
+    expect(judgeTriggers({ triggers: { left: 'yes', right: 'yes' } })?.tone).toBe('ok');
+    expect(judgeTriggers({ triggers: { left: 'yes', right: 'no' } })?.title).toBe('The right trigger was not felt');
+    expect(judgeTriggers({ triggers: { left: 'no', right: 'no' } })?.tone).toBe('warn');
+  });
+});
+
 describe('prices', () => {
   it.each([
     ['45', 45],

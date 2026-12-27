@@ -38,3 +38,15 @@ Both dials live, processor slowed four times: 60 frames a second, slowest 5% of 
 
 Accessibility and best practices were 100 on every run. The heaviest page is 52.7 KB compressed.
 Example running, processor slowed four times: 60 frames a second, slowest 5% of frames 16.8 ms.
+
+## December 27, 2026, with the Xbox page and offline support, on a local server
+
+`npm run check:speed`, middle of 3 runs, same phone profile.
+
+| Connection                       | Performance, five tool pages | LCP            | CLS | Blocking time |
+| -------------------------------- | ---------------------------- | -------------- | --- | ------------- |
+| Broadband, 40 ms                 | 100                          | 0.26 to 0.30 s | 0   | 0 ms          |
+| Slow 4G, 150 ms                  | 100                          | 0.92 to 0.94 s | 0   | 0 ms          |
+| Very slow, 300 ms and 0.7 Mbit/s | 98                           | 1.82 to 1.84 s | 0   | 0 ms          |
+
+Accessibility and best practices were 100 on every run. The heaviest page is 53.5 KB compressed.

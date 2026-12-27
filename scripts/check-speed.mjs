@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { chromium } from '@playwright/test';
 import lighthouse from 'lighthouse';
 
-const paths = ['/', '/stick-drift-test/', '/fix-stick-drift/', '/controller-vibration-test/'];
+const paths = ['/', '/stick-drift-test/', '/fix-stick-drift/', '/controller-vibration-test/', '/xbox-controller-test/'];
 const runs = Number(process.argv[2] ?? 3);
 const PORT = 4399;
 const DEBUG = 9399;

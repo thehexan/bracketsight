@@ -1,5 +1,6 @@
 ---
 import Document from '../layouts/Document.astro';
+import { adsOn } from '../data/adsense.ts';
 import owner from '../data/owner.json';
 ---
 
@@ -76,15 +77,22 @@ import owner from '../data/owner.json';
     step, and then checks whether the repair worked.
   </p>
   <h2>How it earns money</h2>
-  <p>
-    It earns nothing at present. There are no ads and no affiliate links. We plan to add both later, away from the test
-    controls and clearly labeled. Neither will change a result. The{' '}
-    <a href="/affiliate-disclosure/">affiliate disclosure</a> has the detail.
-  </p>
+  {adsOn ? (
+    <p>
+      The testing and repair pages carry one advertisement each, below the explanation and away from the controls. There
+      are no affiliate links. No advertiser can change a result. See the <a href="/privacy-policy/">privacy policy</a>.
+    </p>
+  ) : (
+    <p>
+      It earns nothing today. There are no ads and no affiliate links, and neither could change a result. If that
+      changes, the <a href="/affiliate-disclosure/">affiliate disclosure</a> and the{' '}
+      <a href="/privacy-policy/">privacy policy</a> will say so first.
+    </p>
+  )}
   <h2>Work by others</h2>
   <p>
-    Calibration for PlayStation controllers is planned and is not in this version. It will use code from the open-source{' '}
-    <a href="https://github.com/dualshock-tools/dualshock-tools.github.io">dualshock-tools</a> project. Its license is
-    on the <a href="/licenses/">licenses page</a>.
+    For calibrating a PlayStation controller after a stick has been replaced, we point to the open-source{' '}
+    <a href="https://dualshock-tools.github.io/">dualshock-tools</a> project. It is not ours. The{' '}
+    <a href="/licenses/">licenses page</a> covers the open-source work on this site itself.
   </p>
 </Document>

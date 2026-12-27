@@ -4,6 +4,7 @@ import { compareCosts, route, type Case } from '../../src/lib/engine/repair.ts';
 import { Session } from '../../src/lib/engine/session.ts';
 import type { Stage } from '../../src/lib/engine/types.ts';
 import { stickVerdict, worstStick } from '../../src/lib/engine/verdict.ts';
+import { advise } from '../../src/lib/view/repair-text.ts';
 import { decode, encode, makerOf, type Saved } from '../../src/lib/storage/share.ts';
 import { profiles, simulate, type Profile } from '../../src/lib/sim/simulate.ts';
 
@@ -196,5 +197,23 @@ describe('an interrupted test', () => {
     simulate(profiles.offset, both.slice(2)).forEach((f) => second.feed(f));
     expect(second.done).toBe(true);
     expect(second.result.sticks.map(stickVerdict)).toEqual(['offset', 'offset']);
+  });
+});
+
+describe('Microsoft’s recalibration tool', () => {
+  const steps = (family: Case['family'], problem: Case['problem'], skill: Case['skill']) => {
+    const c: Case = { family, problem, skill, warranty: 'no', done: 'cleaned' };
+    return advise(route(c).action, c);
+  };
+  it('comes before any repair for a steady Xbox stick, with its limit and its source', () => {
+    for (const skill of ['none', 'solder'] as const) {
+      const a = steps('xbox', 'offset', skill);
+      expect(a.steps[0]).toMatch(/recalibration tool.*does not fix drift from normal wear/);
+      expect(a.sources).toContain('xboxRecalibrate');
+    }
+  });
+  it('is not offered for a stick that jumps, or for another maker', () => {
+    for (const a of [steps('xbox', 'unstable', 'solder'), steps('dualsense', 'offset', 'solder')])
+      expect(a.steps.join(' ')).not.toContain('Microsoft');
   });
 });

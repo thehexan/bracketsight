@@ -2,7 +2,14 @@
 const motors = ['strong', 'weak'] as const;
 export type Motor = (typeof motors)[number];
 export type Felt = 'left' | 'right' | 'both' | 'nowhere';
-export type Answers = { strong?: Felt; weak?: Felt; steps?: 'yes' | 'no' };
+export type Side = 'left' | 'right';
+export type Answers = {
+  strong?: Felt;
+  weak?: Felt;
+  steps?: 'yes' | 'no';
+  /** Only asked when the browser says that the triggers can vibrate. */
+  triggers?: Partial<Record<Side, 'yes' | 'no'>>;
+};
 export type Effect = { duration: number; startDelay: 0; strongMagnitude: number; weakMagnitude: number };
 export const STEPS = [0.25, 0.5, 0.75, 1] as const;
 export const PULSE_MS = 900;
@@ -49,5 +56,34 @@ export function judge(a: Answers): VibrationFinding {
     tone: 'ok',
     title: 'Both motors work, and the strength rises',
     advice: 'Vibration looks healthy. If a game still does not vibrate, look in its settings.',
+  };
+}
+
+/** Runs the motor in one trigger and nothing else. */
+export const triggerEffect = (side: Side): Effect & { leftTrigger: number; rightTrigger: number } => ({
+  duration: PULSE_MS,
+  startDelay: 0,
+  strongMagnitude: 0,
+  weakMagnitude: 0,
+  leftTrigger: side === 'left' ? 1 : 0,
+  rightTrigger: side === 'right' ? 1 : 0,
+});
+
+/** Null when the triggers were not part of the test. */
+export function judgeTriggers({ triggers }: Answers): VibrationFinding | null {
+  if (!triggers?.left || !triggers.right) return null;
+  const silent = (['left', 'right'] as const).filter((side) => triggers[side] === 'no');
+  if (!silent.length)
+    return { tone: 'ok', title: 'Both triggers vibrate', advice: 'Each one has its own motor, and you felt both.' };
+  if (silent.length === 2)
+    return {
+      tone: 'warn',
+      title: 'Neither trigger was felt',
+      advice: 'Rest a finger lightly on each trigger and repeat the test. Use a USB cable if you can.',
+    };
+  return {
+    tone: 'fault',
+    title: `The ${silent[0]} trigger was not felt`,
+    advice: 'The other trigger works, so the connection is fine. This suggests a fault in that trigger’s motor.',
   };
 }

@@ -2,6 +2,10 @@ import type { SourceKey } from '../../data/sources.ts';
 import type { Action, Case, Family } from '../engine/repair.ts';
 
 export type Advice = { title: string; why: string; steps: string[]; sources: SourceKey[] };
+/** Microsoft offers its recalibration tool for "minor" stick issues, which only a steady reading could be. */
+const microsoftTool = (c: Case) => c.family === 'xbox' && c.problem === 'offset';
+const MICROSOFT_STEP =
+  'First try the recalibration tool in Microsoft’s Xbox Accessories app. It is free, but Microsoft says it does not fix drift from normal wear.';
 const sony = (f: Family) => f === 'dualsense' || f === 'edge' || f === 'dualshock4';
 
 /** The words for each action. Every factual claim here is listed in docs/sources.md. */
@@ -97,11 +101,17 @@ export function advise(action: Action, c: Case): Advice {
                 'Test before and after. A new stick may rest off center until it is calibrated.',
               ]
             : [
+                ...(microsoftTool(c) ? [MICROSOFT_STEP] : []),
                 'Find a repair guide for your exact model, and read all of it before you buy a part.',
                 'Have the new part ready before you start.',
                 'Test before and after.',
               ],
-        sources: c.family === 'dualsense' ? ['ifixitDualSense', 'ifixitDrift'] : ['ifixitDrift'],
+        sources:
+          c.family === 'dualsense'
+            ? ['ifixitDualSense', 'ifixitDrift']
+            : microsoftTool(c)
+              ? ['ifixitDrift', 'xboxRecalibrate']
+              : ['ifixitDrift'],
       };
     case 'shop':
       return {
@@ -111,11 +121,17 @@ export function advise(action: Action, c: Case): Advice {
             ? 'If cleaning did not help, the stick is likely worn. Ask Nintendo before a shop, because it may refuse a controller that someone else has opened.'
             : 'If cleaning did not help, the stick is likely worn and needs replacing. On a standard DualSense that means soldering.',
         steps: [
+          ...(microsoftTool(c) ? [MICROSOFT_STEP] : []),
           'Ask for a full price that includes the part, and what guarantee comes with the work.',
           'Enter the prices below to compare them.',
           'Test the controller before you hand it over and again when you get it back.',
         ],
-        sources: c.family === 'joycon' ? ['ifixitSwitch', 'nintendoRepair'] : ['ifixitDrift'],
+        sources:
+          c.family === 'joycon'
+            ? ['ifixitSwitch', 'nintendoRepair']
+            : microsoftTool(c)
+              ? ['ifixitDrift', 'xboxRecalibrate']
+              : ['ifixitDrift'],
       };
     case 'calibrate':
       return {
@@ -131,7 +147,10 @@ export function advise(action: Action, c: Case): Advice {
             : c.family === 'joycon'
               ? ['Calibrate the stick in the console’s controller settings.', 'Run the same test again and compare.']
               : c.family === 'xbox'
-                ? ['Check Microsoft’s recalibration page for your controller.', 'Run the same test again and compare.']
+                ? [
+                    'Open the Xbox Accessories app and use its recalibration tool. Microsoft offers it for the Xbox Wireless Controller and the Elite Series 2.',
+                    'Run the same test again and compare.',
+                  ]
                 : [
                     'Look for a calibration step in the maker’s own app or manual.',
                     'Run the same test again and compare.',

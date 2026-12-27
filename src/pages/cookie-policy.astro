@@ -1,12 +1,13 @@
 ---
 import Document from '../layouts/Document.astro';
+import { adsOn } from '../data/adsense.ts';
 import owner from '../data/owner.json';
 ---
 
 <Document
   path="/cookie-policy/"
   heading="Cookie policy"
-  intro="This version of the site sets no cookies. It stores your own test results and your theme choice in your browser, and sends neither to us."
+  intro={`${adsOn ? 'We set no cookies ourselves. Google sets some to show ads.' : 'This site sets no cookies.'} It stores your own test results, your theme choice and copies of the pages you open in your browser, and sends none of them to us.`}
 >
   <h2>What is stored</h2>
   <div class="table" tabindex="0" role="region" aria-label="Items stored on your device">
@@ -39,6 +40,25 @@ import owner from '../data/owner.json';
             Until you delete it. An unfinished test is ignored after 30 minutes and replaced by the next one
           </td>
         </tr>
+        <tr>
+          <th scope="row">bs-pages</th>
+          <td data-label="Purpose">
+            Copies of pages you have opened, so that the test works without a connection. It holds no personal data
+          </td>
+          <td data-label="Set by">BracketSight</td>
+          <td data-label="Lasts">Until you clear it. Older copies are removed as new ones arrive</td>
+        </tr>
+        {adsOn && (
+          <tr>
+            <th scope="row">Google advertising cookies</th>
+            <td data-label="Purpose">
+              Choosing ads, limiting how often you see one, and measuring them. Google lists them on{' '}
+              <a href="https://policies.google.com/technologies/cookies">its cookies page</a>
+            </td>
+            <td data-label="Set by">Google and its partners</td>
+            <td data-label="Lasts">Set by Google, and different for each cookie</td>
+          </tr>
+        )}
       </tbody>
     </table>
   </div>

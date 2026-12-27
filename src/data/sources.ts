@@ -33,6 +33,14 @@ export const sources = {
     name: 'Xbox, controller recalibration tool',
     url: 'https://support.xbox.com/en-US/help/hardware-network/controller/controller-calibration-tool',
   },
+  xboxElite: {
+    name: 'Xbox, Elite Series 2 replacement components',
+    url: 'https://support.xbox.com/en-US/help/hardware-network/warranty-service/xbox-elite-series-2-controller',
+  },
+  xboxConnect: {
+    name: 'Xbox, connect a controller to a PC',
+    url: 'https://support.xbox.com/en-US/help/hardware-network/controller/connect-xbox-wireless-controller-to-pc',
+  },
   mdnRumble: {
     name: 'MDN, playEffect',
     url: 'https://developer.mozilla.org/en-US/docs/Web/API/GamepadHapticActuator/playEffect',

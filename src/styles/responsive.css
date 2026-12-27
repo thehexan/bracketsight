@@ -22,6 +22,7 @@
   }
   .tool-intro,
   .tool-dial {
+    order: -2;
     background: var(--hot);
   }
   .tool-dial {
@@ -49,9 +50,14 @@
     align-self: stretch;
     background: var(--night);
   }
+  /* The numbers follow the drawing, so the button bar cannot cover them. In a test the instruction comes first. */
   .readings {
+    order: -1;
     padding-block: 16px 8px;
     gap: 16px;
+  }
+  [data-state='testing'] .readings {
+    order: 0;
   }
   .reading {
     font-size: 36px;

@@ -289,6 +289,26 @@ test.describe('vibration', () => {
     });
     expect(cut).toBe(0);
   });
+  test('adds a step for each trigger when the browser can run them', async ({ page }) => {
+    await plug(page, 'standard', 'Xbox pad', 'triggers');
+    await expect(page.getByRole('status')).toContainText('five short steps');
+    await page.getByRole('button', { name: 'Start the vibration test' }).click();
+    await felt(page).getByRole('button', { name: 'Left side' }).click();
+    await expect(page.locator('[data-step]')).toContainText('Step 2 of 5');
+    await felt(page).getByRole('button', { name: 'Right side' }).click();
+    await page.getByRole('button', { name: 'Yes' }).click();
+    await expect(page.locator('[data-step]')).toContainText('Step 4 of 5: left trigger');
+    await page.getByRole('button', { name: 'Yes' }).click();
+    await expect(page.locator('[data-step]')).toContainText('Step 5 of 5: right trigger');
+    await page.getByRole('button', { name: 'No', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'The right trigger was not felt' })).toBeVisible();
+    const last = (await page.evaluate(() => window.effects)).slice(-2);
+    expect(last.map((e) => [e.leftTrigger, e.rightTrigger, e.strongMagnitude, e.weakMagnitude])).toEqual([
+      [1, 0, 0, 0],
+      [0, 1, 0, 0],
+    ]);
+    await clean(page);
+  });
   test('names the motor that was not felt', async ({ page }) => {
     await plug(page, 'standard', 'Pad', true);
     await page.getByRole('button', { name: 'Start the vibration test' }).click();

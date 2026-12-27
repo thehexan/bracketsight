@@ -6,19 +6,24 @@ Read `SPEC.md` (the rules) and `STATUS.md` (what is done and next) before changi
 
 ## Commands
 
-| Command                            | Does                                                                         |
-| ---------------------------------- | ---------------------------------------------------------------------------- |
-| `npm run dev`                      | Site at http://localhost:4321                                                |
-| `npm run build && npm run preview` | The built site at http://localhost:4322, with the real headers               |
-| `npm run check`                    | Format, types, unit tests, build, site rules, browser tests in three engines |
-| `npm run check:speed`              | Lighthouse on the tool pages                                                 |
+| Command                            | Does                                                                               |
+| ---------------------------------- | ---------------------------------------------------------------------------------- |
+| `npm run dev`                      | Site at http://localhost:4321                                                      |
+| `npm run build && npm run preview` | The built site at http://localhost:4322, with the real headers                     |
+| `npm run check`                    | Format, lint, types, unit tests, build, site rules, browser tests in three engines |
+| `npm run check:speed`              | Lighthouse on the tool pages                                                       |
+| `npm run check:live -- <address>`  | Opens every page of a running site and checks its answers                          |
 
 ## Where things are
 
 - `src/lib/engine/`: pure functions, no page access. Numbers in, results out.
-- `src/lib/*-view.ts`, `live-view.ts`, `report-page.ts`, `fix-finder.ts`: connect the engine to a page.
-- `src/lib/share.ts`: the share link. Everything read from a link is checked and worked out again.
-- `src/data/`: pages, owner facts and source links.
+- `src/lib/sim/`: simulated controllers, for the example and the tests.
+- `src/lib/view/`: words, plots and small page helpers. `src/lib/storage/`: history, recordings and the share link. Everything read from a link is checked and worked out again.
+- `src/client/`: the scripts that connect the engine to a page. `live/` runs the test.
+- `src/styles/`: one file for each part, joined in `index.css`. The order matters.
+- `src/data/`: pages, owner facts, source links and the AdSense settings.
+- `public/`: `_headers`, `_redirects`, the offline worker `sw.js` and the sharing pictures.
+- `docs/launch.md`: the owner's steps for going live and for AdSense.
 - `docs/sources.md`: every outside claim. No source, no claim.
 
 ## Do not break

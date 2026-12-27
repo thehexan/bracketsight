@@ -1,0 +1,104 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { expect, test } from '@playwright/test';
+import { everything, fakePad, plug, runTest } from './fake-pad.ts';
+import { profiles } from '../../src/lib/sim/simulate.ts';
+
+const XBOX = 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)';
+
+test.describe('the Xbox page', () => {
+  test.beforeEach(async ({ page }) => fakePad(page));
+
+  test('draws an Xbox layout and names its buttons', async ({ page }) => {
+    await page.goto('/xbox-controller-test/');
+    await expect(page.locator('[data-pad] .letter')).toHaveText(['Y', 'B', 'A', 'X']);
+    // The left stick sits higher than the right one.
+    const [left, right] = await page
+      .locator('[data-dial]')
+      .evaluateAll((d) => d.map((e) => e.getBoundingClientRect().y));
+    expect(left!).toBeLessThan(right! - 20);
+    await plug(page, 'standard', XBOX);
+    await expect(page.getByRole('status')).toContainText('Controller connected');
+    await page.getByRole('button', { name: 'Start the full test' }).click();
+    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Skip this step' }).click();
+    await expect(page.getByRole('list', { name: 'Buttons' }).getByRole('listitem').first()).toHaveText('A');
+    await expect(page.getByRole('list', { name: 'Buttons' })).toContainText('Left bumper');
+  });
+
+  test('looks closely at the stick that is being tested', async ({ page }) => {
+    await page.goto('/xbox-controller-test/');
+    await plug(page, 'standard', XBOX);
+    await page.getByRole('button', { name: 'Start the full test' }).click();
+    const box = () => page.locator('[data-pad]').getAttribute('viewBox');
+    await expect.poll(async () => Number((await box())!.split(' ')[2])).toBe(340);
+    const [x, y, w, h] = (await box())!.split(' ').map(Number);
+    expect([x! + w! / 2, y! + h! / 2].map(Math.round)).toEqual([235, 245]);
+  });
+
+  test('gives a full result', async ({ page }) => {
+    await page.goto('/xbox-controller-test/');
+    await runTest(page, profiles.short, everything);
+    await expect(page.getByRole('region', { name: 'Test result' })).toContainText('Falls short of the edge in places');
+  });
+});
+
+const ports: Record<string, number> = { chromium: 4331, firefox: 4332, webkit: 4333 };
+test('a page that was opened once works after the server is gone', async ({ page, browserName }) => {
+  // Its own server, really shut down. Pretending to be offline does not reach service workers in every browser.
+  const origin = `http://localhost:${ports[browserName]}`;
+  const server = spawn('node', ['scripts/serve.mjs'], { env: { ...process.env, PORT: String(ports[browserName]) } });
+  try {
+    await expect
+      .poll(() =>
+        fetch(origin).then(
+          (r) => r.status,
+          () => 0,
+        ),
+      )
+      .toBe(200);
+    await page.goto(`${origin}/stick-drift-test/`);
+    const kept = () =>
+      page.evaluate(async () => {
+        if (!(await caches.has('bs-pages'))) return [];
+        return (await (await caches.open('bs-pages')).keys()).map((r) => new URL(r.url).pathname);
+      });
+    await expect.poll(kept).toEqual(expect.arrayContaining(['/offline/', '/stick-drift-test/', '/theme.js']));
+    await expect.poll(async () => (await kept()).filter((p) => /_astro.*\.js$/.test(p)).length).toBeGreaterThan(1);
+  } finally {
+    const gone = once(server, 'exit');
+    server.kill();
+    await gone;
+  }
+  await page.reload();
+  await page.getByRole('button', { name: 'Play the example' }).click();
+  await page.getByRole('button', { name: 'Skip to the result' }).click();
+  await expect(page.getByRole('region', { name: 'Test result' })).toContainText('Rests off center');
+  // A page that was never opened gets an explanation, not a browser error.
+  await page.goto(`${origin}/about/`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('You are offline');
+});
+
+test('each tool page has its own sharing picture and says what it is to search engines', async ({ page, request }) => {
+  const pictures = new Set<string>();
+  for (const path of [
+    '/',
+    '/stick-drift-test/',
+    '/fix-stick-drift/',
+    '/controller-vibration-test/',
+    '/xbox-controller-test/',
+  ]) {
+    await page.goto(path);
+    const image = (await page.locator('meta[property="og:image"]').getAttribute('content'))!;
+    pictures.add(image);
+    expect((await request.get(new URL(image).pathname)).status()).toBe(200);
+    const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+    expect(data['@graph'].map((n: { '@type': string }) => n['@type'])).toContain('WebApplication');
+  }
+  expect(pictures.size).toBe(5);
+});
+
+test('no ad code or publisher tag is present until the owner adds it', async ({ page, request }) => {
+  await page.goto('/stick-drift-test/');
+  await expect(page.locator('meta[name="google-adsense-account"], [data-ad]')).toHaveCount(0);
+  expect((await request.get('/ads.txt')).status()).toBe(404);
+});

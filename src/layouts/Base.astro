@@ -4,7 +4,8 @@ import Mark from '../components/Mark.astro';
 import displayFont from '../assets/red-hat-display.woff2?url';
 import textFont from '../assets/red-hat-text.woff2?url';
 import owner from '../data/owner.json';
-import { getPage, isProduction, pages } from '../data/pages.ts';
+import { publisher } from '../data/adsense.ts';
+import { getPage, isProduction, pages, shareImage } from '../data/pages.ts';
 interface Props {
   path: string;
 }
@@ -54,6 +55,8 @@ if (page.kind === 'tool')
     name: page.path === '/' ? 'BracketSight Controller Lab' : page.name,
     url: canonical,
     description: page.description,
+    dateModified: page.updated,
+    isAccessibleForFree: true,
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
     browserRequirements: 'Requires JavaScript and the Gamepad API',
@@ -74,6 +77,7 @@ const nav = [
   ['/stick-drift-test/', 'Drift test'],
   ['/fix-stick-drift/', 'Fix drift'],
   ['/controller-vibration-test/', 'Vibration'],
+  ['/xbox-controller-test/', 'Xbox'],
   ['/how-we-test/', 'How we test'],
 ] as const;
 ---
@@ -87,15 +91,16 @@ const nav = [
     <meta name="description" content={page.description} />
     <meta name="robots" content={index ? 'index, follow' : 'noindex, nofollow'} />
     {page.kind !== 'utility' && <link rel="canonical" href={canonical} />}
+    {publisher && <meta name="google-adsense-account" content={`ca-${publisher}`} />}
     <meta property="og:title" content={page.title} />
     <meta property="og:description" content={page.description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={owner.siteName} />
-    <meta property="og:image" content={`${site}/og.png`} />
+    <meta property="og:image" content={`${site}${page.kind === 'tool' ? shareImage(page.path) : '/og.png'}`} />
     <meta
       property="og:image:alt"
-      content="A white game controller on an orange background, beside the words See what your controller is really doing"
+      content={`A white game controller on an orange background, beside the words ${page.kind === 'tool' && page.path !== '/' ? page.name : 'See what your controller is really doing'}`}
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#F4581C" />
@@ -166,5 +171,8 @@ const nav = [
         </p>
       </div>
     </footer>
+    <script>
+      import '../client/offline.ts';
+    </script>
   </body>
 </html>

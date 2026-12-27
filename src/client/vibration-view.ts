@@ -4,13 +4,20 @@ import {
   STEPS,
   effect,
   judge,
+  judgeTriggers,
+  triggerEffect,
   type Answers,
   type Effect,
   type Felt,
   type Motor,
+  type Side,
 } from '../lib/engine/vibration.ts';
 
-type Actuator = { playEffect(type: 'dual-rumble', params: Effect): Promise<string>; reset?(): Promise<string> };
+type Actuator = {
+  playEffect(type: 'dual-rumble' | 'trigger-rumble', params: Effect): Promise<string>;
+  reset?(): Promise<string>;
+  effects?: readonly string[];
+};
 type Rumbling = Gamepad & { vibrationActuator?: Actuator | null };
 const words: Record<Motor, string> = { strong: 'low, heavy', weak: 'high, light' };
 
@@ -37,10 +44,16 @@ function mount(root: HTMLElement) {
     action.hidden = false;
     onAction = f;
   };
+  const triggersCanShake = () => !!pad()?.vibrationActuator?.effects?.includes('trigger-rumble');
   const pad = () => (index === null ? null : (navigator.getGamepads()[index] as Rumbling | null));
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const lightTrigger = (side: Side | null) => {
+    root.querySelector('[data-button="6"]')?.classList.toggle('lit', side === 'left');
+    root.querySelector('[data-button="7"]')?.classList.toggle('lit', side === 'right');
+  };
   /** Lights the drawing. Which handle holds which motor is not in the standard, so both light up. */
   const light = (on: Motor | 'both' | null, strength = 1) => {
+    lightTrigger(null);
     root.dataset['buzz'] = on ?? '';
     root.dataset['strength'] = String(strength);
   };
@@ -53,13 +66,12 @@ function mount(root: HTMLElement) {
       .catch(() => {});
   }
   /** 'stopped' means the person or a new step ended it. Only 'failed' is the browser's doing. */
-  async function pulse(motor: Motor | 'both', strength: number, real: boolean): Promise<'done' | 'stopped' | 'failed'> {
+  async function pulse(play: (() => Promise<string> | undefined) | null): Promise<'done' | 'stopped' | 'failed'> {
     const mine = run;
-    light(motor, strength);
-    if (real) {
+    if (play) {
       let answer: string | undefined;
       try {
-        answer = await pad()?.vibrationActuator?.playEffect('dual-rumble', effect(motor, strength));
+        answer = await play();
       } catch {
         /* reported below */
       }
@@ -69,6 +81,14 @@ function mount(root: HTMLElement) {
     light(null);
     return 'done';
   }
+  const shake = (motor: Motor | 'both', strength: number) => {
+    light(motor, strength);
+    return pulse(() => pad()?.vibrationActuator?.playEffect('dual-rumble', effect(motor, strength)));
+  };
+  const shakeTrigger = (side: Side) => {
+    lightTrigger(side);
+    return pulse(() => pad()?.vibrationActuator?.playEffect('trigger-rumble', triggerEffect(side)));
+  };
   function ask(text: string, more: string, options: [string, () => void][]) {
     say(text, more);
     answersBox.replaceChildren(...options.map(([t, f]) => button(t, f)));
@@ -76,7 +96,7 @@ function mount(root: HTMLElement) {
   }
   const label = (n: number, t: string) => {
     step.hidden = false;
-    step.textContent = `Step ${n} of 3: ${t}`;
+    step.textContent = `Step ${n} of ${triggersCanShake() ? 5 : 3}: ${t}`;
   };
   const failed = () => {
     quiet();
@@ -94,7 +114,7 @@ function mount(root: HTMLElement) {
     label(motor === 'strong' ? 1 : 2, `${words[motor]} motor`);
     say('Hold the controller in both hands', `The ${words[motor]} motor is running now.`);
     act('Run it again', () => void feel(motor), false);
-    const end = await pulse(motor, 1, true);
+    const end = await shake(motor, 1);
     if (end === 'failed' && pad()) failed();
     if (end !== 'done') return;
     const answer = (f: Felt) => () => {
@@ -122,7 +142,7 @@ function mount(root: HTMLElement) {
     act('Run it again', () => void steps(), false);
     for (const [i, s] of STEPS.entries()) {
       say('Feel for four steps', `Step ${i + 1} of 4, at ${s * 100}%.`);
-      const end = await pulse('both', s, true);
+      const end = await shake('both', s);
       if (end === 'failed' && pad()) failed();
       if (end !== 'done') return;
       await wait(250);
@@ -133,25 +153,49 @@ function mount(root: HTMLElement) {
         'Yes',
         () => {
           answers.steps = 'yes';
-          finish();
+          afterSteps();
         },
       ],
       [
         'No',
         () => {
           answers.steps = 'no';
-          finish();
+          afterSteps();
         },
       ],
+    ]);
+  }
+  const afterSteps = () => (triggersCanShake() ? void feelTrigger('left') : finish());
+  async function feelTrigger(side: Side) {
+    run++;
+    answersBox.hidden = true;
+    label(side === 'left' ? 4 : 5, `${side} trigger`);
+    say(`Rest a finger on the ${side} trigger`, 'Its own small motor is running now. Do not pull it.');
+    act('Run it again', () => void feelTrigger(side), false);
+    const end = await shakeTrigger(side);
+    if (end === 'failed' && pad()) failed();
+    if (end !== 'done') return;
+    const answer = (felt: 'yes' | 'no') => () => {
+      answers.triggers = { ...answers.triggers, [side]: felt };
+      if (side === 'left') void feelTrigger('right');
+      else finish();
+    };
+    ask(`Did the ${side} trigger shake?`, 'It is a light buzz under your finger, not in the handle.', [
+      ['Yes', answer('yes')],
+      ['No', answer('no')],
     ]);
   }
   function finish() {
     quiet();
     step.hidden = answersBox.hidden = second.hidden = true;
     const f = judge(answers);
-    const box = el('div', '', `finding ${f.tone}`);
-    box.append(el('h3', f.title), el('p', f.advice));
-    results.replaceChildren(el('h2', 'Vibration result'), box);
+    const triggers = judgeTriggers(answers);
+    const boxes = [f, ...(triggers ? [triggers] : [])].map((one) => {
+      const box = el('div', '', `finding ${one.tone}`);
+      box.append(el('h3', one.title), el('p', one.advice));
+      return box;
+    });
+    results.replaceChildren(el('h2', 'Vibration result'), ...boxes);
     if (answers.strong && answers.weak)
       results.append(
         el(
@@ -181,7 +225,10 @@ function mount(root: HTMLElement) {
   function ready() {
     step.hidden = answersBox.hidden = second.hidden = true;
     root.dataset['state'] = 'ready';
-    say('Controller connected', 'The test runs three short steps. You can stop at any time.');
+    say(
+      'Controller connected',
+      `The test runs ${triggersCanShake() ? 'five' : 'three'} short steps. You can stop at any time.`,
+    );
     act('Start the vibration test', begin);
   }
   function connected(p: Rumbling) {
@@ -215,7 +262,8 @@ function mount(root: HTMLElement) {
       ['Last, both together in four steps', 'both', 1],
     ] as const) {
       say(t, m === 'both' ? `At ${s * 100}% strength.` : 'With a real controller, you say where you feel it.');
-      if ((await pulse(m, s, false)) !== 'done') return;
+      light(m, s);
+      if ((await pulse(null)) !== 'done') return;
       await wait(250);
       if (mine !== run) return;
     }
