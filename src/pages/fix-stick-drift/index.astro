@@ -2,6 +2,45 @@
 import AdSlot from '../../components/AdSlot.astro';
 import Base from '../../layouts/Base.astro';
 import { sources as s } from '../../data/sources.ts';
+
+/** Shown only when the answer can change the next step. The last option of each is the safe default. */
+const questions = [
+  {
+    name: 'games',
+    text: 'Where does it happen?',
+    options: [
+      ['several', 'In several games'],
+      ['one', 'In one game only'],
+      ['unsure', 'Not tried yet'],
+    ],
+  },
+  {
+    name: 'done',
+    text: 'What have you done already?',
+    options: [
+      ['cleaned', 'Cleaned it'],
+      ['replaced', 'Replaced the stick'],
+      ['nothing', 'Nothing yet'],
+    ],
+  },
+  {
+    name: 'warranty',
+    text: 'Is it still under warranty?',
+    options: [
+      ['yes', 'Yes'],
+      ['no', 'No'],
+      ['unsure', 'Not sure'],
+    ],
+  },
+  {
+    name: 'skill',
+    text: 'Can you solder?',
+    options: [
+      ['solder', 'Yes'],
+      ['none', 'No'],
+    ],
+  },
+] as const;
 ---
 
 <Base path="/fix-stick-drift/">
@@ -10,8 +49,8 @@ import { sources as s } from '../../data/sources.ts';
       <div class="wrap">
         <h1 id="tool-heading">How to fix stick drift</h1>
         <p class="lead">
-          Test the stick, then clean around it. If the drift comes back, the stick is worn and has to be replaced.
-          Answer five questions to get the one step that fits your controller, your warranty and your skills.
+          Does your controller move on its own? Check whether it happens in more than one game, then compare your
+          readings before you decide on a repair. A few questions lead to the one step that comes next.
         </p>
       </div>
     </div>
@@ -41,45 +80,22 @@ import { sources as s } from '../../data/sources.ts';
               <option value="other">Another controller</option>
             </select>
           </label>
-          <fieldset>
-            <legend>Is it still under warranty?</legend>
-            <label>
-              <input type="radio" name="warranty" value="yes" /> Yes
-            </label>
-            <label>
-              <input type="radio" name="warranty" value="no" /> No
-            </label>
-            <label>
-              <input type="radio" name="warranty" value="unsure" checked /> Not sure
-            </label>
-          </fieldset>
-          <fieldset>
-            <legend>What have you done already?</legend>
-            <label>
-              <input type="radio" name="done" value="nothing" checked /> Nothing yet
-            </label>
-            <label>
-              <input type="radio" name="done" value="cleaned" /> Cleaned it
-            </label>
-            <label>
-              <input type="radio" name="done" value="replaced" /> Replaced the stick
-            </label>
-          </fieldset>
-          <fieldset>
-            <legend>Can you solder?</legend>
-            <label>
-              <input type="radio" name="skill" value="none" checked /> No
-            </label>
-            <label>
-              <input type="radio" name="skill" value="solder" /> Yes
-            </label>
-          </fieldset>
+          {questions.map(({ name, text, options }) => (
+            <fieldset data-ask={name} hidden>
+              <legend>{text}</legend>
+              {options.map(([value, label], i) => (
+                <label>
+                  <input type="radio" name={name} value={value} checked={i === options.length - 1} /> {label}
+                </label>
+              ))}
+            </fieldset>
+          ))}
         </form>
         <div class="route-result" data-route role="region" aria-label="Recommended fix" aria-live="polite">
           <h2>Test it before you spend anything</h2>
           <p>
-            A loose cable, a game setting and a worn stick can all feel the same. The{' '}
-            <a href="/stick-drift-test/">stick drift test</a> tells them apart in about 30 seconds.
+            The <a href="/stick-drift-test/">stick drift test</a> takes about 30 seconds. It shows the input that your
+            browser receives. It cannot identify a damaged part by itself.
           </p>
           <noscript>
             <p>The questions need JavaScript. The table below covers the same choices.</p>
@@ -314,7 +330,7 @@ import { sources as s } from '../../data/sources.ts';
   </section>
 
   <section class="section wrap split" aria-labelledby="prove">
-    <h2 id="prove">Then prove that it worked</h2>
+    <h2 id="prove">Then check that it worked</h2>
     <div class="prose limits">
       <p>
         A stick that feels better is not the same as a stick that measures better.{' '}

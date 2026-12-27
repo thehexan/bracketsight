@@ -186,6 +186,7 @@ Notes:
 | `/ps4-controller-calibration/` | DualShock 4 calibrate and retest | dualshock calibration (1,900), ps4 controller tester (590) | 4 |
 | `/xbox-controller-test/` | Guided test with Xbox layout, names and advice | xbox controller tester (1,900) | 5 |
 | `/ps5-controller-test/` | Full test, DualSense button map, connection help | ps5 controller tester (1,900) | 5 |
+| `/controller-button-test/` | Ten paced taps and a hold for one button | controller button test (320) | 5 |
 | `/used-controller-test/` | Full test and a buyer's checklist with dated notes | how to test a used controller (no estimate) | 5 |
 | `/fix-stick-drift/ps5/` | Guide: one game or every game, Sony's reset, compare | how to fix stick drift ps5 (14,800) | 5 |
 | `/fix-stick-drift/xbox/` | Guide: when Microsoft's recalibration tool can help | how to fix stick drift on xbox controller (5,400) | 5 |
@@ -197,7 +198,7 @@ Sources: Semrush, November 2026, and seodata.dev, which reports Google Ads avera
 Changes from the first version, with reasons:
 - `/controller-circularity-test/` is dropped as a page. "Controller circularity test" has about 40 US searches a month, so a page would be thin. The measurement stays in the full test, with its own heading and link target.
 - `/repair-or-replace/` becomes `/fix-stick-drift/`. The cost calculator is one step of it.
-- Deadzone and button tests have 210 and 320 US searches a month. They are sections, not pages.
+- Deadzone tests have 210 US searches a month, so they are a section. The button test (320) became a page on December 28, because it has a tool of its own for faults that come and go.
 
 Page details are in section 22.
 
@@ -646,11 +647,12 @@ From the owner's keyword guide of December 27, 2026: US Google searches a month,
 
 | Page | Main search | Also covers |
 |---|---|---|
-| `/` | gamepad tester (49,500) | controller tester, controller test (33,100), joystick tester, controller button test (320) |
+| `/` | gamepad tester (49,500) | controller tester, controller test (33,100), joystick tester |
 | `/stick-drift-test/` | stick drift test (6,600) | controller drift test, how much stick drift is normal, deadzone test (210) |
 | `/fix-stick-drift/` | how to fix stick drift (12,100) | what causes stick drift (1,900), how to fix controller drift, repair or replace, Hall effect or potentiometer |
 | `/fix-stick-drift/ps5/` | how to fix stick drift ps5 (14,800) | ps5 stick drift fix (1,900), dualsense edge stick drift (320) |
 | `/fix-stick-drift/xbox/` | how to fix stick drift on xbox controller (5,400) | xbox controller calibration (880), how to calibrate xbox controller (390) |
+| `/controller-button-test/` | controller button test (320) | bumper works only sometimes, button skips |
 | `/controller-vibration-test/` | controller vibration test (1,600) | controller rumble test, vibration not working |
 | `/ps5-controller-test/` | ps5 controller tester (1,900) | dualsense tester (720), ps5 controller not connecting to pc (1,000), ps4 controller tester (590) |
 | `/xbox-controller-test/` | xbox controller tester (1,900) | test xbox controller on pc, bumper and trigger test |

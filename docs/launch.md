@@ -11,7 +11,7 @@ For Ali Hassan. Nothing here has been done yet. Each step needs your own account
 
 ## 2. Put a private preview online
 
-1. On github.com/new, create an empty **private** repository named `bracketsight-controller-lab`, then push this one. Do not use the existing `bracketsight` repositories: they are public, and a push may change the live site. The checks in `.github/workflows/ci.yml` run by themselves.
+1. The code is on GitHub in `thehexan/bracketsight`, on `main`. The repository is public, so make it private in its settings if you prefer. The checks in `.github/workflows/ci.yml` run on every push.
 2. In Cloudflare Pages, connect the repository. Build command: `npm run build`. Output folder: `dist`. Set `NODE_VERSION` to `24`.
 3. Do not set `SITE_ENV`. Without it, every page tells search engines to stay away.
 4. Run `npm run check:live -- https://<the preview address>`.

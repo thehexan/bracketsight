@@ -1,19 +1,14 @@
 /** Small drawings of a finished test, built in the browser from stored numbers. */
 import { capture, thresholds as limit } from '../engine/thresholds.ts';
 import type { Point } from '../engine/types.ts';
+import { marks } from './marks.ts';
+import { make, round as n } from './svg.ts';
 
-const NS = 'http://www.w3.org/2000/svg';
 const SIZE = 320;
 const MID = SIZE / 2;
-const make = (tag: string, attrs: Record<string, string | number>, text = '') => {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-  if (text) e.textContent = text;
-  return e;
-};
 const canvas = (label: string) =>
   make('svg', { class: 'plot', viewBox: `0 0 ${SIZE} ${SIZE}`, role: 'img', 'aria-label': label });
-const n = (v: number) => Math.round(v * 10) / 10;
+const MARK = 11;
 
 /** The view is this far from center to its edge. Wide enough for a badly drifting stick. */
 export const closeUpReach = (points: Point[]) => {
@@ -22,7 +17,7 @@ export const closeUpReach = (points: Point[]) => {
 };
 
 /**
- * The center, enlarged: one dot for each place the stick settled. On a full
+ * The center, enlarged: one mark for each place the stick settled, and a cross for their average. On a full
  * dial the difference between a steady stick and a worn one is a few pixels.
  * Here it is the whole picture.
  */
@@ -30,7 +25,7 @@ export function closeUp(points: Point[], rest: Point, reach: number, name: strin
   const at = (v: number) => n(MID + (v / reach) * (MID - 8));
   const far = Math.hypot(rest.x, rest.y);
   const svg = canvas(
-    `${name}. Center enlarged, showing ${points.length} rest points. The outer circle is ${reach} from center.`,
+    `${name}. Center enlarged, showing where the stick stopped ${points.length} times. The outer circle is ${reach} from center.`,
   );
   svg.append(
     make('circle', { class: 'face', cx: MID, cy: MID, r: MID - 8 }),
@@ -41,9 +36,10 @@ export function closeUp(points: Point[], rest: Point, reach: number, name: strin
       { class: 'plot-label', x: MID, y: n(MID + (limit.offset / reach) * (MID - 8) + 18) },
       `limit ${limit.offset.toFixed(2)}`,
     ),
-    ...points.map((p) =>
-      make('circle', { class: `settled ${far < limit.offset ? 'good' : ''}`, cx: at(p.x), cy: at(p.y), r: 9 }),
-    ),
+    ...marks(points, (MARK * 1.6 * reach) / (MID - 8)).flatMap((m) => [
+      make('circle', { class: `settled ${far < limit.offset ? 'good' : ''}`, cx: at(m.x), cy: at(m.y), r: MARK }),
+      make('text', { class: 'mark-label', x: at(m.x), y: n(at(m.y) + (m.shared ? -MARK - 6 : 5)) }, m.label),
+    ]),
     make('circle', { class: 'true-center', cx: MID, cy: MID, r: 3 }),
     make('path', {
       class: 'average',

@@ -49,6 +49,12 @@
 .target {
   fill: var(--hot);
 }
+.tag {
+  font: 700 12px var(--text);
+  text-anchor: middle;
+  fill: #fff;
+  pointer-events: none;
+}
 .cross {
   fill: none;
   stroke: #dbcbc1;

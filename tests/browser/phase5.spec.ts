@@ -20,8 +20,8 @@ test.describe('the Xbox page', () => {
     expect(left!).toBeLessThan(right! - 20);
     await plug(page, 'standard', XBOX);
     await expect(page.getByRole('status')).toContainText('Controller connected');
-    await page.getByRole('button', { name: 'Start the full test' }).click();
-    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Skip this step' }).click();
+    await page.getByRole('button', { name: 'Start full test' }).click();
+    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Skip step' }).click();
     await expect(page.getByRole('list', { name: 'Buttons' }).getByRole('listitem').first()).toHaveText('A');
     await expect(page.getByRole('list', { name: 'Buttons' })).toContainText('Left bumper');
   });
@@ -29,7 +29,7 @@ test.describe('the Xbox page', () => {
   test('looks closely at the stick that is being tested', async ({ page }) => {
     await page.goto('/xbox-controller-test/');
     await plug(page, 'standard', XBOX);
-    await page.getByRole('button', { name: 'Start the full test' }).click();
+    await page.getByRole('button', { name: 'Start full test' }).click();
     const box = () => page.locator('[data-pad]').getAttribute('viewBox');
     await expect.poll(async () => Number((await box())!.split(' ')[2])).toBe(340);
     const [x, y, w, h] = (await box())!.split(' ').map(Number);
@@ -71,7 +71,7 @@ test('a page that was opened once works after the server is gone', async ({ page
     await gone;
   }
   await page.reload();
-  await page.getByRole('button', { name: 'Play the example' }).click();
+  await page.getByRole('button', { name: 'Try a simulated example' }).click();
   await page.getByRole('button', { name: 'Skip to the result' }).click();
   await expect(page.getByRole('region', { name: 'Test result' })).toContainText('Rests off center');
   // A page that was never opened gets an explanation, not a browser error.

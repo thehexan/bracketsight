@@ -24,6 +24,13 @@ button.primary,
   background: var(--key);
   color: var(--on-key);
 }
+/* Looks like a link, keeps the size of a button */
+button.plain {
+  border-color: transparent;
+  padding-inline: 8px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 button:disabled {
   border-color: var(--control-line);
   color: var(--ink-soft);

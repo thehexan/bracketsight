@@ -9,90 +9,91 @@ const before = sample('offset');
 const after = sample('healthy');
 const rows = [
   { name: 'Distance from center', a: before.offset, b: after.offset, full: 0.1 },
-  { name: 'Shortfall at the edge', a: 1 - before.reach, b: 1 - after.reach, full: 0.1 },
+  { name: 'Gap from full travel', a: 1 - before.reach, b: 1 - after.reach, full: 0.1 },
 ];
+/** The change between the two rounded numbers on screen, so that the sum always adds up. */
+const change = (a: number, b: number) => format(Number(format(a)) - Number(format(b)));
 ---
 
 <Tool
   path="/"
   tests="full"
   heading="Test your gamepad online"
-  intro="This gamepad and controller tester measures both sticks, every button and the triggers. The quick check takes 3 seconds, the full test about two minutes. Nothing leaves your browser."
+  intro="This gamepad and controller tester measures both sticks, every button and the triggers. The result stays in your browser unless you share it."
 >
   <section class="section wrap sample" aria-labelledby="sample">
     <div>
+      <p class="label">Simulated example</p>
       <h2 id="sample">Drift is a number, not a feeling</h2>
       <p class="num">
         <strong>{format(before.offset)}</strong>
-        <span>from center after you let go. Below {t.offset.toFixed(2)} is likely healthy.</span>
+        <span>from center, on a scale from 0 in the middle to 1 at the edge.</span>
       </p>
       <p>
-        The test lets the stick go eight times and marks where it stops. This one stops off center, always in the same
-        place, so the first step is to clean around it.
+        After eight releases, this stick settled off center. The number is the distance of the average stop, marked with
+        a cross. Try the same test with your controller, and see whether it returns to the same spot.
       </p>
-      <p class="note soft">Simulated example. Our limits are estimates until they are tuned with real controllers.</p>
+      <p>
+        <a class="button primary" href="/stick-drift-test/">
+          Test my sticks
+        </a>
+      </p>
     </div>
-    <div class="pair">
-      <RestPlot
-        profile="offset"
-        title={`${format(before.offset)}, rests off center`}
-        caption="Worn stick, let go eight times"
-      />
-      <RestPlot
-        profile="healthy"
-        title={`${format(after.offset)}, rests in the center`}
-        caption="New stick, let go eight times"
-      />
+    <div>
+      <div class="pair">
+        <RestPlot profile="offset" title="Further from center" caption={`${format(before.offset)} on average`} />
+        <RestPlot profile="healthy" title="Closer to center" caption={`${format(after.offset)} on average`} />
+      </div>
+      <p class="note soft">
+        Each mark shows where the stick stopped, and ×8 means eight stops in one place. The ring is a reference distance
+        of {t.offset.toFixed(2)}. That limit is our estimate and has not been tuned with physical controllers.
+      </p>
     </div>
   </section>
 
   <section class="section wrap split" aria-labelledby="route">
     <div>
-      <h2 id="route">From a faulty stick to a proven fix</h2>
-      <p>
-        A number on its own does not repair anything. The test is the first of four steps, and each one leads to the
-        next.
-      </p>
+      <h2 id="route">Check, adjust, and check again</h2>
+      <p>One reading is a start. What you learn from the second one is worth more.</p>
     </div>
     <ol class="route">
       <li>
-        <span>Test</span>
-        <p>Measure where each stick rests, how far it reaches, and whether every button and trigger responds.</p>
+        <span>Check</span>
+        <p>See where each stick rests, how far it reaches, and which buttons and triggers respond.</p>
       </li>
       <li>
         <span>Understand</span>
+        <p>Read the result in one plain sentence. Did the stick stop in the same place every time, or not?</p>
+      </li>
+      <li>
+        <span>Adjust</span>
         <p>
-          Read what the numbers suggest in one plain sentence, with a close-up of where the stick settled eight times.
+          If the reading repeats, try a second game first. Then <a href="/fix-stick-drift/">find the next step</a> for
+          your controller. Sometimes it is to leave it alone.
         </p>
       </li>
       <li>
-        <span>Fix</span>
-        <p>
-          <a href="/fix-stick-drift/">Find the right fix</a> for your controller, warranty and skills. Sometimes the
-          answer is to leave it alone.
-        </p>
-      </li>
-      <li>
-        <span>Prove</span>
-        <p>
-          Run the same test again. Both results appear side by side, and you can send them to a buyer or a repair shop
-          as a link.
-        </p>
+        <span>Retest</span>
+        <p>Run the same test and compare your results side by side. You can send both to somebody as a link.</p>
       </li>
     </ol>
   </section>
 
   <section class="section band night" aria-labelledby="compare">
     <div class="wrap">
+      <p class="label">Simulated example</p>
       <h2 id="compare">The same test, twice</h2>
       <p class="lead soft">
-        A repair is only finished when the second reading is better than the first. Your tests are saved in your
-        browser, and nowhere else.
+        Here the stick settled closer to center on the second run. After a change of your own, repeat the check and try
+        the game where you noticed the problem.
       </p>
       <dl class="bars">
         {rows.map((r) => (
           <div>
-            <dt>{r.name}</dt>
+            <dt>
+              {r.name}
+              <span class="change">{change(r.a, r.b)} lower</span>
+            </dt>
             {[
               ['Before', r.a],
               ['After', r.b],
@@ -100,15 +101,28 @@ const rows = [
               <dd class:list={[i && 'now']}>
                 <span>{when}</span>
                 <svg aria-hidden="true">
+                  <rect class="track" width="100%" height="20" rx="4" />
                   <rect width={`${Math.min(100, (Number(v) / r.full) * 100).toFixed(1)}%`} height="20" rx="4" />
                 </svg>
                 <span>{format(Number(v))}</span>
               </dd>
             ))}
+            <dd class="scale" aria-hidden="true">
+              <span>0</span>
+              <span>{format(r.full)}</span>
+            </dd>
           </div>
         ))}
       </dl>
-      <p class="note soft">Simulated example. Shorter bars are better.</p>
+      <p class="note soft">
+        Shorter is closer to a perfect stick. The bars show movement, not how long a part will last.
+      </p>
+      <p class="baseline" data-baseline>
+        <a class="button primary" href="/stick-drift-test/">
+          Save a baseline
+        </a>
+        <span>Your first test becomes the “before” for later.</span>
+      </p>
     </div>
   </section>
 
@@ -142,8 +156,11 @@ const rows = [
 
   <section class="section wrap split" aria-labelledby="works">
     <div>
-      <h2 id="works">What works with what</h2>
-      <p>Some controllers stay hidden from the browser until you press a button.</p>
+      <h2 id="works">Which controllers work?</h2>
+      <p>
+        This is what the browsers’ own documentation leads us to expect. We have not confirmed a physical controller
+        yet, so every row says so.
+      </p>
     </div>
     <div class="table" tabindex="0" role="region" aria-label="Supported controllers table">
       <table class="stack">
@@ -151,6 +168,8 @@ const rows = [
           <tr>
             <th scope="col">Controller</th>
             <th scope="col">Guided test</th>
+            <th scope="col">Vibration</th>
+            <th scope="col">Confirmed by us</th>
           </tr>
         </thead>
         <tbody>
@@ -158,19 +177,23 @@ const rows = [
             <th scope="row">
               <a href="/ps5-controller-test/">DualSense, DualSense Edge</a> and DualShock 4
             </th>
-            <td data-label="Guided test">Yes, in current Chrome, Edge, Firefox and Safari</td>
+            <td data-label="Guided test">Expected in Chrome, Edge, Firefox and Safari</td>
+            <td data-label="Vibration">Expected in Chrome, Edge and Safari</td>
+            <td data-label="Confirmed by us">Untested</td>
           </tr>
           <tr>
             <th scope="row">
               <a href="/xbox-controller-test/">Xbox controllers</a>
             </th>
-            <td data-label="Guided test">Yes, where the browser reports them</td>
+            <td data-label="Guided test">Expected where the browser reports them</td>
+            <td data-label="Vibration">Expected in Chrome, Edge and Safari</td>
+            <td data-label="Confirmed by us">Untested</td>
           </tr>
           <tr>
             <th scope="row">Switch and other gamepads</th>
-            <td data-label="Guided test">
-              Often. If the layout is unknown, you see the raw axes without the guided test
-            </td>
+            <td data-label="Guided test">Depends on the layout. If it is unknown, you see the raw numbers</td>
+            <td data-label="Vibration">Depends on the controller</td>
+            <td data-label="Confirmed by us">Untested</td>
           </tr>
         </tbody>
       </table>
@@ -182,14 +205,24 @@ const rows = [
     <div class="prose limits">
       <h3>My controller does not show up. What should I do?</h3>
       <p>
-        Press a button with this page open. Browsers may hide a controller until somebody uses it. If nothing happens,
-        try another cable, because some carry power but no data, then reload the page. There is more help for a{' '}
+        Choose “Controller not detected?” at the top of this page. It tells you what the browser sees right now and what
+        to try next. There is more help for a{' '}
         <a href="/ps5-controller-test/#connect">PS5 controller that does not connect</a>.
+      </p>
+      <h3>One button works only sometimes. Can I catch it?</h3>
+      <p>
+        Yes, with the <a href="/controller-button-test/">button test</a>. It asks for ten taps and a long hold, and
+        shows which ones arrived.
       </p>
       <h3>Can I check a used controller before I buy it?</h3>
       <p>
-        Yes. The <a href="/used-controller-test/">used controller check</a> has the same test and a list of what to look
-        at by hand.
+        Yes. The check asks for every button in a random order and lists what was skipped. Run it in person, because a
+        link from the seller cannot prove which controller was tested.
+      </p>
+      <p>
+        <a class="button" href="/used-controller-test/">
+          Run a used controller check
+        </a>
       </p>
       <h3>Which test should I start with?</h3>
       <p>
@@ -218,3 +251,6 @@ const rows = [
     </div>
   </section>
 </Tool>
+<script>
+  import '../client/baseline.ts';
+</script>

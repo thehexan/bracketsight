@@ -1,0 +1,91 @@
+---
+import AdSlot from '../components/AdSlot.astro';
+import TapTest from '../components/TapTest.astro';
+import Base from '../layouts/Base.astro';
+import { pace } from '../lib/engine/taps.ts';
+---
+
+<Base path="/controller-button-test/">
+  <TapTest />
+  <section class="section wrap split" aria-labelledby="when">
+    <h2 id="when">When one press is not enough to know</h2>
+    <div class="prose limits">
+      <p>
+        A button that never works is easy to spot. The annoying kind misses one press in ten, or lets go while you hold
+        it. In a game you cannot tell if it was the button or your thumb.
+      </p>
+      <p>
+        So this test sets the rhythm. It asks for {pace.count} taps, one every {pace.everyMs / 1000} seconds, and then
+        for one hold of {pace.holdMs / 1000} seconds. Afterward you see both rows: what was asked, and what arrived.
+      </p>
+    </div>
+  </section>
+  <section class="section wrap split" aria-labelledby="read">
+    <div>
+      <h2 id="read">How to read the two rows</h2>
+      <p>Repeat the test before you trust a pattern. Once is a slip, twice is a clue.</p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Patterns in the button test">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">What you see</th>
+            <th scope="col">What it can mean</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Every tap once, one unbroken hold</th>
+            <td data-label="It can mean">The button worked this time. Test again when it misbehaves</td>
+          </tr>
+          <tr>
+            <th scope="row">A tap with no press below it</th>
+            <td data-label="It can mean">A missed contact, a very light tap or a prompt you skipped</td>
+          </tr>
+          <tr>
+            <th scope="row">Two marks for one tap</th>
+            <td data-label="It can mean">The contact bounces, so a game may count two presses</td>
+          </tr>
+          <tr>
+            <th scope="row">Gaps in the hold</th>
+            <td data-label="It can mean">The contact breaks under steady pressure, or the connection drops</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <AdSlot />
+  <section class="section wrap split" aria-labelledby="next">
+    <h2 id="next">If the gaps come back</h2>
+    <div class="prose limits">
+      <p>
+        First test the same button on the other side. If both sides miss presses, look at the cable, the wireless link
+        or the browser, because two buttons rarely fail together.
+      </p>
+      <p>
+        If only one side misses them, repeat the test over USB. When the gaps stay, the button or the switch under it is
+        the likely place. Ask about the warranty before you open the controller.
+      </p>
+    </div>
+  </section>
+  <section class="section wrap split" aria-labelledby="questions">
+    <h2 id="questions">Common questions</h2>
+    <div class="prose limits">
+      <h3>Is a missing press proof of a broken button?</h3>
+      <p>
+        No. The browser looks at the controller many times a second but not all the time, so an extremely short press
+        can slip through. Use normal taps, and look for a pattern that repeats.
+      </p>
+      <h3>Can I test LT, RT, L2 and R2 this way?</h3>
+      <p>
+        Yes, but only as pressed or not pressed. To see how far a trigger travels, run the{' '}
+        <a href="/">full controller test</a>.
+      </p>
+      <h3>How do I check all the buttons quickly?</h3>
+      <p>
+        On the <a href="/">home page</a>, press each one once and watch the count. The{' '}
+        <a href="/used-controller-test/">used controller check</a> asks for them one by one instead.
+      </p>
+    </div>
+  </section>
+</Base>

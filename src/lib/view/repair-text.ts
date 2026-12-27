@@ -14,9 +14,10 @@ export function advise(action: Action, c: Case): Advice {
     case 'test':
       return {
         title: 'Test it before you spend anything',
-        why: 'A loose cable, a game setting and a worn stick can all feel the same. The test tells them apart.',
+        why: 'The test shows the input that your browser receives. It cannot identify a damaged part by itself, but it tells you whether the stick settles off center, and whether it does so every time.',
         steps: [
           'Run the stick drift test. It takes about 30 seconds.',
+          'Notice whether the problem shows in one game or in several.',
           'Come back to this page. The result will be filled in for you.',
         ],
         sources: [],
@@ -30,6 +31,17 @@ export function advise(action: Action, c: Case): Advice {
           'Test again if the problem comes back. It may only show sometimes.',
         ],
         sources: [],
+      };
+    case 'settings':
+      return {
+        title: 'Look in that game’s settings first',
+        why: 'Your other games do not show it. A game with a very small deadzone can make a tiny offset visible.',
+        steps: [
+          'Look for “deadzone” or “stick sensitivity” in the game’s controller settings.',
+          'Raise the deadzone a little at a time until the movement stops. Your test result suggests a value to start with.',
+          'Play another game for a while. If it drifts there too, change your answer here.',
+        ],
+        sources: ['ifixitDrift'],
       };
     case 'recheck':
       return {

@@ -96,8 +96,9 @@ import { thresholds as t } from '../lib/engine/thresholds';
     <h2 id="triggers">How to test Xbox bumpers and LT/RT travel</h2>
     <div class="prose limits">
       <p>
-        The bumpers are simple switches, so press each one a few times. One that works only sometimes, or counts twice,
-        may be worn. Two presses less than {t.doublePressMs} milliseconds apart are marked in the result.
+        The bumpers are simple switches. If one works only sometimes, the{' '}
+        <a href="/controller-button-test/">button test</a> asks for ten taps and shows which ones arrived. Two presses
+        less than {t.doublePressMs} milliseconds apart are marked in the result.
       </p>
       <p>
         LT and RT are scales. They should read 0.00 when you leave them alone and 1.00 when you pull them all the way.

@@ -42,7 +42,7 @@ export function judge(a: Answers): VibrationFinding {
       tone: 'fault',
       title: `The ${silent[0] === 'strong' ? 'low, heavy' : 'high, light'} motor was not felt`,
       advice:
-        'The other one works, so the connection is fine. This suggests a fault in one motor or its wiring. Repeat the test once to be sure.',
+        'You felt the other one, so the connection works. Repeat the test once. If the same one stays silent, one motor or its wiring may have failed.',
     };
   if (!a.steps)
     return { tone: 'none', title: 'Both motors were felt', advice: 'Try the strength steps to finish the test.' };
@@ -84,6 +84,7 @@ export function judgeTriggers({ triggers }: Answers): VibrationFinding | null {
   return {
     tone: 'fault',
     title: `The ${silent[0]} trigger was not felt`,
-    advice: 'The other trigger works, so the connection is fine. This suggests a fault in that trigger’s motor.',
+    advice:
+      'You felt the other one, so the connection works. Repeat the test. If the same trigger stays silent, its motor may have failed.',
   };
 }

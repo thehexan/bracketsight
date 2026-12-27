@@ -47,7 +47,7 @@ test.describe('test, fix, prove', () => {
     await expect(result(page).locator('.plot')).toHaveCount(2);
 
     await again(page, profiles.healthy, drift, 'Test again');
-    await expect(result(page)).toContainText('It reads better than before');
+    await expect(result(page)).toContainText('It reads better on the second run');
     await expect(result(page).getByRole('row', { name: /Offset.*Improved/ })).toHaveCount(2);
     await page.getByLabel('What did you do in between?').selectOption('Cleaned');
     await expect(result(page)).toContainText('Done in between: cleaned');
@@ -57,6 +57,14 @@ test.describe('test, fix, prove', () => {
     await page.clock.resume();
     await clean(page);
     await fits(page);
+
+    // A different connection is said before the difference is explained.
+    await expect(result(page)).not.toContainText('Setup changed');
+
+    // What the link shows can be read before it is copied.
+    await page.getByText('What does the link show?').click();
+    await expect(page.getByRole('row', { name: /Before: maker PlayStation/ })).toBeVisible();
+    await expect(result(page)).toContainText('It leaves out the controller’s full name');
 
     // A browser that refuses the clipboard still hands over the link.
     await page.evaluate(() =>
@@ -74,13 +82,44 @@ test.describe('test, fix, prove', () => {
     other.on('request', (r) => asked.push(r.url()));
     await other.goto(url);
     await expect(other.getByRole('heading', { level: 1 })).toHaveText('Before and after report');
-    await expect(other.locator('main')).toContainText('Not independently verified');
-    await expect(other.locator('main')).toContainText('It reads better than before');
+    await expect(other.locator('main')).toContainText('not independently verified');
+    await expect(other.locator('main')).toContainText('It reads better on the second run');
     if (browserName !== 'firefox')
       expect(asked.some((u) => new URL(u).pathname + new URL(u).search !== new URL(u).pathname)).toBe(false);
     await clean(other);
     await fits(other);
     await other.context().close();
+  });
+
+  test('says when the setup changed between two tests', async ({ page }) => {
+    await page.goto('/stick-drift-test/');
+    await runTest(page, profiles.offset, drift);
+    await page.getByLabel('How is it connected?').selectOption('USB');
+    await page.getByLabel('Your name for it').fill('Blue one');
+    await page.getByLabel('Your name for it').blur();
+    await again(page, profiles.healthy, drift, 'Test again');
+    await expect(result(page)).toContainText('It reads better on the second run');
+    await page.getByLabel('How is it connected?').selectOption('Bluetooth');
+    await expect(result(page)).toContainText('The connection was USB and is now Bluetooth.');
+    // The name stays on this device.
+    await page.getByText('What does the link show?').click();
+    await expect(page.getByRole('table', { name: 'In the link' })).not.toContainText('Blue one');
+  });
+
+  test('one direction can be repeated, and a release can be replayed', async ({ page }) => {
+    await page.goto('/stick-drift-test/');
+    await runTest(page, profiles.bouncy, drift);
+    const replay = page.locator('.replay').first();
+    await expect(replay).toContainText(/swung 0\.2\d past its resting place/);
+    await replay.getByLabel('Try a deadzone').fill('0.4');
+    await expect(replay).toContainText('would hide everything after this release');
+    await replay.getByLabel('Try a deadzone').fill('0.05');
+    await expect(replay).toContainText('is too small to hide this release');
+    await page.getByRole('button', { name: 'Test again' }).click();
+    await page.clock.runFor(100);
+    await page.getByRole('button', { name: 'Repeat direction' }).click();
+    await page.clock.runFor(100);
+    await expect(page.locator('[data-count]')).toContainText('of 8');
   });
 
   test('saved tests can be opened, compared and deleted', async ({ page }) => {
@@ -122,8 +161,8 @@ test.describe('test, fix, prove', () => {
   test('a refresh does not lose finished steps', async ({ page }) => {
     await page.goto('/stick-drift-test/');
     await plug(page);
-    await page.getByRole('button', { name: 'Start the full test' }).click();
-    await page.getByRole('button', { name: 'Skip this step' }).click();
+    await page.getByRole('button', { name: 'Start full test' }).click();
+    await page.getByRole('button', { name: 'Skip step' }).click();
     await expect(page.locator('[data-step]')).toContainText('Step 2 of 2');
     await page.waitForTimeout(200);
     await page.reload();
@@ -131,7 +170,7 @@ test.describe('test, fix, prove', () => {
     await expect(page.getByRole('status')).toContainText('You have an unfinished test');
     await page.getByRole('button', { name: 'Continue the test' }).click();
     await expect(page.locator('[data-step]')).toContainText('Step 2 of 2');
-    await page.getByRole('button', { name: 'Stop the test' }).click();
+    await page.getByRole('button', { name: 'End test' }).click();
     await page.reload();
     await plug(page);
     await expect(page.getByRole('status')).toContainText('Controller connected');
@@ -150,7 +189,7 @@ test.describe('test, fix, prove', () => {
     await runTest(page, profiles.offset, drift);
     await expect(result(page)).toContainText('Your browser is blocking storage');
     await again(page, profiles.healthy, drift, 'Test again');
-    await expect(result(page)).toContainText('It reads better than before');
+    await expect(result(page)).toContainText('It reads better on the second run');
   });
 
   test('the drawing keeps its size when a controller connects', async ({ page }) => {
@@ -161,7 +200,7 @@ test.describe('test, fix, prove', () => {
       await plug(page);
       await expect(page.getByRole('status')).toContainText('Controller connected');
       const after = (await page.locator('.tool-dial').boundingBox())!;
-      expect([after.width, after.height]).toEqual([before.width, before.height]);
+      expect([after.width, after.height].map(Math.round)).toEqual([before.width, before.height].map(Math.round));
     }
   });
 
@@ -172,9 +211,14 @@ test.describe('test, fix, prove', () => {
     await page.clock.resume();
     await result(page).getByRole('link', { name: 'Find the right fix' }).click();
     const route = page.getByRole('region', { name: 'Recommended fix' });
-    await expect(page.getByText(/Filled in from your test on/)).toBeVisible();
+    await expect(
+      page.getByText(/From your test on .*: PlayStation controller, left stick does not settle/),
+    ).toBeVisible();
     await expect(page.getByLabel('What did the test show?')).toHaveValue('unstable');
     await expect(route.getByRole('heading')).toHaveText('Clean around the stick first');
+    // Questions that cannot change the answer are not asked.
+    await expect(page.getByText('Can you solder?')).toBeHidden();
+    await page.getByLabel('In several games').check();
     await page.getByLabel('Cleaned it').check();
     await page.getByLabel('Yes', { exact: true }).last().check();
     await expect(route.getByRole('heading')).toHaveText('Replace the stick yourself');
@@ -183,6 +227,10 @@ test.describe('test, fix, prove', () => {
     await expect(route.getByRole('heading')).toHaveText('Swap the stick module');
     await page.getByLabel('Yes', { exact: true }).first().check();
     await expect(route.getByRole('heading')).toHaveText('Ask for a warranty repair first');
+    await page.getByLabel('In one game only').check();
+    await expect(route.getByRole('heading')).toHaveText('Look in that game’s settings first');
+    await page.getByRole('button', { name: 'Change', exact: true }).click();
+    await expect(page.getByLabel('What did the test show?')).toBeFocused();
   });
 });
 

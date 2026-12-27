@@ -19,7 +19,7 @@ export const pages = [
     updated: d,
     title: 'Gamepad Tester Online – Check Your Controller | BracketSight',
     description:
-      'Test a gamepad or controller online: sticks, triggers, buttons and D-pad, live in your browser. Take a 3-second check or a guided test and save the result.',
+      'Test a gamepad or controller online: sticks, triggers, buttons and D-pad, live in your browser. Take a 3-second check or a guided test, then save the result.',
   },
   {
     path: '/stick-drift-test/',
@@ -38,6 +38,15 @@ export const pages = [
     title: 'How to Fix Stick Drift – Test Before You Repair | BracketSight',
     description:
       'Answer five questions to get one next step for stick drift: clean, claim the warranty, replace the stick or leave it alone. Then compare the costs.',
+  },
+  {
+    path: '/controller-button-test/',
+    name: 'Button test',
+    kind: 'tool',
+    updated: d,
+    title: 'Controller Button Test – Catch a Bumper That Skips | BracketSight',
+    description:
+      'For a button or bumper that works only sometimes. Ten paced taps and one long hold, then every press your browser saw next to every press it asked for.',
   },
   {
     path: '/controller-vibration-test/',

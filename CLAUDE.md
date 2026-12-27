@@ -19,7 +19,8 @@ Read `SPEC.md` (the rules) and `STATUS.md` (what is done and next) before changi
 - `src/lib/engine/`: pure functions, no page access. Numbers in, results out.
 - `src/lib/sim/`: simulated controllers, for the example and the tests.
 - `src/lib/view/`: words, plots and small page helpers. `src/lib/storage/`: history, recordings and the share link. Everything read from a link is checked and worked out again.
-- `src/client/`: the scripts that connect the engine to a page. `live/` runs the test.
+- `src/client/`: the scripts that connect the engine to a page. `live/` runs the guided test, `tap-test.ts` the button test.
+- `src/lib/view/guide.ts`: every instruction during a test. Change the words there and nowhere else.
 - `src/styles/`: one file for each part, joined in `index.css`. The order matters.
 - `src/data/`: pages, owner facts, source links and the AdSense settings.
 - `public/`: `_headers`, `_redirects`, the offline worker `sw.js` and the sharing pictures.
@@ -29,6 +30,8 @@ Read `SPEC.md` (the rules) and `STATUS.md` (what is done and next) before changi
 
 ## Do not break
 
+- A number on screen always says whose it is. Simulated numbers are never saved or shared.
+- Describe what the browser received. Do not name a cause from one reading.
 - No deploy, live-domain change, paid service or calibration code without the owner's approval.
 - Calibration is never the advice for a worn stick.
 - No controller name, serial number, address or reading leaves the browser.

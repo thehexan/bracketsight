@@ -5,10 +5,11 @@
  */
 import type { SessionResult } from '../engine/session.ts';
 import type { Stage } from '../engine/types.ts';
+import type { Setup } from './setup.ts';
 import type { Saved } from './share.ts';
 
-/** `id` is the moment the test was saved. Button results stay on this device and are not put in a link. */
-export type Entry = Saved & Pick<SessionResult, 'buttons'> & { id: number };
+/** `id` is the moment the test was saved. `setup` stays on this device and is never put in a link. */
+export type Entry = Saved & { id: number; setup?: Setup };
 /** A test that was interrupted, with the steps already finished. */
 export type Unfinished = {
   at: number;
@@ -78,10 +79,10 @@ export async function add(s: Omit<Entry, 'id'>): Promise<Entry> {
   for (const old of (await list()).slice(LIMIT)) await run('tests', 'readwrite', (x) => x.delete(old.id));
   return entry;
 }
-export async function setAction(id: number, action: string) {
+export async function update(id: number, change: Partial<Pick<Entry, 'action' | 'setup'>>) {
   const entry = (await list()).find((e) => e.id === id);
   if (!entry) return;
-  entry.action = action;
+  Object.assign(entry, change);
   memory.tests = memory.tests.map((e) => (e.id === id ? entry : e));
   await run('tests', 'readwrite', (x) => x.put(entry));
 }

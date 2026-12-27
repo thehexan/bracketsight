@@ -9,7 +9,8 @@
  */
 import { judgeRange, type RangeMeasurement } from '../engine/range.ts';
 import { judgeRest, type RestMeasurement } from '../engine/rest.ts';
-import type { StickResult } from '../engine/session.ts';
+import { TRIGGERS } from '../engine/buttons.ts';
+import type { SessionResult, StickResult } from '../engine/session.ts';
 import type { Point } from '../engine/types.ts';
 import { capture } from '../engine/thresholds.ts';
 
@@ -22,6 +23,7 @@ export type Saved = {
   maker: Maker;
   action: string;
   sticks: StickResult[];
+  buttons?: NonNullable<SessionResult['buttons']>;
 };
 /** What may have been done between two tests. A code goes in the link, never free text. */
 export const actions = ['', 'Cleaned', 'Stick replaced', 'Calibrated', 'Something else'] as const;
@@ -53,15 +55,32 @@ function packStick(s: StickResult): string {
   const b = s.range?.measured;
   const r = s.range?.sectors;
   let out = String(s.stick);
+  // A capital letter marks a check that was part of the test and has no result.
+  if (s.rest && !a) out += 'R';
   if (a && p?.length === capture.directions)
     out += `r${size(a.offset)}${size(a.scatter)}${size(a.restMax)}${put(a.jitter * 1e4, 2)}00${put(Math.min(a.spikes, 63), 1)}${pos(a.rest.x)}${pos(a.rest.y)}${p.map((q) => pos(q.x) + pos(q.y)).join('')}`;
+  if (s.range && !b) out += 'G';
   if (b && r?.length === capture.sectors)
     out += `g${size(b.minReach)}${size(b.maxReach)}${size(b.circularity)}${r.map((v) => put((v / 1.5) * 63, 1)).join('')}`;
   return out;
 }
+const bits = (list: number[]) =>
+  put(
+    list.filter((i) => i < 16).reduce((n, i) => n + 2 ** i, 0),
+    3,
+  );
+const has = (mask: number, i: number) => Math.floor(mask / 2 ** i) % 2 === 1;
+/** Which buttons were not seen, which counted twice, how many there are, and how far the triggers moved. */
+function packButtons({ buttons, triggers, waiting }: NonNullable<Saved['buttons']>): string {
+  const twice = buttons.filter((b) => b.doublePresses > 0).map((b) => b.index);
+  const travel = TRIGGERS.map((i) => triggers.find((t) => t.index === i)).flatMap((t) =>
+    t ? [size(t.rest) + size(t.highest) + (t.returns === null ? 'n' : t.returns ? 'y' : 'x')] : [],
+  );
+  return `b${bits(waiting)}${bits(twice)}${put(buttons.length, 1)}${travel.join('')}`;
+}
 export function encode(sessions: Saved[]): string {
   return [
-    '1',
+    '2',
     ...sessions
       .slice(0, 2)
       .map((s) =>
@@ -71,6 +90,7 @@ export function encode(sessions: Saved[]): string {
           makers.indexOf(s.maker),
           Math.max(0, actions.indexOf(s.action as '')),
           ...s.sticks.slice(0, 2).map(packStick),
+          ...(s.buttons ? [packButtons(s.buttons)] : []),
         ].join('~'),
       ),
   ].join('!');
@@ -81,9 +101,11 @@ const cut = (s: string, widths: number[]) => {
   return widths.map((w) => s.slice(i, (i += w)));
 };
 function readStick(text: string): StickResult | null {
-  const m = new RegExp(`^([01])(?:r([\\w-]{${REST}}))?(?:g([\\w-]{${RANGE}}))?$`).exec(text);
-  if (!m || (!m[2] && !m[3])) return null;
+  const m = new RegExp(`^([01])(?:r([\\w-]{${REST}})|(R))?(?:g([\\w-]{${RANGE}})|(G))?$`).exec(text);
+  if (!m || text.length < 2) return null;
   const out: StickResult = { stick: Number(m[1]) as 0 | 1 };
+  if (m[3]) out.rest = { measured: null, verdict: 'incomplete' };
+  if (m[5]) out.range = { measured: null, verdict: 'incomplete' };
   if (m[2]) {
     const [offset, scatter, restMax, jitter, , spikes, x, y, ...rest] = cut(m[2], [
       2,
@@ -113,8 +135,8 @@ function readStick(text: string): StickResult | null {
     if (Math.abs(Math.max(...points.map((p) => Math.hypot(p.x, p.y))) - measured.restMax) > 0.01) return null;
     out.rest = { measured, points, verdict: judgeRest(measured) };
   }
-  if (m[3]) {
-    const [min, max, circ, sectors] = cut(m[3], [2, 2, 2, capture.sectors]) as [string, string, string, string];
+  if (m[4]) {
+    const [min, max, circ, sectors] = cut(m[4], [2, 2, 2, capture.sectors]) as [string, string, string, string];
     const radii = [...sectors].map((c) => (take(c) / 63) * 1.5);
     const reached = radii.filter((r) => r > 0);
     const measured: RangeMeasurement = {
@@ -134,14 +156,34 @@ function readStick(text: string): StickResult | null {
   return out;
 }
 
+function readButtons(text: string): Saved['buttons'] | null {
+  const m = /^b([\w-]{3})([\w-]{3})([\w-])((?:[\w-]{4}[nyx]){0,2})$/.exec(text);
+  if (!m) return null;
+  const [missing, twice, count] = [take(m[1]!), take(m[2]!), take(m[3]!)];
+  if (missing >= 2 ** 16 || twice >= 2 ** 16 || count < 1 || count > 32) return null;
+  const buttons = Array.from({ length: count }, (_, index) => {
+    const seen = index < 16 && !has(missing, index);
+    return { index, pressed: seen, released: seen, doublePresses: index < 16 && has(twice, index) ? 1 : 0 };
+  });
+  const triggers = (m[4]!.match(/.{5}/g) ?? []).map((t, i) => ({
+    index: TRIGGERS[i]!,
+    rest: unsize(t.slice(0, 2)),
+    highest: unsize(t.slice(2, 4)),
+    returns: t[4] === 'n' ? null : t[4] === 'y',
+  }));
+  const waiting = buttons.filter((b) => b.index < 16 && !b.pressed).map((b) => b.index);
+  return { buttons, triggers, waiting };
+}
+
 /** Null for anything that is not exactly one or two results written by `encode`. */
 export function decode(text: string, now = Date.now()): Saved[] | null {
   if (text.length > 1200) return null;
   const [version, ...parts] = text.split('!');
-  if (version !== '1' || parts.length < 1 || parts.length > 2) return null;
+  if (version !== '2' || parts.length < 1 || parts.length > 2) return null;
   const out: Saved[] = [];
   for (const part of parts) {
-    const [when, engine, maker, action, ...sticks] = part.split('~');
+    const [when, engine, maker, action, ...rest] = part.split('~');
+    const last = rest.at(-1)?.startsWith('b') ? rest.pop()! : null;
     if (
       !/^[\w-]{5}$/.test(when ?? '') ||
       !/^\d{1,2}\.\d{1,2}$/.test(engine ?? '') ||
@@ -152,8 +194,15 @@ export function decode(text: string, now = Date.now()): Saved[] | null {
     const at = take(when!) * 60000;
     // Before the site existed, or in the future, is not a real test.
     if (at < Date.UTC(2026, 11, 1) || at > now + 864e5) return null;
-    const read = sticks.map(readStick);
-    if (!read.length || read.length > 2 || read.some((s) => !s) || (read[1] && read[0]!.stick === read[1].stick))
+    const read = rest.map(readStick);
+    const buttons = last === null ? undefined : readButtons(last);
+    if (
+      buttons === null ||
+      !read.length ||
+      read.length > 2 ||
+      read.some((s) => !s) ||
+      (read[1] && read[0]!.stick === read[1].stick)
+    )
       return null;
     out.push({
       at,
@@ -161,6 +210,7 @@ export function decode(text: string, now = Date.now()): Saved[] | null {
       maker: makers[Number(maker)]!,
       action: actions[Number(action)]!,
       sticks: read as StickResult[],
+      ...(buttons ? { buttons } : {}),
     });
   }
   return out;

@@ -1,0 +1,64 @@
+---
+import Controller from './Controller.astro';
+---
+
+<section class="tool" data-taps data-state="waiting" aria-labelledby="tool-heading">
+  <div class="stage" data-stage-box>
+    <div class="tool-intro">
+      <h1 id="tool-heading">Test a controller button</h1>
+      <p class="lead">
+        For a bumper or button that works only sometimes. This controller button test asks for ten taps and one long
+        hold, then shows every press that your browser saw next to every press it asked for.
+      </p>
+    </div>
+    <div class="status">
+      <p class="step" data-step hidden></p>
+      <div role="status">
+        <p class="status-title" data-title>
+          Connect by USB or Bluetooth, then press the button you want to test
+        </p>
+        <p data-detail>The browser sees a controller only after you press something on it.</p>
+      </div>
+      <progress max="1" value="0" aria-label="Progress of the test" data-progress hidden></progress>
+      <p class="count" data-count hidden></p>
+    </div>
+    <div class="tool-action">
+      <button type="button" data-action hidden></button>
+      <button type="button" class="plain" data-second hidden></button>
+      <noscript>
+        <p>The test needs JavaScript.</p>
+      </noscript>
+    </div>
+    <div class="tool-dial">
+      <Controller label="Drawing of a controller. The button you are testing lights up" />
+    </div>
+    <p class="source">
+      <strong data-source>Waiting for input</strong>
+      <span data-source-detail>No reading yet</span>
+    </p>
+    <dl class="readings">
+      <div>
+        <dt>Button</dt>
+        <dd class="reading" data-name>
+          —
+        </dd>
+      </div>
+      <div>
+        <dt>Right now</dt>
+        <dd class="reading" data-now>
+          —
+        </dd>
+      </div>
+      <div>
+        <dt>Presses seen</dt>
+        <dd class="reading" data-seen>
+          —
+        </dd>
+      </div>
+    </dl>
+  </div>
+  <div class="results wrap" data-results tabindex="-1" role="region" aria-label="Button test result" hidden></div>
+</section>
+<script>
+  import '../client/tap-test.ts';
+</script>

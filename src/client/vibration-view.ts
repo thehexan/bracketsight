@@ -1,4 +1,5 @@
-import { button, el, link } from '../lib/view/dom.ts';
+import { button, el, link, setText } from '../lib/view/dom.ts';
+import { shortName } from './live/finder.ts';
 import {
   PULSE_MS,
   STEPS,
@@ -30,6 +31,14 @@ function mount(root: HTMLElement) {
   const results = $('results');
   const action = $<HTMLButtonElement>('action');
   const second = $<HTMLButtonElement>('second');
+  const source = $('source');
+  const sourceDetail = $('source-detail');
+  /** Whose vibration this is, always visible in the dark strip. */
+  const from = (a: string, b: string) => {
+    setText(source, a);
+    setText(sourceDetail, b);
+    root.toggleAttribute('data-simulated', a === 'Demonstration');
+  };
   let index: number | null = null;
   let answers: Answers = {};
   let run = 0;
@@ -233,6 +242,7 @@ function mount(root: HTMLElement) {
   }
   function connected(p: Rumbling) {
     index = p.index;
+    from('Live', `Controller ${p.index + 1}: ${shortName(p.id)}`);
     quiet();
     results.hidden = true;
     if (p.vibrationActuator && typeof p.vibrationActuator.playEffect === 'function') ready();
@@ -243,7 +253,7 @@ function mount(root: HTMLElement) {
         'This browser cannot run this controller’s motors',
         'Firefox does not support vibration from a web page. Try Chrome or Edge with a USB cable. Some controllers have no motors at all.',
       );
-      act('Show me how it works', () => void demo());
+      act('Show me how it works', () => void demo(), false);
     }
   }
   async function demo() {
@@ -251,6 +261,7 @@ function mount(root: HTMLElement) {
     const mine = run;
     step.hidden = second.hidden = false;
     step.textContent = 'Demonstration. Nothing will vibrate';
+    from('Demonstration', 'Nothing will vibrate');
     act('Stop', stopDemo, false);
     second.hidden = true;
     for (const [t, m, s] of [
@@ -272,8 +283,14 @@ function mount(root: HTMLElement) {
   function stopDemo() {
     quiet();
     step.hidden = true;
-    say('Connect your controller and press any button', 'A USB cable is the most reliable.');
-    act('Show me how it works', () => void demo());
+    const p = pad();
+    if (p) {
+      connected(p);
+      return;
+    }
+    from('Waiting for input', 'No motor has run yet');
+    say('Connect by USB or Bluetooth, then press any button', 'A USB cable is the most reliable for vibration.');
+    act('Show me how it works', () => void demo(), false);
   }
 
   action.addEventListener('click', () => onAction());
@@ -282,7 +299,7 @@ function mount(root: HTMLElement) {
     ready();
     say('Test stopped', 'Start again when you are ready.');
   });
-  act('Show me how it works', () => void demo());
+  act('Show me how it works', () => void demo(), false);
   // Never leave a motor running on a page nobody is looking at.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && index !== null) {
@@ -309,8 +326,9 @@ function mount(root: HTMLElement) {
       quiet();
       step.hidden = answersBox.hidden = second.hidden = true;
       root.dataset['state'] = 'waiting';
+      from('Disconnected', 'No controller to run');
       say('Controller disconnected', 'Reconnect it and press any button to continue.');
-      act('Show me how it works', () => void demo());
+      act('Show me how it works', () => void demo(), false);
     }
     requestAnimationFrame(poll);
   };

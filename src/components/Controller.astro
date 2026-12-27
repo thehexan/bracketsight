@@ -119,7 +119,6 @@ const cross = [
         <path d={join(false)} stroke="#a08573" stroke-width="1.6" />
         <path d={join(true)} stroke="#fff" stroke-width="3" />
         {live && <path class="reached" d="" data-reached />}
-        {live && <circle class="target" r="15" data-target {...{ hidden: true }} />}
         <g transform={`translate(${p.x} ${p.y})`} data-cap>
           <circle cx="6" cy="11" r="45" fill="#000" opacity=".45" />
           <circle r="45" fill="url(#pad-cap)" />
@@ -131,6 +130,17 @@ const cross = [
         <path class="cross" d="M-9 0H9M0-9V9" />
         {live && <path class="trace" d="" data-trace />}
         <circle class="dot" cx={p.x} cy={p.y} r="4.5" data-dot />
+        {live && (
+          <>
+            <circle class="target" r="15" data-target {...{ hidden: true }} />
+            <text class="tag" data-target-name {...{ hidden: true }}>
+              Target
+            </text>
+            <text class="tag" data-stick-name {...{ hidden: true }}>
+              Your stick
+            </text>
+          </>
+        )}
       </g>
     );
   })}

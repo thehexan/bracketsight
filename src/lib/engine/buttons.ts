@@ -11,8 +11,25 @@ const REQUIRED_BUTTONS = 16;
 
 export class ButtonCapture {
   private tracks: Track[] = [];
+  private gaveUp = new Set<number>();
+  /** With an order, buttons are asked for one at a time and only the one asked for counts. */
+  private readonly order: readonly number[] | null;
+  constructor(order?: readonly number[]) {
+    this.order = order ?? null;
+  }
+
+  /** The button being asked for now. Null when all of them can be pressed in any order. */
+  get target(): number | null {
+    const left = new Set(this.waiting);
+    return this.order?.find((i) => left.has(i) && !this.gaveUp.has(i)) ?? null;
+  }
+  /** The person says that the button does not respond. It stays on the list of buttons that were not seen. */
+  giveUp() {
+    if (this.target !== null) this.gaveUp.add(this.target);
+  }
 
   feed(buttons: Button[], t: number) {
+    const asked = this.target;
     buttons.forEach((b, index) => {
       const k = (this.tracks[index] ??= {
         index,
@@ -29,9 +46,9 @@ export class ButtonCapture {
       k.highest = Math.max(k.highest, b.value);
       if (b.pressed && !k.down) {
         if (k.upAt !== null && t - k.upAt < limit.doublePressMs) k.doublePresses++;
-        k.pressed = true;
+        if (!this.order || index === asked) k.pressed = true;
       } else if (!b.pressed && k.down) {
-        k.released = true;
+        k.released = k.pressed;
         k.upAt = t;
       }
       k.down = b.pressed;
@@ -60,6 +77,6 @@ export class ButtonCapture {
     return this.tracks.filter((k) => k.index < REQUIRED_BUTTONS && !(k.pressed && k.released)).map((k) => k.index);
   }
   get done() {
-    return this.tracks.length > 0 && this.waiting.length === 0;
+    return this.tracks.length > 0 && (this.order ? this.target === null : this.waiting.length === 0);
   }
 }

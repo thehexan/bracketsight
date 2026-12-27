@@ -48,6 +48,14 @@ input[aria-invalid='true'] {
   font-weight: 400;
 }
 
+input[type='range'] {
+  appearance: auto;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  accent-color: var(--hot);
+}
+
 /* Buyer's checklist: each line is one large target */
 .checklist label {
   display: grid;

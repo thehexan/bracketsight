@@ -1,7 +1,5 @@
 ---
 import Controller from './Controller.astro';
-import { distance, format } from '../lib/view/dial.ts';
-import { good, worn } from '../data/example.ts';
 import { isProduction } from '../data/pages.ts';
 interface Props {
   heading: string;
@@ -9,72 +7,112 @@ interface Props {
   tests: 'drift' | 'full';
   /** Draws the controller with a left stick above the cross and A, B, X, Y. */
   xbox?: boolean;
+  /** Asks for the buttons one at a time, in a random order. */
+  buyer?: boolean;
 }
-const { heading, intro, tests, xbox = false } = Astro.props;
+const { heading, intro, tests, xbox = false, buyer = false } = Astro.props;
 const layout = xbox ? 'staggered' : 'level';
 const drawing = xbox ? ({ layout, letters: ['A', 'B', 'X', 'Y'] } as const) : ({ layout } as const);
 ---
 
-<section class="tool" data-live={tests} data-state="example" data-layout={layout} aria-labelledby="tool-heading">
+<section
+  class="tool"
+  data-live={tests}
+  data-state="waiting"
+  data-layout={layout}
+  data-buyer={buyer ? '' : undefined}
+  aria-labelledby="tool-heading"
+>
   <div class="stage" data-stage-box>
     <div class="tool-intro">
       <h1 id="tool-heading">{heading}</h1>
       <p class="lead">{intro}</p>
     </div>
-    <div class="tool-dial">
-      <Controller live label="Drawing of a controller that follows yours" sticks={[worn, good]} {...drawing} />
-    </div>
     <div class="status">
       <p class="step" data-step hidden></p>
       <div role="status">
         <p class="status-title" data-title>
-          Connect your controller and press any button
+          Connect by USB or Bluetooth, then press any button
         </p>
-        <p data-detail>Use a USB cable or Bluetooth. No controller here? Drag a stick on the drawing and let go.</p>
+        <p data-detail>The browser sees a controller only after you press something on it.</p>
       </div>
       <progress max="1" value="0" aria-label="Progress of this step" data-progress hidden></progress>
+      <p class="count" data-count hidden></p>
     </div>
+    <div class="tool-action">
+      <button type="button" data-action>
+        Controller not detected?
+      </button>
+      <button type="button" class="plain" data-second>
+        Try a simulated example
+      </button>
+      <button type="button" class="plain" data-third hidden></button>
+      <div class="which" role="group" aria-label="Which controller do you want to test?" data-which hidden></div>
+      <noscript>
+        <p>Live readings need JavaScript.</p>
+      </noscript>
+    </div>
+    <div class="tool-dial">
+      <Controller live label="Drawing of a controller that follows yours" {...drawing} />
+    </div>
+    <p class="source">
+      <strong data-source>Waiting for input</strong>
+      <span data-source-detail>No reading yet</span>
+    </p>
     <dl class="readings" data-readings>
-      {[worn, good].map((p, i) => (
+      {['Left stick', 'Right stick'].map((name) => (
         <div data-readout>
-          <dt data-name>{i ? 'Right stick' : 'Left stick'}</dt>
+          <dt data-name>{name}</dt>
           <dd class="reading" data-distance>
-            {format(distance(p))}
+            —
           </dd>
           <dd class="axes">
             <span>
-              x <b data-x>{format(p.x)}</b>
+              x <b data-x>—</b>
             </span>{' '}
             <span>
-              y <b data-y>{format(p.y)}</b>
+              y <b data-y>—</b>
             </span>
           </dd>
         </div>
       ))}
       <div data-pressed>
         <dt>Buttons seen</dt>
-        <dd class="reading">
-          <span data-seen>0</span>/16
+        <dd class="reading" data-seen>
+          —
         </dd>
-        <dd class="axes">Press each one once</dd>
+        <dd class="axes" data-last>
+          Press each one once
+        </dd>
       </div>
     </dl>
     <ul class="keys" aria-label="Buttons" data-keys hidden></ul>
-    <div class="tool-action">
-      <button type="button" class="primary" data-action>
-        Play the example
-      </button>
-      <button type="button" data-second hidden>
-        Stop the test
-      </button>
-      <noscript>
-        <p>Live readings need JavaScript. The drawing shows a simulated example.</p>
-      </noscript>
-    </div>
   </div>
+  <section class="help wrap" aria-labelledby="help-heading" data-help hidden>
+    <div>
+      <h2 id="help-heading" tabindex="-1">
+        Find my controller
+      </h2>
+      <p role="status" data-help-now></p>
+      <button type="button" data-help-check>
+        Check again
+      </button>
+    </div>
+    <ol>
+      <li>Keep this page in front and press a button on the controller. Moving a stick is not enough everywhere.</li>
+      <li>Try another USB cable. Some carry power and no data, so the controller charges but stays invisible.</li>
+      <li>On Bluetooth, remove the controller from the computer’s list and pair it again.</li>
+      <li>
+        Close games and launchers that use controllers, then reload this page. Some keep a controller to themselves.
+      </li>
+      <li>
+        Try Chrome, Edge or Firefox on a computer. If none of them sees it, test the controller on a second device.
+      </li>
+    </ol>
+  </section>
   <div class="results wrap" data-results tabindex="-1" role="region" aria-label="Test result" hidden></div>
   {!isProduction && (
-    <details class="wrap recorder" data-recorder>
+    <details class="wrap recorder" data-recorder hidden>
       <summary>Recording tool, preview only</summary>
       <p>
         Finish a test, choose what you already know about the controller, then save the recording. The file holds stick

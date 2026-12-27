@@ -11,10 +11,19 @@ export function stickView(root: Element, readout: Element) {
   const trace = $<SVGPathElement>('trace');
   const reached = $<SVGPathElement>('reached');
   const target = $<SVGCircleElement>('target');
+  const targetName = $<SVGTextElement>('target-name');
+  const stickName = $<SVGTextElement>('stick-name');
   const [outDistance, outX, outY] = ['distance', 'x', 'y'].map((n) => readout.querySelector(`[data-${n}]`)!);
   let points: Point[] = [];
   let drawn = '';
+  let numbers = false;
   return {
+    /** Numbers appear only when it is clear whose they are. Until then, there is a dash. */
+    count(on: boolean) {
+      numbers = on;
+      drawn = '';
+      if (!on) for (const e of [outDistance!, outX!, outY!]) setText(e, '—');
+    },
     clear() {
       points = [];
       drawn = '';
@@ -29,6 +38,7 @@ export function stickView(root: Element, readout: Element) {
       dot.setAttribute('cx', String(q.x));
       dot.setAttribute('cy', String(q.y));
       trace.setAttribute('d', tracePath(points));
+      if (!numbers) return;
       setText(outDistance!, format(distance(p)));
       setText(outX!, format(p.x));
       setText(outY!, format(p.y));
@@ -42,8 +52,12 @@ export function stickView(root: Element, readout: Element) {
       this.draw(p);
     },
     aim(p: Point | null) {
-      target.toggleAttribute('hidden', !p);
+      for (const e of [target, targetName, stickName]) e.toggleAttribute('hidden', !p);
       if (p) {
+        targetName.setAttribute('x', String(p.x * 72));
+        targetName.setAttribute('y', String(p.y * 72 + (p.y < -0.1 ? 27 : -20)));
+        // On the free side, so that the two names never overlap.
+        stickName.setAttribute('y', p.y > 0.1 ? '-54' : '64');
         target.setAttribute('cx', String(p.x * 72));
         target.setAttribute('cy', String(p.y * 72));
       }

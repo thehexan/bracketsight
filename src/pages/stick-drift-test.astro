@@ -29,7 +29,7 @@ import { sources as s } from '../data/sources.ts';
       </li>
       <li>
         <span>Repeat</span>
-        <p>Follow the orange dot through eight directions, then do the other stick. It takes about 30 seconds.</p>
+        <p>Follow the orange target through eight directions, then do the other stick. It takes about 30 seconds.</p>
       </li>
     </ol>
   </section>
@@ -50,7 +50,7 @@ import { sources as s } from '../data/sources.ts';
         <tbody>
           <tr>
             <th scope="row">Below {t.offset.toFixed(2)} each time</th>
-            <td data-label="What it suggests">The stick is likely healthy</td>
+            <td data-label="What it suggests">Nothing here points to drift</td>
             <td data-label="What to do">Leave it alone</td>
           </tr>
           <tr>
@@ -93,6 +93,19 @@ import { sources as s } from '../data/sources.ts';
       />
     </div>
   </section>
+  <section class="section wrap split" aria-labelledby="bounce">
+    <h2 id="bounce">The moment after you let go</h2>
+    <div class="prose limits">
+      <p>
+        Sometimes a character takes a tiny step back when you release the stick. That is not always drift. The spring
+        can throw the stick past the center for a few hundredths of a second, which is called snapback.
+      </p>
+      <p>
+        The result has a slow-motion replay of every release, so you can tell the two apart. A bounce ends by itself,
+        and an offset stays. Slide the deadzone over the curve to see which value would hide it.
+      </p>
+    </div>
+  </section>
   <section class="section wrap split" aria-labelledby="why">
     <h2 id="why">Is it the stick or the game?</h2>
     <div class="prose limits">
@@ -126,7 +139,7 @@ import { sources as s } from '../data/sources.ts';
       <h3>How much stick drift is normal on a new controller?</h3>
       <p>
         We know of no published standard. A stick rarely rests at exactly 0.00, and a reading of 0.01 or 0.02 is only
-        one to three steps of the sensor. We call a stick likely healthy below {t.offset.toFixed(2)}, which is our own
+        one to three steps of the sensor. We start to call it an offset at {t.offset.toFixed(2)}, which is our own
         estimate.
       </p>
       <h3>Does a small offset prove that the stick is worn?</h3>

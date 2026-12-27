@@ -2,42 +2,42 @@
 .stage {
   display: grid;
   grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, 477px) minmax(0, 763px) minmax(var(--gutter), 1fr);
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto auto 1fr auto;
+  --strip: var(--night);
+  --on-strip: var(--on-night);
+  --on-strip-soft: var(--on-night-soft);
+}
+/* Simulated numbers get a light strip, so that nobody takes them for a reading. */
+[data-simulated] .stage {
+  --strip: #ffe3d6;
+  --on-strip: var(--night);
+  --on-strip-soft: #5a3a2b;
 }
 .stage::after {
   content: '';
-  grid-area: 3 / 1 / 4 / -1;
-  background: var(--night);
+  grid-area: 5 / 1 / 6 / -1;
+  background: var(--strip);
 }
 .tool-intro {
   grid-area: 1 / 2;
   align-self: end;
   padding-top: 16px;
 }
+.tool-intro h1 {
+  font-size: clamp(38px, 4.3vw, 62px);
+}
 .tool-intro .lead {
-  margin-top: 18px;
+  margin-top: 16px;
   max-width: 27em;
   font-weight: 500;
 }
-.tool-action {
-  grid-area: 2 / 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 12px;
-  padding-block: 28px 40px;
-}
-.tool-dial {
-  grid-area: 1 / 3 / 3 / 4;
-  align-self: center;
-  padding: 8px 0 36px 40px;
-}
+/* What to do now, always directly under the title */
 .status {
-  grid-area: 3 / 2;
-  z-index: 1;
-  align-self: center;
-  min-height: 136px;
-  padding-block: 24px;
+  grid-area: 2 / 2;
+  margin-top: 24px;
+  min-height: 118px;
+  padding: 20px 26px 22px;
+  border-radius: 28px;
   background: var(--night);
   color: var(--on-night);
 }
@@ -50,13 +50,73 @@
   margin-top: 6px;
   color: var(--on-night-soft);
 }
-.readings,
-.keys {
-  grid-area: 3 / 3;
+.count {
+  margin-top: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tool-action {
+  grid-area: 3 / 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  min-height: 72px;
+  padding-block: 16px 24px;
+}
+.tool-action > button {
+  padding-inline: 19px;
+}
+.tool-action > button.plain {
+  padding-inline: 4px;
+}
+.tool-dial {
+  grid-area: 1 / 3 / 5 / 4;
+  align-self: center;
+  padding: 8px 0 36px 40px;
+}
+/* Whose numbers these are */
+.source {
+  grid-area: 5 / 2;
   z-index: 1;
   align-self: center;
-  background: var(--night);
-  color: var(--on-night);
+  padding-block: 20px;
+  background: var(--strip);
+  color: var(--on-strip);
+}
+.source strong {
+  display: block;
+  font: 800 25px/1.2 var(--display);
+  letter-spacing: -0.015em;
+}
+.source strong::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--on-strip-soft);
+}
+:is([data-state='live'], [data-state='testing'], [data-state='result'], [data-state='ready']):not([data-simulated])
+  .source
+  strong::before {
+  background: #4fd08a;
+}
+[data-simulated] .source strong::before {
+  background: none;
+  border: 3px solid var(--on-strip);
+}
+.source span {
+  color: var(--on-strip-soft);
+}
+.readings,
+.keys {
+  grid-area: 5 / 3;
+  z-index: 1;
+  align-self: center;
+  background: var(--strip);
+  color: var(--on-strip);
 }
 .readings {
   display: grid;
@@ -66,7 +126,7 @@
 }
 .readings dt {
   font-size: 15px;
-  color: var(--on-night-soft);
+  color: var(--on-strip-soft);
 }
 .reading {
   font: 800 46px/1.05 var(--display);
@@ -75,7 +135,7 @@
 }
 .axes {
   font-size: 15px;
-  color: var(--on-night-soft);
+  color: var(--on-strip-soft);
   font-variant-numeric: tabular-nums;
 }
 .axes span {
@@ -83,7 +143,7 @@
   min-width: 4.6em;
 }
 .axes b {
-  color: var(--on-night);
+  color: var(--on-strip);
   font-weight: 500;
 }
 .keys {
@@ -96,15 +156,26 @@
 .keys li {
   padding-block: 2px;
   font-size: 15px;
-  color: var(--on-night-soft);
+  color: var(--on-strip-soft);
 }
 .keys li.seen {
-  color: var(--on-night);
+  color: var(--on-strip);
   font-weight: 700;
 }
 .keys li.seen::after {
   content: ' \2713' / ' seen';
   color: var(--hot);
+}
+[data-state='waiting'] .axes span,
+[data-state='disconnected'] .axes span {
+  visibility: hidden;
+}
+.keys li.asked {
+  color: var(--on-strip);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--hot);
 }
 .step {
   font-size: 15px;
@@ -133,9 +204,6 @@ progress::-webkit-progress-value {
 progress::-moz-progress-bar {
   background: var(--night);
 }
-[data-state='testing'] [data-pressed] .axes {
-  visibility: hidden;
-}
 /* During a test the instruction takes the place of the headline. */
 [data-state='testing'] .tool-intro {
   position: absolute;
@@ -144,14 +212,20 @@ progress::-moz-progress-bar {
   overflow: hidden;
   clip-path: inset(50%);
 }
+[data-state='testing'] .stage {
+  grid-template-rows: 1fr auto auto 1fr auto;
+}
+/* The instruction is the headline now, so it leaves its card. */
+[data-state='testing'] .status {
+  background: none;
+  color: var(--night);
+  padding-inline: 0;
+}
+[data-state='testing'] .status-title + p {
+  color: var(--night);
+  font-weight: 500;
+}
 @media (min-width: 901px) {
-  [data-state='testing'] .status {
-    grid-area: 1 / 2;
-    align-self: end;
-    padding-block: 16px 0;
-    background: var(--hot);
-    color: var(--night);
-  }
   [data-state='testing'] .status-title {
     font-size: clamp(38px, 4.6vw, 62px);
     font-weight: 900;
@@ -160,21 +234,51 @@ progress::-moz-progress-bar {
   }
   [data-state='testing'] .status-title + p {
     margin-top: 16px;
-    min-height: 4.7em;
-    color: var(--night);
-    font-weight: 500;
-  }
-  [data-state='testing'] .readings,
-  [data-state='testing'] .keys {
-    grid-column: 2 / 4;
-    padding-left: 0;
-  }
-  [data-state='testing'] .keys {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    min-height: 3.2em;
   }
   .readings,
   .keys {
     min-height: 136px;
     align-content: center;
   }
+}
+
+/* Choosing and finding a controller */
+.which {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+}
+.which p {
+  flex-basis: 100%;
+  font-weight: 500;
+}
+.which button {
+  min-height: 44px;
+  padding-inline: 16px;
+  font-size: 15px;
+}
+.which button[aria-pressed='true'] {
+  background: var(--key);
+  color: var(--on-key);
+}
+.help {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 24px 72px;
+  padding-top: clamp(40px, 5vw, 72px);
+}
+.help h2:focus {
+  outline: none;
+}
+.help p {
+  margin-block: 16px;
+}
+.help ol {
+  padding-left: 1.3em;
+}
+.help li + li {
+  margin-top: 12px;
 }

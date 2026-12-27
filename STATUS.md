@@ -13,6 +13,16 @@
 - Phase 5 so far: `/xbox-controller-test/`, a trigger vibration test, common questions on the tool pages, offline use, a sharing picture for each tool page, redirects for three old addresses, a check for the live site, a daily check that waits for launch, and an IndexNow script that refuses to run before launch.
 - The owner's keyword guide is applied: new titles and headings, `/ps5-controller-test/`, `/used-controller-test/` with a checklist, and drift guides for PS5 and Xbox. The footer is grouped, and guides open the repair finder with their controller selected.
 - `check:site` now also finds words glued together beside a link.
+- The owner's UX review of December 28 is applied:
+  - No number appears before its source is clear. The strip says "Waiting for input", "Simulated example" or "Live" with the controller's name.
+  - The connection step sits directly under the title. "Controller not detected?" opens live help, and two controllers can be told apart.
+  - Step, instruction and count come from one place (`src/lib/view/guide.ts`). A single direction can be repeated. Buttons keep their places.
+  - `/controller-button-test/`: ten paced taps and a hold, shown as prompts against presses.
+  - A replay of each release separates a short bounce from a lasting offset.
+  - Buyers are asked for each button in a random order, and a silent one is named.
+  - Results start with their limit and with what was tested or skipped. Comparisons warn when the browser, connection or controller changed.
+  - A shared link names skipped checks, and its contents can be read before it is copied.
+  - The repair finder asks whether other games are affected, and hides questions that cannot change the answer.
 - AdSense preparation: ownership tag and `/ads.txt` from one build setting, and policies that match what the site does. No ad code. See `docs/launch.md`.
 - On phones the live numbers sit under the drawing, so the button bar cannot cover them.
 - For an Xbox stick that rests steadily off center, the repair finder suggests Microsoft's free recalibration tool before a repair.
@@ -23,7 +33,7 @@
 
 ## Test results, December 27, 2026
 
-- December 28: 89 unit tests, and 357 browser tests in Chromium, Firefox and WebKit. All pass.
+- December 28: 106 unit tests, and 405 browser tests in Chromium, Firefox and WebKit. All pass.
 - New look: 83 unit tests, and 276 browser tests in Chromium, Firefox and WebKit. All pass. Looking at it by eye found two flaws, both fixed: the left vibration ring was cut off, and one instruction left a single word on its own line.
 - Before the new look: 83 unit tests, and 270 browser tests in Chromium, Firefox and WebKit. All pass. This was the first run in Firefox and WebKit. It found a select too short to tap in WebKit, and a false error when a vibration test was stopped. Both are fixed.
 - Lighthouse: see `docs/speed-log.md`.
@@ -37,7 +47,7 @@
 ## How to record a controller
 
 1. Run `npm run dev` and open http://localhost:4321.
-2. Connect the controller, press any button and choose "Start the full test".
+2. Open http://localhost:4321/#record, connect the controller, press any button and choose "Start full test".
 3. When it ends, open "Recording tool", choose the condition you already know, and save.
 4. Record each controller at least twice. Healthy ones matter as much as faulty ones.
 
@@ -57,8 +67,9 @@
 ## Gaps
 
 - No screenshot comparison tests. Reference pictures have to be made on the machine that compares them, so add them when GitHub Actions runs.
-- Both existing `bracketsight` repositories on GitHub are public, and one may feed the live site. This project needs a new private repository.
-- GitHub Actions has never run. This is now its own repository, so it will run after the first push to GitHub.
+- This repository is public on GitHub (`thehexan/bracketsight`). The earlier money tools are in its history, at the tag `money-tools-final`.
+- Not taken from the review: counting visits and finished tests, because the specification allows no event tracking in version 1.
+- GitHub Actions has never run. It runs after the first push to GitHub.
 - `npm audit` reports some issues in tools used while building. Nothing affected is sent to visitors.
 - Xbox warranty length was not found. See `docs/sources.md`.
 - Real ads need a looser security policy on the pages that show them. See `docs/launch.md`.

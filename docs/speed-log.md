@@ -54,3 +54,7 @@ Accessibility and best practices were 100 on every run. The heaviest page is 53.
 ## December 28, 2026, with the four new pages, on a local server
 
 `npm run check:speed -- 1`, slow 4G only. All nine tool and guide pages score 100, with LCP from 0.92 to 1.02 s and no layout shift. The heaviest page is 54.1 KB compressed.
+
+## December 28, 2026, after the UX review, on a local server
+
+`npm run check:speed -- 1`, slow 4G only. All ten tool and guide pages score 100, with LCP from 0.91 to 0.95 s and no layout shift. The heaviest page is 61.1 KB compressed.

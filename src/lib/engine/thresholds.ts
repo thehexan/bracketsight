@@ -20,6 +20,7 @@ export const capture = {
   directions: 8,
   settleMs: 400,
   recordMs: 600,
+  beforeReleaseMs: 100,
   quickMs: 3000,
   minSamples: 15,
   /** A longer gap between frames means the page was not running. */

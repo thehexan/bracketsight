@@ -30,8 +30,8 @@ test('the PS5 page names the buttons as PlayStation does', async ({ page }) => {
   await fakePad(page);
   await page.goto('/ps5-controller-test/');
   await plug(page, 'standard', DUALSENSE);
-  await page.getByRole('button', { name: 'Start the full test' }).click();
-  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Skip this step' }).click();
+  await page.getByRole('button', { name: 'Start full test' }).click();
+  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Skip step' }).click();
   await expect(page.getByRole('list', { name: 'Buttons' }).getByRole('listitem').first()).toHaveText('Cross');
 });
 

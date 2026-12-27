@@ -1,7 +1,15 @@
 import { sources } from '../data/sources.ts';
-import { compareCosts, route, type Case, type Costs, type Family, type Problem } from '../lib/engine/repair.ts';
+import {
+  compareCosts,
+  relevant,
+  route,
+  type Case,
+  type Costs,
+  type Family,
+  type Problem,
+} from '../lib/engine/repair.ts';
 import { worstStick } from '../lib/engine/verdict.ts';
-import { el, link, stickName, table, when } from '../lib/view/dom.ts';
+import { button, el, link, stickName, table, when } from '../lib/view/dom.ts';
 import { list } from '../lib/storage/history.ts';
 import { price } from '../lib/engine/price.ts';
 import { advise } from '../lib/view/repair-text.ts';
@@ -28,7 +36,10 @@ function mount(form: HTMLFormElement) {
       warranty: value('warranty'),
       done: value('done'),
       skill: value('skill'),
+      games: value('games'),
     } as Case;
+    for (const [name, on] of Object.entries(relevant(c)))
+      form.querySelector<HTMLElement>(`[data-ask="${name}"]`)!.hidden = !on;
     const r = route(c);
     const a = advise(r.action, c);
     out.replaceChildren(el('p', 'Do this next', 'route-label'), el('h2', a.title), el('p', a.why));
@@ -118,7 +129,12 @@ function mount(form: HTMLFormElement) {
       Nintendo: 'joycon',
     };
     if (!asked) family.value = guess[last.maker] ?? 'other';
-    from.textContent = `Filled in from your test on ${when(last.at)}: the ${stickName(worst.stick).toLowerCase()} ${verdictWords[worst.verdict]}. Check that the controller is right.`;
+    from.replaceChildren(
+      `From your test on ${when(last.at)}: ${last.maker === 'Other' ? 'controller' : `${last.maker} controller`}, ${stickName(worst.stick).toLowerCase()} ${verdictWords[worst.verdict]}. `,
+      link('See the readings', '/report/'),
+      ' ',
+      button('Change', () => form.querySelector<HTMLSelectElement>('[name=problem]')!.focus(), 'plain'),
+    );
     from.hidden = false;
     draw();
   });

@@ -18,14 +18,22 @@ type Options = {
   /** True while no real controller and no test is using the drawing. */
   free: () => boolean;
   say: (title: string, detail: string) => void;
+  /** Called when somebody takes hold of a stick, before it moves. */
+  onHold: () => void;
 };
 
 /**
  * Without a controller, the drawing can be moved by hand or with the arrow
- * keys. Its left stick is worn and does not come back to the center.
+ * keys. Its left stick then drifts. Until somebody touches it, both sticks sit
+ * in the center, so that nothing on screen looks like a reading.
  */
-export function createHandControl({ drawing, grips, views, layout, calm, free, say }: Options) {
-  const rest: [Point, Point] = [{ ...worn }, { ...good }];
+export function createHandControl({ drawing, grips, views, layout, calm, free, say, onHold }: Options) {
+  const middle = (): Point => ({ x: 0, y: 0 });
+  const rest: [Point, Point] = [middle(), middle()];
+  const wake = () => {
+    onHold();
+    if (!distance(rest[0])) rest.splice(0, 2, { ...worn }, { ...good });
+  };
   const held: (Point | null)[] = [null, null];
   const now: Point[] = rest.map((p) => ({ ...p }));
 
@@ -51,6 +59,7 @@ export function createHandControl({ drawing, grips, views, layout, calm, free, s
     };
     grip.addEventListener('pointerdown', (e) => {
       if (!free()) return;
+      wake();
       grip.setPointerCapture(e.pointerId);
       pull(e);
     });
@@ -62,6 +71,7 @@ export function createHandControl({ drawing, grips, views, layout, calm, free, s
       const p = ARROWS[e.key];
       if (!p || !free()) return;
       e.preventDefault();
+      if (!held[i]) wake();
       held[i] = p;
     });
     grip.addEventListener('keyup', (e) => {
@@ -72,7 +82,12 @@ export function createHandControl({ drawing, grips, views, layout, calm, free, s
   return {
     /** Where the simulated left stick rests from now on. */
     restLeftAt(p: Point | undefined) {
-      rest[0] = { ...(p ?? worn) };
+      rest.splice(0, 2, { ...(p ?? worn) }, { ...good });
+    },
+    /** Back to the center, as before anybody touched the drawing. */
+    reset() {
+      held.fill(null);
+      rest.splice(0, 2, middle(), middle());
     },
     /** Call once a frame. Moves each stick towards the hand, or back to where it rests. */
     settle() {

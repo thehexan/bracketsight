@@ -1,5 +1,7 @@
 ---
 import { ENGINE_VERSION, thresholds as t } from '../lib/engine/thresholds.ts';
+import { BOUNCE } from '../lib/engine/release.ts';
+import { pace } from '../lib/engine/taps.ts';
 import Document from '../layouts/Document.astro';
 ---
 
@@ -10,8 +12,9 @@ import Document from '../layouts/Document.astro';
 >
   <h2>What this version does</h2>
   <p>
-    It guides you through a rest test and a range test for each stick, and a check of the buttons and triggers. It then
-    compares the measurements with the thresholds below. The live drawing and its numbers work without starting a test.
+    It guides you through a release test and a range test for each stick, and a check of the buttons and triggers. It
+    then compares the measurements with the thresholds below. The live drawing and its numbers work without starting a
+    test.
   </p>
   <h2>What each measurement means</h2>
   <div class="table" tabindex="0" role="region" aria-label="Measurements and thresholds">
@@ -67,11 +70,18 @@ import Document from '../layouts/Document.astro';
     far off center and perfectly still, or centered and restless. A deadzone can hide both, but only up to its own size.
   </p>
   <h2>How the tests work</h2>
-  <h3>Rest test</h3>
+  <h3>Release test</h3>
   <p>
     You push the stick and let it go in eight directions. After each release the test waits 400 milliseconds, then
     records for 600. A steady stick stops in nearly the same place every time. If you touch the stick or leave the page
     while it records, that direction is repeated.
+  </p>
+  <h3>Release replay</h3>
+  <p>
+    The same recording shows the first moment after you let go. If the stick swings more than {BOUNCE.toFixed(2)} past
+    its resting place, the result reports how far and for how long. A browser usually gets one reading for each picture
+    on the screen, so when there are too few in the first tenth of a second, the result says that a short bounce could
+    be missed.
   </p>
   <h3 id="range">Range test, or circularity test</h3>
   <p>
@@ -88,6 +98,12 @@ import Document from '../layouts/Document.astro';
     as a possible fault, because a worn contact can do that. For triggers, the test shows the lowest and highest values
     and whether the trigger returns to rest.
   </p>
+  <h3>Ten taps and a hold</h3>
+  <p>
+    The button test gives {pace.count} prompts, {pace.everyMs / 1000} seconds apart, then asks for a hold of{' '}
+    {pace.holdMs / 1000} seconds. It reports presses seen against prompts given. A press can be shorter than the time
+    between two readings, so the difference is not a failure rate.
+  </p>
   <h2>How the result is chosen</h2>
   <p>
     High scatter, high jitter or {t.spikeCount} or more spikes mean the stick is unstable, whatever its offset. One or
@@ -96,15 +112,17 @@ import Document from '../layouts/Document.astro';
   </p>
   <h2>How two tests are compared</h2>
   <p>
-    Only results from the same version of the test are compared. A difference below 0.01 is called “no clear change”,
-    because it is about one step of the stick. If one reading improves and another gets worse, the stick is not called
-    improved. When you share a result, the verdict is worked out again from the numbers in the link.
+    Only results from the same version of the test are compared. If the browser, the connection or the name you gave the
+    controller is different, the comparison says so first. A difference below 0.01 is called “no clear change”, because
+    it is about one step of the stick. If one reading improves and another gets worse, the stick is not called improved.
+    When you share a result, the verdict is worked out again from the numbers in the link.
   </p>
   <h2>How the repair finder chooses</h2>
   <p>
-    It follows fixed rules in this order: test first, use a warranty before opening anything, clean around the stick,
-    and replace a part last. It suggests calibration only for a stick that has already been replaced and settles in one
-    place. It has no prices of its own and earns nothing from its answer.
+    It follows fixed rules in this order: test first, look at the game’s settings if only one game shows the problem,
+    use a warranty before opening anything, clean around the stick, and replace a part last. It suggests calibration
+    only for a stick that has already been replaced and settles in one place. It has no prices of its own and earns
+    nothing from its answer.
   </p>
   <h2>How the vibration test works</h2>
   <p>
@@ -127,6 +145,9 @@ import Document from '../layouts/Document.astro';
     came from, with the date we read it.
   </p>
   <h2>Version history</h2>
-  <p>Version {ENGINE_VERSION}, December 27, 2026: guided rest, range, button and trigger tests.</p>
+  <p>
+    Version {ENGINE_VERSION}, December 27, 2026: guided release, range, button and trigger tests, release replay and
+    paced taps.
+  </p>
   <p>Version 0.1, December 27, 2026: live stick view and first draft of the thresholds.</p>
 </Document>

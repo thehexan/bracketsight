@@ -1,20 +1,22 @@
 import { format, type Layout } from '../../lib/view/dial.ts';
 import { setText } from '../../lib/view/dom.ts';
 import { buttonNames } from '../../lib/engine/names.ts';
-import { directionPoint, directions } from '../../lib/engine/rest.ts';
+import { directionPoint } from '../../lib/engine/rest.ts';
 import { Session } from '../../lib/engine/session.ts';
 import { capture } from '../../lib/engine/thresholds.ts';
 import type { Frame, Stage } from '../../lib/engine/types.ts';
+import { guide } from '../../lib/view/guide.ts';
 import { keepUnfinished, unfinished, type Unfinished } from '../../lib/storage/history.ts';
 import { headline, renderResults } from '../../lib/view/results.ts';
 import { profiles, simulate } from '../../lib/sim/simulate.ts';
 import { afterTest } from '../after-test.ts';
 import { createCamera } from './camera.ts';
+import { createFinder, shortName } from './finder.ts';
 import { createHandControl } from './hand-control.ts';
 import { createRecorder } from './recorder.ts';
 import { stickView, type StickView } from './stick-view.ts';
 
-type State = 'example' | 'live' | 'testing' | 'result' | 'disconnected' | 'unsupported';
+type State = 'waiting' | 'demo' | 'live' | 'testing' | 'result' | 'disconnected' | 'unsupported';
 const EXAMPLE_SPEED = 4;
 function mount(root: HTMLElement) {
   const $ = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
@@ -29,17 +31,22 @@ function mount(root: HTMLElement) {
   const bar = $<HTMLProgressElement>('progress');
   const action = $<HTMLButtonElement>('action');
   const second = $<HTMLButtonElement>('second');
+  const third = $<HTMLButtonElement>('third');
+  const count = $('count');
+  const source = $('source');
+  const sourceDetail = $('source-detail');
+  const last = $('last');
   const keys = $('keys');
   const readings = $('readings');
-  const pressed = $('pressed');
   const outSeen = $('seen');
   const results = $('results');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const full = root.dataset['live'] === 'full';
+  const buyer = root.dataset['buyer'] !== undefined;
   const layout = root.dataset['layout'] as Layout;
   const recorder = createRecorder(root);
 
-  let state: State = 'example';
+  let state: State = 'waiting';
   let pad: { index: number; id: string; standard: boolean; sticks: number } | null = null;
   let names: string[] = [];
   let session: Session | null = null;
@@ -47,6 +54,9 @@ function mount(root: HTMLElement) {
   let stage = -1;
   let onAction = () => {};
   let onSecond = () => {};
+  let onThird = () => {};
+  /** The page was in the background during the part that is running now. */
+  let paused = false;
   /** Sticks whose last test was unclear, so a second one can say so. */
   const unclear = new Set<number>();
 
@@ -54,20 +64,45 @@ function mount(root: HTMLElement) {
     setText(title, a);
     setText(detail, b);
   };
+  /** Every state names the source of the numbers on screen. */
   const setState = (s: State) => {
     state = s;
     root.dataset['state'] = s;
+    const simulated = s === 'demo' || !!example;
+    root.toggleAttribute('data-simulated', simulated);
+    const counting = simulated || !!pad;
+    both((d) => d.count(counting));
+    if (!counting) setText(outSeen, '—');
+    if (simulated) {
+      setText(source, 'Simulated example');
+      setText(sourceDetail, 'Not your controller');
+    } else if (pad) {
+      setText(source, 'Live');
+      setText(sourceDetail, `Controller ${pad.index + 1}: ${shortName(pad.id)}`);
+    } else {
+      setText(source, s === 'disconnected' ? 'Disconnected' : 'Waiting for input');
+      setText(sourceDetail, 'No reading yet');
+    }
   };
   const both = (f: (d: StickView) => void) => dials.forEach(f);
   /** Buttons the browser has reported since this controller was connected. */
   const seen = new Set<number>();
+  let before: boolean[] = [];
   function light(down: boolean[]) {
-    for (const l of lamps) {
-      const i = Number(l.getAttribute('data-button'));
-      l.classList.toggle('lit', !!down[i]);
-    }
-    down.forEach((d, i) => d && i < 16 && seen.add(i));
-    setText(outSeen, String(seen.size));
+    // On an unknown layout nobody can say which button on the drawing was pressed.
+    if (example || pad?.standard || !pad)
+      for (const l of lamps) {
+        const i = Number(l.getAttribute('data-button'));
+        l.classList.toggle('lit', !!down[i]);
+      }
+    const total = pad?.standard === false ? down.length : Math.min(16, down.length);
+    down.forEach((d, i) => {
+      if (!d || i >= total) return;
+      seen.add(i);
+      if (!before[i]) setText(last, `Last: ${names[i] ?? `Button ${i + 1}`}`);
+    });
+    before = down;
+    if (total) setText(outSeen, `${seen.size}/${total}`);
   }
 
   const camera = createCamera(drawing, layout, calm);
@@ -79,16 +114,33 @@ function mount(root: HTMLElement) {
     calm,
     free: () => !pad && !session,
     say,
+    onHold: () => {
+      if (state === 'demo') return;
+      setState('demo');
+      actions(['Exit the example', exitDemo, false], ['Play the whole test', play]);
+    },
+  });
+
+  const finder = createFinder(root, (g) => {
+    if (!session || example) connect(g);
   });
 
   type Choice = [label: string, run: () => void, primary?: boolean];
-  const actions = (a: Choice, b?: Choice) => {
+  /** The first button is the main one. The others look like links. */
+  const actions = (a: Choice, b?: Choice | null, c?: Choice) => {
     action.textContent = a[0];
     action.classList.toggle('primary', a[2] ?? true);
     onAction = a[1];
-    second.textContent = b?.[0] ?? '';
-    second.hidden = !b;
+    for (const [button, choice] of [
+      [second, b],
+      [third, c],
+    ] as const) {
+      button.textContent = choice?.[0] ?? '';
+      button.hidden = !choice;
+      button.classList.toggle('plain', !choice?.[2]);
+    }
     onSecond = b?.[1] ?? (() => {});
+    onThird = c?.[1] ?? (() => {});
   };
 
   function follow(f: Frame) {
@@ -97,13 +149,12 @@ function mount(root: HTMLElement) {
       const y = f.axes[i * 2 + 1];
       if (x !== undefined && y !== undefined) d.follow({ x, y });
     });
-    // On an unknown layout nobody can say which button on the drawing was pressed.
-    if (example || pad?.standard) light(f.buttons.map((b) => b.pressed));
+    light(f.buttons.map((b) => b.pressed));
   }
 
   function clearTestMarks() {
     if (!session?.active) delete root.dataset['stage'];
-    [step, bar, keys].forEach((e) => {
+    [step, bar, keys, count].forEach((e) => {
       e.hidden = true;
     });
     readings.hidden = false;
@@ -116,6 +167,8 @@ function mount(root: HTMLElement) {
   function begin(stages: Stage[], from?: Unfinished) {
     session = new Session(stages, from);
     stage = -1;
+    paused = false;
+    finder.close();
     both((d) => d.clear());
     results.hidden = true;
     // On a small screen the instruction must be visible before the test starts.
@@ -145,7 +198,7 @@ function mount(root: HTMLElement) {
       root.dataset['stage'] = a.kind;
       both((d) => d.clear());
       clearTestMarks();
-      step.hidden = bar.hidden = false;
+      step.hidden = bar.hidden = count.hidden = false;
       camera.look(a.kind === 'rest' || a.kind === 'range' ? a.stick : null);
       if (a.kind === 'buttons') {
         readings.hidden = true;
@@ -158,51 +211,40 @@ function mount(root: HTMLElement) {
           }),
         );
       }
-      const what =
-        a.kind === 'buttons'
-          ? 'buttons and triggers'
-          : a.kind === 'quick'
-            ? 'both sticks at rest'
-            : `${a.stick ? 'right' : 'left'} stick, ${a.kind === 'rest' ? 'at rest' : 'full range'}`;
-      setText(
-        step,
-        `${example ? 'Simulated example. ' : ''}${a.kind === 'quick' ? 'Quick check' : `Step ${s.index + 1} of ${s.stages.length}`}: ${what}`,
-      );
-      if (example) actions(['Skip to the result', skipExample]);
-      else if (a.kind === 'quick') actions(['Stop the test', stop, false]);
-      else
-        actions(
-          [a.kind === 'buttons' ? 'Finish' : 'Skip this step', skipStep, a.kind === 'buttons'],
-          ['Stop the test', stop],
-        );
+      // Each button keeps its place from step to step, so a second click cannot land on another one.
+      if (example) actions(['Skip to the result', skipExample, false], ['Exit the example', exitDemo]);
+      else if (a.kind === 'quick') actions(['End test', stop, false]);
+      else if (a.kind === 'rest')
+        actions(['Repeat direction', () => a.run.redo(), false], ['Skip step', skipStep], ['End test', stop]);
+      else if (a.kind === 'range')
+        actions(['Repeat step', () => s.restart(), false], ['Skip step', skipStep], ['End test', stop]);
+      else if (buyer)
+        actions(['It does not respond', () => a.run.giveUp(), false], ['Skip step', skipStep], ['End test', stop]);
+      else actions(['Finish', skipStep], null, ['End test', stop]);
       remember();
     }
     bar.value = s.progress;
-    if (a.kind === 'quick')
-      say('Take your thumbs off both sticks', 'Put the controller down or hold it still for 3 seconds.');
-    else if (a.kind === 'rest') {
-      const dial = dials[a.stick]!;
-      const d = directionPoint(a.run.target % capture.directions);
-      const way = directions[a.run.target % capture.directions]!;
-      dial.aim(a.run.phase === 'push' ? d : null);
-      if (a.run.phase === 'push') say(`Push ${way}, then let go`, 'Let the stick spring back by itself.');
-      else say('Thumb off, hold still', 'Recording where the stick settles. This takes one second.');
-    } else if (a.kind === 'range') {
-      dials[a.stick]!.reach(a.run.sectors);
-      if (a.run.circlesDone) say('Keep circling, a little slower', 'Some marks around the stick are still empty.');
-      else
-        say(
-          `Circle ${a.run.way}, slowly`,
-          `Keep the stick against the rim for ${capture.turns} full turns. The marks fill in as you pass them.`,
-        );
-    } else {
-      say(
-        'Press every button once',
-        'Pull both triggers all the way, then let go. Finish early if your controller has fewer buttons.',
-      );
+    if (
+      paused &&
+      ((a.kind === 'rest' && a.run.phase !== 'push') ||
+        (a.kind === 'quick' && a.run.elapsed > 0) ||
+        a.kind === 'range' ||
+        a.kind === 'buttons')
+    )
+      paused = false;
+    const g = guide(s, names, paused);
+    setText(step, `${example ? 'Simulated example. ' : ''}${g.step}`);
+    setText(count, g.count);
+    say(g.title, g.detail);
+    if (a.kind === 'rest')
+      dials[a.stick]!.aim(a.run.phase === 'push' ? directionPoint(a.run.target % capture.directions) : null);
+    else if (a.kind === 'range') dials[a.stick]!.reach(a.run.sectors);
+    else if (a.kind === 'buttons' && a.run.buttons.length) {
       const waiting = new Set(a.run.waiting);
-      if (a.run.buttons.length)
-        [...keys.children].forEach((li, i) => li.classList.toggle('seen', i < a.run.buttons.length && !waiting.has(i)));
+      [...keys.children].forEach((li, i) => {
+        li.classList.toggle('seen', i < a.run.buttons.length && !waiting.has(i));
+        li.classList.toggle('asked', i === a.run.target);
+      });
     }
   }
 
@@ -226,19 +268,19 @@ function mount(root: HTMLElement) {
     if (simulated) {
       hand.restLeftAt(first?.rest);
       light([]);
-      setState('example');
+      setState('demo');
       say(
         'This is what drift looks like',
         `The simulated stick was let go, but it still rests ${format(first?.offset ?? 0)} from center. The full result is below.`,
       );
-      actions(['Play the example again', play]);
+      actions(['Exit the example', exitDemo, false], ['Play it again', play]);
     } else {
       setState('result');
       say(headline(s.result), 'The full result is below. The drawing is live again.');
       if (s.result.quick)
-        actions(['Start the full test', () => start(false)], ['Repeat the quick check', () => start(true)]);
+        actions(['Start full test', () => start(false)], ['Repeat the quick check', () => start(true)]);
       else {
-        actions(['Test again', () => start(false)], ['Quick check', () => start(true)]);
+        actions(['Test again', () => start(false)], ['Start quick check', () => start(true)]);
         void keepUnfinished(null);
         void afterTest(results, s.result, pad!.id);
       }
@@ -273,6 +315,27 @@ function mount(root: HTMLElement) {
     begin(stages);
     if (calm.matches) skipExample();
   }
+  /** Clears everything that was simulated. */
+  function exitDemo() {
+    example = null;
+    session = null;
+    clearTestMarks();
+    camera.look(null);
+    results.hidden = true;
+    both((d) => d.clear());
+    light([]);
+    hand.reset();
+    waiting();
+  }
+  function waiting() {
+    setState('waiting');
+    setText(last, 'Press each one once');
+    say(
+      'Connect by USB or Bluetooth, then press any button',
+      'The browser sees a controller only after you press something on it.',
+    );
+    actions(['Controller not detected?', finder.open, false], ['Try a simulated example', play]);
+  }
   function skipExample() {
     while (example && session) feed(example.frames[example.at++]!);
   }
@@ -291,16 +354,24 @@ function mount(root: HTMLElement) {
     if (!pad) return;
     const each = (kind: 'rest' | 'range'): Stage[] =>
       Array.from({ length: pad!.sticks }, (_, i) => ({ kind, stick: i as 0 | 1 }));
+    const buttonStage = (): Stage => {
+      if (!buyer) return { kind: 'buttons' };
+      const order = Array.from({ length: 16 }, (_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j]!, order[i]!];
+      }
+      return { kind: 'buttons', order };
+    };
     const stages: Stage[] =
       from?.stages ??
-      (quick ? [{ kind: 'quick' }] : full ? [...each('rest'), ...each('range'), { kind: 'buttons' }] : each('rest'));
+      (quick ? [{ kind: 'quick' }] : full ? [...each('rest'), ...each('range'), buttonStage()] : each('rest'));
     if (!from) void keepUnfinished(null);
     recorder.start(pad.id, stages, !!from);
     begin(stages, from);
   }
 
-  const usual = () =>
-    actions(['Start the quick check', () => start(true)], ['Start the full test', () => start(false)]);
+  const usual = () => actions(['Start quick check', () => start(true)], ['Start full test', () => start(false), true]);
 
   function live(message: string, more: string) {
     session = null;
@@ -311,12 +382,12 @@ function mount(root: HTMLElement) {
     setState('live');
     say(message, more);
     if (pad!.standard && pad!.sticks) usual();
-    else actions(['Clear the trace', () => both((d) => d.clear())]);
+    else actions(['Clear the trace', () => both((d) => d.clear()), false]);
   }
 
   function stop() {
     void keepUnfinished(null);
-    live('Test stopped', 'Nothing was kept. Start again when you are ready.');
+    live('Test ended', 'It has no result, and nothing was kept. Start again when you are ready.');
   }
 
   function connect(g: Gamepad) {
@@ -326,11 +397,16 @@ function mount(root: HTMLElement) {
       standard: g.mapping === 'standard',
       sticks: Math.min(2, Math.floor(g.axes.length / 2)),
     };
-    names = buttonNames(g.id);
+    names = pad.standard ? buttonNames(g.id) : [];
     unclear.clear();
     results.hidden = true;
     seen.clear();
+    before = [];
     light([]);
+    setText(outSeen, '—');
+    setText(last, 'Press each one once');
+    hand.reset();
+    finder.close();
     readouts.forEach((r, i) => {
       setText(
         r.querySelector('[data-name]')!,
@@ -338,28 +414,27 @@ function mount(root: HTMLElement) {
       );
       r.hidden = pad!.sticks <= i;
     });
-    pressed.hidden = !pad.standard;
     // The drawing now follows a real controller, so it can no longer be moved by hand.
     grips.forEach((g) => g.setAttribute('tabindex', '-1'));
     if (!pad.sticks) live('Controller connected, but it reports no sticks', 'Try another controller or browser.');
     else if (pad.standard) {
       live(
         'Controller connected',
-        `The drawing follows your controller. The quick check takes 3 seconds and the full test about ${full ? 'two minutes' : '30 seconds'}.`,
+        `Ready to measure. The quick check takes 3 seconds and the full test about ${full ? 'two minutes' : '30 seconds'}.`,
       );
       const id = g.id;
       void unfinished(location.pathname, id).then((u) => {
         if (!u || state !== 'live' || pad?.id !== id) return;
         say(
           'You have an unfinished test',
-          `${u.index} of ${u.stages.length} steps are done. Continue where you stopped, or start again.`,
+          `${u.index} of ${u.stages.length} steps are done. Continue only if this is the same controller.`,
         );
         actions(['Continue the test', () => start(false, u)], ['Start again', () => start(false)]);
       });
     } else
       live(
         'Controller connected with an unknown layout',
-        'Your browser does not know which stick is which, so the raw axes are shown and the guided test is off.',
+        'Your browser does not know which stick or button is which. You see the raw numbers, and the guided test is off because it would have to guess.',
       );
   }
 
@@ -370,6 +445,8 @@ function mount(root: HTMLElement) {
     session = null;
     clearTestMarks();
     camera.look(null);
+    both((d) => d.clear());
+    seen.clear();
     light([]);
     grips.forEach((g) => g.setAttribute('tabindex', '0'));
     setState('disconnected');
@@ -377,13 +454,16 @@ function mount(root: HTMLElement) {
       'Controller disconnected',
       `${during ? (kept ? 'The finished steps are kept, and there is no result yet. ' : 'The test stopped and has no result. ') : ''}Reconnect it and press any button to continue.`,
     );
-    actions(['Play the example', play]);
+    actions(['Controller not detected?', finder.open, false], ['Try a simulated example', play]);
   }
 
   function poll(now: number) {
     const g = navigator.getGamepads();
+    // During a test the choice is fixed, so another controller cannot join the same run.
+    if (!session || example) finder.update(g, pad?.index ?? null);
     if (!pad) {
-      const found = g.find((p) => p?.connected);
+      const connected = g.filter((p) => p?.connected);
+      const found = connected.find((p) => p!.buttons.some((b) => b.pressed)) ?? connected[0];
       if (found) connect(found);
       else if (example) stepExample(now);
       else hand.settle();
@@ -420,15 +500,22 @@ function mount(root: HTMLElement) {
 
   action.addEventListener('click', () => onAction());
   second.addEventListener('click', () => onSecond());
-  actions(['Play the example', play]);
+  third.addEventListener('click', () => onThird());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && session && !example) paused = true;
+  });
+  // Not for visitors: it opens only from an address that ends in #record.
+  root.querySelector('[data-recorder]')?.toggleAttribute('hidden', location.hash !== '#record');
+  waiting();
 
   if (typeof navigator.getGamepads === 'function') requestAnimationFrame(poll);
   else {
     setState('unsupported');
     say(
       'This browser cannot read controllers',
-      'Open this page in a current version of Chrome, Edge, Firefox or Safari. You can still play the example.',
+      'Open this page in a current version of Chrome, Edge, Firefox or Safari. You can still try the simulated example.',
     );
+    actions(['Try a simulated example', play, false]);
     requestAnimationFrame(exampleOnly);
   }
 }

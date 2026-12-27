@@ -93,7 +93,7 @@ export const everything: Stage[] = [
 ];
 
 /** Presses a button and plays a simulated controller through the test on a fast clock. */
-export async function runTest(page: Page, profile: Profile, stages: Stage[], button = 'Start the full test') {
+export async function runTest(page: Page, profile: Profile, stages: Stage[], button = 'Start full test') {
   const frames = simulate(profile, stages);
   // Paused, so time moves only when runFor is called.
   await page.clock.install();

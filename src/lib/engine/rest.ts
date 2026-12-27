@@ -85,11 +85,14 @@ const turn = (a: number, b: number) => Math.atan2(Math.sin(a - b), Math.cos(a - 
 /** Watches the stick and keeps one steady recording after each push and release. */
 export class RestCapture {
   releases: Sample[][] = [];
+  /** The whole movement of each release, from just before it to the end of the recording. */
+  traces: Sample[][] = [];
   phase: 'push' | 'settle' | 'record' = 'push';
   private peak = 0;
   private since = 0;
   private lastT: number | null = null;
   private current: Sample[] = [];
+  private trace: Sample[] = [];
   private movedSince: number | null = null;
 
   get done() {
@@ -103,7 +106,16 @@ export class RestCapture {
     this.phase = 'push';
     this.peak = 0;
     this.current = [];
+    this.trace = [];
     this.movedSince = null;
+  }
+  /** Repeats one direction only: the one in progress, or else the last one that was recorded. */
+  redo() {
+    if (this.phase === 'push') {
+      this.releases.pop();
+      this.traces.pop();
+    }
+    this.restart();
   }
 
   feed(s: Sample) {
@@ -112,12 +124,14 @@ export class RestCapture {
     this.lastT = s.t;
     if (stalled) this.restart();
     const r = Math.hypot(s.x, s.y);
+    if (this.peak || this.phase !== 'push') this.trace.push(s);
     if (this.phase === 'push') {
       if (r >= capture.pushRadius && Math.abs(turn(Math.atan2(s.y, s.x), angles[this.target]!)) <= capture.pushAngle)
         this.peak = Math.max(this.peak, r);
       if (this.peak && this.peak - r >= capture.releaseDrop) {
         this.phase = 'settle';
         this.since = s.t;
+        this.trace = this.trace.filter((p) => s.t - p.t <= capture.beforeReleaseMs);
       }
       return;
     }
@@ -139,7 +153,10 @@ export class RestCapture {
     } else this.movedSince = null;
     this.current.push(s);
     if (elapsed >= capture.recordMs) {
-      if (this.current.length >= capture.minSamples) this.releases.push(this.current);
+      if (this.current.length >= capture.minSamples) {
+        this.releases.push(this.current);
+        this.traces.push(this.trace);
+      }
       this.restart();
     }
   }

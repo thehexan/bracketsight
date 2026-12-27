@@ -11,21 +11,21 @@ export function explain(r: StickResult): Finding[] {
     out.push({
       tone: 'ok',
       title: 'Rests close to center, every time',
-      advice: 'This suggests a healthy stick. Leave it alone.',
+      advice: 'Nothing here points to drift. Leave the stick alone.',
     });
   if (rest === 'offset')
     out.push({
       tone: 'warn',
       title: 'Rests off center, but steadily',
       advice:
-        'Clean around it first. Calibration is for a stick that has been replaced: on a worn one it can make things worse.',
+        'Check whether it shows in more than one game, then clean around the stick. Calibration is for a stick that has been replaced: on a worn one it can make things worse.',
     });
   if (rest === 'unstable')
     out.push({
       tone: 'fault',
       title: 'Does not settle in one place',
       advice:
-        'This is likely dirt or wear. Clean around it, and if it continues the stick needs replacing. Do not calibrate it.',
+        'Dirt and wear can both do this, and a reading cannot tell them apart. Check a second game, then clean around the stick. Do not calibrate it.',
     });
   if (rest === 'unclear' && r.repeated)
     out.push({
@@ -43,8 +43,8 @@ export function explain(r: StickResult): Finding[] {
   if (rest === 'incomplete')
     out.push({
       tone: 'none',
-      title: 'The rest test was not finished',
-      advice: 'There is no result for it. Run the test again to get one.',
+      title: 'Release test: not tested',
+      advice: 'It was skipped or stopped, so there is no result for it.',
     });
   if (range === 'full')
     out.push({ tone: 'ok', title: 'Reaches the edge all the way round', advice: 'Its range looks normal.' });
@@ -58,8 +58,8 @@ export function explain(r: StickResult): Finding[] {
   if (range === 'incomplete')
     out.push({
       tone: 'none',
-      title: 'The range test was not finished',
-      advice: 'There is no result for it. Run the test again to get one.',
+      title: 'Range test: not tested',
+      advice: 'It was skipped or stopped, so there is no result for it.',
     });
   return out;
 }

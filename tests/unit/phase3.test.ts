@@ -82,7 +82,14 @@ describe('before and after', () => {
 });
 
 describe('repair route', () => {
-  const base: Case = { problem: 'unstable', family: 'dualsense', warranty: 'no', done: 'nothing', skill: 'none' };
+  const base: Case = {
+    problem: 'unstable',
+    family: 'dualsense',
+    warranty: 'no',
+    done: 'nothing',
+    skill: 'none',
+    games: 'several',
+  };
   const go = (c: Partial<Case>) => route({ ...base, ...c });
   it('tests before anything else, and leaves a healthy stick alone', () => {
     expect(go({ problem: 'unknown' }).action).toBe('test');
@@ -103,7 +110,7 @@ describe('repair route', () => {
         for (const warranty of ['yes', 'no', 'unsure'] as const)
           for (const done of ['nothing', 'cleaned', 'replaced'] as const)
             for (const skill of ['none', 'solder'] as const) {
-              const r = route({ problem, family, warranty, done, skill });
+              const r = route({ problem, family, warranty, done, skill, games: 'several' });
               if (r.action === 'calibrate') expect([done, problem === 'unstable']).toEqual(['replaced', false]);
             }
   });
@@ -202,7 +209,7 @@ describe('an interrupted test', () => {
 
 describe('Microsoft’s recalibration tool', () => {
   const steps = (family: Case['family'], problem: Case['problem'], skill: Case['skill']) => {
-    const c: Case = { family, problem, skill, warranty: 'no', done: 'cleaned' };
+    const c: Case = { family, problem, skill, warranty: 'no', done: 'cleaned', games: 'several' };
     return advise(route(c).action, c);
   };
   it('comes before any repair for a steady Xbox stick, with its limit and its source', () => {

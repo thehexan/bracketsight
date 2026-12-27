@@ -17,6 +17,7 @@ const pictures = {
   'og/stick-drift-test': ['/stick-drift-test/', 'Is it stick drift? Test it.'],
   'og/fix-stick-drift': ['/stick-drift-test/', 'Find the right fix for stick drift.'],
   'og/controller-vibration-test': ['/controller-vibration-test/', 'Which vibration motor has failed?'],
+  'og/controller-button-test': ['/controller-button-test/', 'Catch a button that skips.'],
   'og/xbox-controller-test': ['/xbox-controller-test/', 'Test an Xbox controller.'],
   'og/ps5-controller-test': ['/ps5-controller-test/', 'Test a PS5 controller.'],
   'og/used-controller-test': ['/used-controller-test/', 'Buying it used? Test it first.'],

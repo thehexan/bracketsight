@@ -9,6 +9,8 @@ export type Profile = {
   spread?: number;
   /** Size of the random movement while at rest. */
   noise?: number;
+  /** How far the stick swings past the center after each release. */
+  snap?: number;
   /** Sudden single-frame jumps in the whole rest test. */
   spikes?: number;
   /** How far the edge falls short, evenly and in one direction. */
@@ -21,6 +23,7 @@ export const profiles = {
   unstable: { rest: { x: 0.04, y: 0.05 }, noise: 0.01, spread: 0.05, uneven: 0.02 },
   spiky: { rest: { x: 0.01, y: 0 }, noise: 0.002, spikes: 6, uneven: 0.02 },
   jumpy: { rest: { x: 0.01, y: 0 }, noise: 0.002, spikes: 1, uneven: 0.02 },
+  bouncy: { rest: { x: 0.01, y: 0 }, noise: 0.003, snap: 0.25, uneven: 0.02 },
   short: { rest: { x: 0.01, y: 0.01 }, noise: 0.003, uneven: 0.02, dent: 0.2 },
 } as const satisfies Record<string, Profile>;
 
@@ -83,6 +86,7 @@ export function simulate(p: Profile, stages: Stage[], hz = 60, seed = 7): Frame[
         each(200, (k) => add(mix(p.rest, out, k)));
         each(150, () => add(out));
         each(100, (k) => add(mix(out, home, k)));
+        if (p.snap) each(70, (k) => add(mix(home, { x: -out.x, y: -out.y }, p.snap! * Math.sin(k * Math.PI))));
         const jumps = Math.floor(((d + 1) * (p.spikes ?? 0)) / 8) - Math.floor((d * (p.spikes ?? 0)) / 8);
         each(1100, (k) => {
           const jump = jumps && k > 0.6 && k < 0.6 + 1.5 / ((1100 * hz) / 1000) ? 0.2 : 0;

@@ -10,8 +10,11 @@ export type Case = {
   /** What has already been done to this stick. */
   done: 'nothing' | 'cleaned' | 'replaced';
   skill: 'none' | 'solder';
+  /** Whether the symptom shows in one game or in several. */
+  games: 'several' | 'one' | 'unsure';
 };
-export type Action = 'test' | 'leave' | 'warranty' | 'clean' | 'module' | 'solder' | 'shop' | 'calibrate' | 'recheck';
+export type Action =
+  'test' | 'leave' | 'settings' | 'warranty' | 'clean' | 'module' | 'solder' | 'shop' | 'calibrate' | 'recheck';
 export type Route = { action: Action; then: Action | null };
 
 /**
@@ -25,6 +28,9 @@ export function route(c: Case): Route {
   if (c.problem === 'healthy') return { action: 'leave', then: null };
   if (c.problem === 'unclear') return { action: 'recheck', then: null };
 
+  // A game's settings cost nothing to change, so they come before anything that touches the controller.
+  if (c.games === 'one') return { action: 'settings', then: c.done === 'nothing' ? 'clean' : null };
+
   // A new part that rests off center or falls short is the case calibration exists for.
   if (c.done === 'replaced') {
     if (c.problem === 'unstable') return { action: 'recheck', then: 'shop' };
@@ -35,6 +41,19 @@ export function route(c: Case): Route {
   if (c.warranty === 'yes') return { action: 'warranty', then: null };
   if (c.done === 'cleaned') return { action: replace, then: replace === 'shop' ? null : 'calibrate' };
   return { action: 'clean', then: c.warranty === 'unsure' ? 'warranty' : replace };
+}
+
+/** The questions whose answers can change the next step. The others are not asked. */
+export function relevant(c: Case): Record<'games' | 'warranty' | 'done' | 'skill', boolean> {
+  const fault = c.problem === 'offset' || c.problem === 'unstable' || c.problem === 'short';
+  const controller = fault && c.games !== 'one';
+  const repair = controller && c.done !== 'replaced';
+  return {
+    games: fault,
+    done: controller,
+    warranty: repair,
+    skill: repair && c.done === 'cleaned' && c.warranty !== 'yes' && c.family !== 'edge' && c.family !== 'joycon',
+  };
 }
 
 export type Costs = { clean: number | null; part: number | null; shop: number | null; replacement: number | null };

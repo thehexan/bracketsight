@@ -94,6 +94,96 @@ section:not(:only-child) > .result-data {
   max-width: 68ch;
 }
 
+/* The limit of a reading comes before the reading */
+.result-limit {
+  margin-top: 14px;
+  max-width: 68ch;
+}
+.checks {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+.checks > div {
+  display: grid;
+  grid-template-columns: 13em minmax(0, 1fr);
+  gap: 0 24px;
+}
+.checks dt {
+  font-weight: 700;
+}
+.checks dd::first-letter {
+  text-transform: uppercase;
+}
+.setup-changed {
+  outline: 2px solid var(--control-line);
+  outline-offset: -2px;
+}
+.shared-fields {
+  margin-top: 28px;
+}
+.shared-fields summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.shared-fields p {
+  margin-top: 12px;
+  max-width: 68ch;
+}
+.shared-fields + .share {
+  margin-top: 8px;
+}
+.proof-links {
+  margin-top: 20px;
+}
+
+/* The moment after a release */
+.replay {
+  margin-top: 36px;
+}
+.replay-text {
+  margin-top: 8px;
+  max-width: 68ch;
+}
+.replay-plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 20px;
+}
+.replay-band {
+  fill: var(--hot);
+  fill-opacity: 0.16;
+}
+.replay-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+.replay-dot {
+  fill: var(--hot);
+}
+.replay-plot .plot-label {
+  text-anchor: start;
+}
+.replay .result-note {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.replay-zone {
+  margin-top: 10px;
+  min-height: 3.1em;
+  max-width: 68ch;
+}
+.replay button {
+  margin-top: 12px;
+}
+
 /* Drawings of a finished test */
 .plots {
   display: grid;
@@ -142,6 +232,11 @@ section:not(:only-child) > .result-data {
   font-size: 15px;
   text-anchor: middle;
   fill: var(--ink-soft);
+}
+.mark-label {
+  font: 700 15px var(--text);
+  text-anchor: middle;
+  fill: var(--ink);
 }
 .settled {
   fill: var(--hot);
@@ -227,4 +322,59 @@ section:not(:only-child) > .result-data {
   border-radius: 24px;
   background: var(--panel);
   max-width: 68ch;
+}
+
+/* Prompts against presses */
+.timeline-figure {
+  margin-top: 32px;
+}
+.timeline {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 90px;
+}
+.timeline .plot-label {
+  font-size: 18px;
+}
+.timeline .asked {
+  fill: var(--control-line);
+}
+.timeline .missed {
+  fill: none;
+  stroke: var(--fault);
+  stroke-width: 4;
+}
+.timeline .slip {
+  fill: var(--line);
+}
+.timeline .seen {
+  fill: var(--hot);
+}
+.timeline-figure figcaption {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+.slips {
+  margin: 28px 0 0;
+  padding: 0;
+  border: 0;
+}
+.slips legend {
+  font-weight: 700;
+}
+.slips label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.slips input[type='checkbox'] {
+  width: 24px;
+  min-height: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--hot);
 }

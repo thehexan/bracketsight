@@ -3,14 +3,14 @@ import { QuickCapture, type QuickResult } from './quick.ts';
 import { RangeCapture, judgeRange, measureRange, type RangeMeasurement, type RangeVerdict } from './range.ts';
 import { RestCapture, judgeRest, measureRest, restPoints, type RestMeasurement, type RestVerdict } from './rest.ts';
 import { ENGINE_VERSION, capture } from './thresholds.ts';
-import type { Frame, Point, Stage } from './types.ts';
+import type { Frame, Point, Sample, Stage } from './types.ts';
 
 export type StickResult = {
   stick: 0 | 1;
   /** True when the previous test of this stick was also unclear. */
   repeated?: boolean;
   /** Undefined means this test was not part of the session. */
-  rest?: { verdict: RestVerdict; measured: RestMeasurement | null; points?: Point[] };
+  rest?: { verdict: RestVerdict; measured: RestMeasurement | null; points?: Point[]; traces?: Sample[][] };
   range?: { verdict: RangeVerdict; measured: RangeMeasurement | null; sectors?: number[] };
 };
 export type SessionResult = {
@@ -25,14 +25,13 @@ type Active =
   | { kind: 'range'; stick: 0 | 1; run: RangeCapture }
   | { kind: 'quick'; run: QuickCapture }
   | { kind: 'buttons'; run: ButtonCapture };
-const begin = (s: Stage): Active =>
-  s.kind === 'rest'
+function begin(s: Stage): Active {
+  if (s.kind === 'buttons') return { kind: 'buttons', run: new ButtonCapture(s.order) };
+  if (s.kind === 'quick') return { kind: 'quick', run: new QuickCapture() };
+  return s.kind === 'rest'
     ? { kind: 'rest', stick: s.stick, run: new RestCapture() }
-    : s.kind === 'range'
-      ? { kind: 'range', stick: s.stick, run: new RangeCapture() }
-      : s.kind === 'quick'
-        ? { kind: 'quick', run: new QuickCapture() }
-        : { kind: 'buttons', run: new ButtonCapture() };
+    : { kind: 'range', stick: s.stick, run: new RangeCapture() };
+}
 
 /** Runs the stages in order. It knows nothing about the page or the clock: frames go in, results come out. */
 export class Session {
@@ -69,6 +68,12 @@ export class Session {
     if (a.run.done) this.next();
   }
 
+  /** Starts the current stage again and keeps the finished ones. */
+  restart() {
+    const s = this.stages[this.index];
+    if (this.active && s) this.active = begin(s);
+  }
+
   /** Ends the current stage. Whatever is missing is reported as missing. */
   next() {
     const a = this.active;
@@ -84,7 +89,7 @@ export class Session {
         r.rest = {
           measured,
           verdict: judgeRest(measured),
-          ...(measured ? { points: restPoints(a.run.releases) } : {}),
+          ...(measured ? { points: restPoints(a.run.releases), traces: a.run.traces } : {}),
         };
       } else {
         const measured = a.run.circlesDone ? measureRange(a.run.sectors) : null;

@@ -61,13 +61,19 @@ test.describe('with a fake controller', () => {
     await plug(page, '');
     await expect(page.getByRole('status')).toContainText('unknown layout');
     await expect(page.getByText('Axes 1 and 2')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Start the full test' })).toHaveCount(0);
+    // The real number of buttons, with plain labels.
+    await page.evaluate(() => {
+      window.pad!.buttons = Array.from({ length: 12 }, (_, i) => ({ pressed: i === 3, value: 0 }));
+    });
+    await expect(page.locator('[data-seen]')).toHaveText('1/12');
+    await expect(page.locator('[data-last]')).toHaveText('Last: Button 4');
+    await expect(page.getByRole('button', { name: 'Start full test' })).toHaveCount(0);
   });
   test('a real controller interrupts the example', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Play the example' }).click();
+    await page.getByRole('button', { name: 'Try a simulated example' }).click();
     await plug(page);
-    await expect(page.getByRole('button', { name: 'Start the full test' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start full test' })).toBeVisible();
   });
   for (const [name, text] of [
     ['healthy', 'No offset seen in this position'],
@@ -75,30 +81,80 @@ test.describe('with a fake controller', () => {
   ] as const) {
     test(`quick check reports a ${name} controller without calling it healthy`, async ({ page }) => {
       await page.goto('/');
-      await runTest(page, profiles[name], [{ kind: 'quick' }], 'Start the quick check');
+      await runTest(page, profiles[name], [{ kind: 'quick' }], 'Start quick check');
       const result = page.getByRole('region', { name: 'Test result' });
       await expect(result.getByRole('heading', { level: 2 })).toHaveText(text);
       await expect(result).not.toContainText('looks healthy');
-      await expect(page.getByRole('button', { name: 'Start the full test' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Start full test' })).toBeVisible();
     });
   }
-  test('switches to a second controller when it is used', async ({ page }) => {
+  test('shows two controllers and lets the person choose, but never during a test', async ({ page }) => {
     await page.goto('/');
     await plug(page);
     await expect(page.getByRole('status')).toContainText('Controller connected');
+    const second = (pressed: boolean) =>
+      page.evaluate((down) => {
+        const first = window.pad!;
+        const buttons = Array.from({ length: 17 }, () => ({ pressed: down, value: +down }));
+        Object.defineProperty(navigator, 'getGamepads', {
+          configurable: true,
+          value: () => [first, { ...first, id: 'Second pad', index: 1, axes: [0.5, 0, 0, 0], buttons }],
+        });
+      }, pressed);
+    await second(false);
+    const which = page.getByRole('group', { name: 'Which controller do you want to test?' });
+    await expect(which.getByRole('button', { name: '1: Test pad' })).toHaveAttribute('aria-pressed', 'true');
+    await which.getByRole('button', { name: '2: Second pad' }).click();
+    await expect(page.locator('[data-x]').first()).toHaveText('0.50');
+    await expect(page.locator('[data-source-detail]')).toHaveText('Controller 2: Second pad');
+    await which.getByRole('button', { name: '1: Test pad' }).click();
+    // Pressing a button on the other one chooses it too.
+    await second(true);
+    await expect(page.locator('[data-source-detail]')).toHaveText('Controller 2: Second pad');
+  });
+  test('a second controller cannot join a test that is running', async ({ page }) => {
+    await page.goto('/');
+    await plug(page);
+    await page.getByRole('button', { name: 'Start full test' }).click();
     await page.evaluate(() => {
       const first = window.pad!;
-      const pressed = Array.from({ length: 17 }, () => ({ pressed: true, value: 1 }));
-      Object.defineProperty(navigator, 'getGamepads', {
-        value: () => [first, { ...first, index: 1, axes: [0.5, 0, 0, 0], buttons: pressed }],
-      });
+      const buttons = Array.from({ length: 17 }, () => ({ pressed: true, value: 1 }));
+      Object.defineProperty(navigator, 'getGamepads', { value: () => [first, { ...first, index: 1, buttons }] });
     });
-    await expect(page.locator('[data-x]').first()).toHaveText('0.50');
+    await page.waitForTimeout(200);
+    await expect(page.locator('[data-source-detail]')).toHaveText('Controller 1: Test pad');
+    await expect(page.locator('[data-step]')).toContainText('Step 1 of 5');
+  });
+  test('helps when no controller is seen, and checks again on request', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Controller not detected?' }).click();
+    const help = page.getByRole('region', { name: 'Find my controller' });
+    await expect(help).toContainText('it does not see one yet');
+    await help.getByRole('button', { name: 'Check again' }).click();
+    await expect(help).toContainText('Checked at');
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+    await plug(page);
+    await expect(help).toBeHidden();
+  });
+  test('time in the background never counts, and the same direction starts again', async ({ page }) => {
+    await page.goto('/stick-drift-test/');
+    await runTest(page, profiles.healthy, drift.slice(0, 1), 'Start full test');
+    // Another test, interrupted while it records.
+    await page.getByRole('button', { name: 'End test' }).click();
+    await page.getByRole('button', { name: 'Start full test' }).click();
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.clock.runFor(100);
+    await expect(page.getByRole('status')).toContainText('The page was in the background');
+    await expect(page.locator('[data-count]')).toHaveText('Direction 1 of 8');
   });
   for (const [name, text] of [
-    ['healthy', 'Both sticks look healthy'],
+    ['healthy', 'Both sticks settle near the center'],
     ['offset', 'A stick needs a closer look'],
-    ['unstable', 'A stick likely has dirt or wear'],
+    ['unstable', 'A stick does not settle in one place'],
   ] as const) {
     test(`drift test reports a ${name} controller`, async ({ page }) => {
       await page.goto('/stick-drift-test/');
@@ -109,7 +165,7 @@ test.describe('with a fake controller', () => {
     });
   }
   test('full test covers sticks, range, buttons and triggers, and can be recorded', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#record');
     await runTest(page, profiles.short, everything);
     await page.clock.resume(); // The accessibility checker needs running timers.
     const result = page.getByRole('region', { name: 'Test result' });
@@ -156,40 +212,54 @@ test.describe('with a fake controller', () => {
   test('skipped steps give no verdict, and stopping keeps nothing', async ({ page }) => {
     await page.goto('/stick-drift-test/');
     await plug(page);
-    await page.getByRole('button', { name: 'Start the full test' }).click();
-    await expect(page.locator('[data-step]')).toHaveText('Step 1 of 2: left stick, at rest');
-    await page.getByRole('button', { name: 'Skip this step' }).click();
+    await page.getByRole('button', { name: 'Start full test' }).click();
+    await expect(page.locator('[data-step]')).toHaveText('Step 1 of 2: left stick, release test');
+    await page.getByRole('button', { name: 'Skip step' }).click();
     await expect(page.locator('[data-step]')).toContainText('Step 2 of 2');
-    await page.getByRole('button', { name: 'Skip this step' }).click();
+    await page.getByRole('button', { name: 'Skip step' }).click();
     await expect(page.getByRole('heading', { name: 'The test is incomplete' })).toBeVisible();
     await page.getByRole('button', { name: 'Test again' }).click();
-    await page.getByRole('button', { name: 'Stop the test' }).click();
+    await page.getByRole('button', { name: 'End test' }).click();
     await expect(page.getByRole('region', { name: 'Test result' })).toBeHidden();
   });
   test('on a phone the instruction and the dial are both visible during the test', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('/');
     await plug(page);
-    await page.getByRole('button', { name: 'Start the full test' }).click();
+    await page.getByRole('button', { name: 'Start full test' }).click();
     await expect(page.getByText('Push up, then let go')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.tool-dial')).toBeInViewport({ ratio: 0.99 });
     const dial = (await page.locator('.tool-dial').boundingBox())!;
     const bar = (await page.locator('.tool-action').boundingBox())!;
     expect(dial.y + dial.height).toBeLessThanOrEqual(bar.y + 1);
   });
-  test('on a phone the button bar never covers the live numbers', async ({ page }) => {
+  test('on a phone the button bar never covers the live numbers during a test', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await plug(page);
-    await page.locator('.tool-dial').evaluate((e) => e.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await page.getByRole('button', { name: 'Start full test' }).click();
+    await expect(page.getByRole('button', { name: 'End test' })).toBeVisible();
     const numbers = (await page.locator('[data-distance]').first().boundingBox())!;
     const bar = (await page.locator('.tool-action').boundingBox())!;
     expect(numbers.y + numbers.height).toBeLessThanOrEqual(bar.y);
   });
+  test('the buttons keep their places from step to step', async ({ page }) => {
+    await page.goto('/');
+    await plug(page);
+    await page.getByRole('button', { name: 'Start full test' }).click();
+    for (const step of [1, 2, 3, 4]) {
+      await expect(page.locator('[data-step]')).toContainText(`Step ${step} of 5`);
+      await expect(page.locator('[data-second]')).toHaveText('Skip step');
+      await expect(page.locator('[data-third]')).toHaveText('End test');
+      await page.locator('[data-second]').click();
+    }
+    await expect(page.locator('[data-second]')).toBeHidden();
+    await expect(page.locator('[data-third]')).toHaveText('End test');
+  });
   test('a cable pulled during the test gives no result', async ({ page }) => {
     await page.goto('/');
     await plug(page);
-    await page.getByRole('button', { name: 'Start the full test' }).click();
+    await page.getByRole('button', { name: 'Start full test' }).click();
     await expect(page.locator('[data-step]')).toBeVisible();
     await page.evaluate(() => {
       window.pad = null;
@@ -199,16 +269,57 @@ test.describe('with a fake controller', () => {
   });
 });
 
+test('shows no number until its source is clear', async ({ page }) => {
+  await fakePad(page);
+  await page.goto('/');
+  const numbers = page.locator('[data-distance], [data-seen]');
+  await expect(numbers).toHaveText(['—', '—', '—']);
+  await expect(page.locator('[data-source]')).toHaveText('Waiting for input');
+  await page.getByRole('button', { name: 'Try a simulated example' }).click();
+  await expect(page.locator('[data-source]')).toHaveText('Simulated example');
+  await expect(numbers.first()).not.toHaveText('—');
+  await page.getByRole('button', { name: 'Skip to the result' }).click();
+  await expect(page.getByRole('region', { name: 'Test result' })).toContainText('not from yours');
+  await expect(page.getByRole('button', { name: 'Copy a link to this result' })).toHaveCount(0);
+  // A real controller clears everything that was simulated.
+  await plug(page);
+  await expect(page.locator('[data-source]')).toHaveText('Live');
+  await expect(page.locator('[data-source-detail]')).toHaveText('Controller 1: Test pad');
+  await expect(page.locator('[data-distance]')).toHaveText(['0.00', '0.00']);
+  await expect(page.getByRole('region', { name: 'Test result' })).toBeHidden();
+});
+test('leaving the example brings back the empty start', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try a simulated example' }).click();
+  await page.getByRole('button', { name: 'Exit the example' }).click();
+  await expect(page.locator('[data-distance]')).toHaveText(['—', '—']);
+  await expect(page.getByRole('status')).toContainText('Connect by USB or Bluetooth');
+});
+test('the connection step comes before the drawing on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const card = (await page.getByText('Connect by USB or Bluetooth').boundingBox())!;
+  const drawing = (await page.locator('.tool-dial').boundingBox())!;
+  expect(card.y + card.height).toBeLessThan(drawing.y);
+  await expect(page.getByRole('button', { name: 'Controller not detected?' })).toBeInViewport({ ratio: 1 });
+});
+test('on a laptop the numbers are on the first screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of ['/', '/stick-drift-test/', '/xbox-controller-test/', '/ps5-controller-test/']) {
+    await page.goto(path);
+    await expect(page.locator('[data-distance]').first()).toBeInViewport({ ratio: 1 });
+  }
+});
 test('the example runs the real test and is labelled as simulated', async ({ page }) => {
   await page.goto('/stick-drift-test/');
-  await page.getByRole('button', { name: 'Play the example' }).click();
+  await page.getByRole('button', { name: 'Try a simulated example' }).click();
   await expect(page.locator('[data-step]')).toContainText('Simulated example');
   await expect(page.getByRole('status')).toContainText('still rests 0.09', { timeout: 15_000 });
   await expect(page.getByRole('region', { name: 'Test result' })).toContainText('Simulated example');
 });
 test('the example can be skipped to its result', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Play the example' }).click();
+  await page.getByRole('button', { name: 'Try a simulated example' }).click();
   await page.getByRole('button', { name: 'Skip to the result' }).click();
   await expect(page.getByRole('region', { name: 'Test result' })).toContainText('Rests off center, but steadily');
 });
@@ -219,6 +330,7 @@ test('a stick on the drawing can be moved by hand, and the worn one does not com
   await page.keyboard.down('ArrowRight');
   await expect(page.locator('[data-distance]').first()).toHaveText('1.00');
   await page.keyboard.up('ArrowRight');
+  await expect(page.locator('[data-source]')).toHaveText('Simulated example');
   await expect(page.locator('[data-distance]').first()).toHaveText('0.09');
   await expect(page.getByRole('status')).toContainText('this simulated stick still rests 0.09');
   const box = (await page.getByRole('application', { name: /Right stick/ }).boundingBox())!;
@@ -232,8 +344,8 @@ test('a stick on the drawing can be moved by hand, and the worn one does not com
 test('reduced motion skips the animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Play the example' }).click();
-  await expect(page.getByRole('button', { name: 'Play the example again' })).toBeVisible({ timeout: 500 });
+  await page.getByRole('button', { name: 'Try a simulated example' }).click();
+  await expect(page.getByRole('button', { name: 'Play it again' })).toBeVisible({ timeout: 500 });
 });
 test('explains a browser without controller support', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'getGamepads', { value: undefined }));
@@ -263,9 +375,9 @@ test('works under the security headers without console errors', async ({ page })
   page.on('pageerror', (e) => problems.push(e.message));
   const response = await page.goto('/', { waitUntil: 'networkidle' });
   expect(response!.headers()['content-security-policy']).toContain("default-src 'self'");
-  await page.getByRole('button', { name: 'Play the example' }).click();
+  await page.getByRole('button', { name: 'Try a simulated example' }).click();
   await page.getByRole('button', { name: 'Skip to the result' }).click();
-  await expect(page.getByRole('button', { name: 'Play the example again' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play it again' })).toBeVisible();
   expect(problems).toEqual([]);
 });
 test('files are cached for a year and pages are not', async ({ page, request }) => {

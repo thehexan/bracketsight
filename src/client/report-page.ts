@@ -2,6 +2,7 @@ import { shareRow } from './after-test.ts';
 import { button, el, link, when } from '../lib/view/dom.ts';
 import { clear, kept, list, type Entry } from '../lib/storage/history.ts';
 import { renderComparison, renderSession, testName } from '../lib/view/report.ts';
+import { setupChanges } from '../lib/storage/setup.ts';
 import { decode } from '../lib/storage/share.ts';
 
 const title = document.querySelector<HTMLElement>('[data-report-title]')!;
@@ -23,12 +24,20 @@ function shared(text: string) {
   const last = s.at(-1)!;
   title.textContent = s.length > 1 ? 'Before and after report' : 'Test result';
   lead.textContent = `${last.maker === 'Other' ? 'Controller' : `${last.maker} controller`}, tested ${when(last.at)}.`;
-  body.append(el('p', 'Self-reported by the seller or repairer. Not independently verified.', 'self-reported'));
+  body.append(
+    el(
+      'p',
+      'Sent by the person who ran the test, and not independently verified. A result cannot prove which controller was tested, who owns it or how long it will last.',
+      'self-reported',
+    ),
+  );
   body.append(el('h2', s.length > 1 ? 'What changed' : 'What the test measured'));
-  if (s.length > 1) renderComparison(body, s[0]!, last);
+  if (s.length > 1) renderComparison(body, s[0]!, last, null);
   else renderSession(body, last);
   const row = el('div', '', 'report-actions');
-  row.append(print(), link('Run your own test', '/', 'button'));
+  // The same checks, so that the person who receives the link can repeat them on the controller in hand.
+  const same = last.buttons ? '/used-controller-test/' : '/stick-drift-test/';
+  row.append(link('Run the same test yourself', same, 'button primary'), print());
   body.append(row);
 }
 
@@ -81,7 +90,7 @@ async function saved() {
   const draw = () => {
     const p = pair();
     out.replaceChildren(el('h2', p.length > 1 ? 'Before and after' : `Tested ${when(p[0].at)}`));
-    if (p.length > 1) renderComparison(out, p[0], p[1]!);
+    if (p.length > 1) renderComparison(out, p[0], p[1]!, setupChanges(p[0].setup, p[1]!.setup));
     else renderSession(out, p[0]);
   };
   show.addEventListener('change', draw);

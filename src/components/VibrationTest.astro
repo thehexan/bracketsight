@@ -11,30 +11,34 @@ import Controller from './Controller.astro';
         about 20 seconds and works in Chrome, Edge and Safari.
       </p>
     </div>
-    <div class="tool-dial">
-      <Controller motors label="Drawing of a controller with one vibration motor in each handle" />
-    </div>
     <div class="status">
       <p class="step" data-step hidden></p>
       <div role="status">
         <p class="status-title" data-title>
-          Connect your controller and press any button
+          Connect by USB or Bluetooth, then press any button
         </p>
-        <p data-detail>A USB cable is the most reliable. Until then, you can see how the test runs.</p>
+        <p data-detail>A USB cable is the most reliable for vibration.</p>
       </div>
     </div>
-    <div class="answers" role="group" aria-label="Your answer" data-answers hidden></div>
     <div class="tool-action">
-      <button type="button" class="primary" data-action>
+      <button type="button" data-action>
         Show me how it works
       </button>
-      <button type="button" data-second hidden>
+      <button type="button" class="plain" data-second hidden>
         Stop
       </button>
       <noscript>
         <p>The test needs JavaScript to run the motors.</p>
       </noscript>
     </div>
+    <div class="tool-dial">
+      <Controller motors label="Drawing of a controller with one vibration motor in each handle" />
+    </div>
+    <p class="source">
+      <strong data-source>Waiting for input</strong>
+      <span data-source-detail>No motor has run yet</span>
+    </p>
+    <div class="answers" role="group" aria-label="Your answer" data-answers hidden></div>
   </div>
   <div class="results wrap" data-results role="region" aria-label="Vibration result" hidden></div>
 </section>

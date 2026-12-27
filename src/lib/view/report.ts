@@ -11,10 +11,11 @@ import { format } from './dial.ts';
 import { el, stickName, table, when, whenExactly, type Row } from './dom.ts';
 import type { Entry } from '../storage/history.ts';
 import { closeUp, closeUpReach, outline } from './plot.ts';
+import { make, round } from './svg.ts';
 import type { Saved } from '../storage/share.ts';
 
 export const verdictWords: Record<Verdict, string> = {
-  healthy: 'looks healthy',
+  healthy: 'settles near the center',
   offset: 'rests off center, steadily',
   unstable: 'does not settle',
   short: 'falls short of the edge',
@@ -32,6 +33,7 @@ const rowNames: Record<ChangeRow['key'], string> = {
 const value = (r: ChangeRow, v: number) =>
   r.key === 'spikes' ? String(v) : r.key === 'jitter' ? v.toFixed(3) : format(v);
 
+const percent = (v: number) => `${Math.round(v * 100)}%`;
 const summary = (s: Saved) => s.sticks.map((k) => `${stickName(k.stick)} ${verdictWords[stickVerdict(k)]}`).join('. ');
 
 function figure(title: string, svg: SVGElement | Element, note: string) {
@@ -57,7 +59,7 @@ function plots(items: { title: string; stick: StickResult }[]) {
             reach,
             `${i.title}, ${stickName(i.stick.stick).toLowerCase()}`,
           ),
-          `${format(i.stick.rest!.measured!.offset)} from center. Center enlarged`,
+          `${format(i.stick.rest!.measured!.offset)} from center on average, marked with a cross. Center enlarged`,
         ),
       );
   }
@@ -77,9 +79,9 @@ export const stickPlots = (s: StickResult) => plots([{ title: stickName(s.stick)
 
 const list = (names: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(names);
 
-export function finding(f: Finding) {
+export function finding(f: Finding, heading: 'h3' | 'h4' = 'h4') {
   const d = el('div', '', `finding ${f.tone}`);
-  d.append(el('h4', f.title), el('p', f.advice));
+  d.append(el(heading, f.title), el('p', f.advice));
   return d;
 }
 
@@ -88,7 +90,10 @@ export function bigNumber(s: StickResult) {
   const m = s.rest?.measured;
   if (!m) return null;
   const p = el('p', '', 'num');
-  p.append(el('strong', format(m.offset)), el('span', 'from center after you let go'));
+  p.append(
+    el('strong', format(m.offset)),
+    el('span', `from center after you let go. That is ${percent(m.offset)} of the way to the edge.`),
+  );
   return p;
 }
 
@@ -154,8 +159,38 @@ export function buttonSection({ buttons, triggers, waiting }: NonNullable<Sessio
   return box;
 }
 
+/** What this result covers and what it does not, before any reading. An incomplete test has to look incomplete. */
+export function checks(s: Pick<SessionResult, 'sticks' | 'buttons'>) {
+  const done: string[] = [];
+  const missing: string[] = [];
+  for (const k of s.sticks) {
+    const name = stickName(k.stick).toLowerCase();
+    if (k.rest) (k.rest.measured ? done : missing).push(`${name} release`);
+    if (k.range) (k.range.measured ? done : missing).push(`${name} range`);
+  }
+  if (s.buttons) {
+    const total = s.buttons.buttons.filter((b) => b.index < 16).length;
+    const seen = total - s.buttons.waiting.length;
+    (seen === total && total ? done : missing).push(
+      total ? `buttons and triggers (${seen} of ${total} seen)` : 'buttons',
+    );
+  }
+  const dl = el('dl', '', 'checks');
+  for (const [name, names] of [
+    ['Tested', done],
+    ['Skipped or not finished', missing],
+  ] as const) {
+    if (!names.length) continue;
+    const row = el('div');
+    row.append(el('dt', name), el('dd', list(names)));
+    dl.append(row);
+  }
+  return dl;
+}
+
 /** One result in full: the drawings, the advice and every measurement. */
-export function renderSession(root: HTMLElement, s: Saved & Pick<SessionResult, 'buttons'>) {
+export function renderSession(root: HTMLElement, s: Saved) {
+  root.append(checks(s));
   for (const k of s.sticks) {
     const box = el('section', '', 'report-stick');
     const drawing = stickPlots(k);
@@ -163,7 +198,9 @@ export function renderSession(root: HTMLElement, s: Saved & Pick<SessionResult, 
     const number = bigNumber(k);
     if (number) box.append(number);
     if (drawing) box.append(drawing);
-    box.append(...explain(k).map(finding), table('Measurements', measurementRows(k)));
+    const rows = measurementRows(k);
+    box.append(...explain(k).map((f) => finding(f)));
+    if (rows.length) box.append(table('Measurements', rows));
     root.append(box);
   }
   if (s.buttons) {
@@ -184,15 +221,40 @@ export function testName(e: Entry, all: Entry[]): string {
 
 function comparisonHeadline(all: { overall: Change }[]): string {
   if (!all.length) return 'These two tests did not measure the same stick';
-  if (all.some((c) => c.overall === 'worse')) return 'A stick reads worse than before';
+  if (all.some((c) => c.overall === 'worse')) return 'A stick reads worse on the second run';
   if (all.some((c) => c.overall === 'improved'))
     return all.every((c) => c.overall === 'improved')
-      ? 'It reads better than before'
-      : 'One stick reads better than before';
+      ? 'It reads better on the second run'
+      : 'One stick reads better on the second run';
   return 'No clear change';
 }
 
-export function renderComparison(root: HTMLElement, before: Saved, after: Saved) {
+/** Distance from center in both tests, on one fixed scale with its ends labeled. */
+function offsetBars(before: number, after: number) {
+  const full = [0.12, 0.25, 0.5, 1.2].find((v) => Math.max(before, after) <= v) ?? 1.2;
+  const dl = el('dl', '', 'bars');
+  const row = el('div');
+  row.append(el('dt', 'Distance from center'));
+  for (const [i, v] of [before, after].entries()) {
+    const dd = el('dd', '', i ? 'now' : '');
+    const svg = make('svg', { 'aria-hidden': 'true' });
+    svg.append(
+      make('rect', { class: 'track', width: '100%', height: 20, rx: 4 }),
+      make('rect', { width: `${round((v / full) * 100)}%`, height: 20, rx: 4 }),
+    );
+    dd.append(el('span', i ? 'After' : 'Before'), svg, el('span', format(v)));
+    row.append(dd);
+  }
+  const scale = el('dd', '', 'scale');
+  scale.setAttribute('aria-hidden', 'true');
+  scale.append(el('span', '0'), el('span', format(full)));
+  row.append(scale);
+  dl.append(row);
+  return dl;
+}
+
+/** `changed` lists what was different about the setup. Null means that nobody noted it. */
+export function renderComparison(root: HTMLElement, before: Saved, after: Saved, changed: string[] | null) {
   if (before.engine !== after.engine) {
     root.append(
       el(
@@ -203,7 +265,25 @@ export function renderComparison(root: HTMLElement, before: Saved, after: Saved)
     return;
   }
   const all = compareSessions(before.sticks, after.sticks);
+  if (changed?.length) {
+    const box = el('div', '', 'finding setup-changed');
+    box.append(
+      el('h4', 'Setup changed'),
+      el(
+        'p',
+        `${changed.join(' ')} The difference below may come from that. Repeat the test with the same setup to be sure.`,
+      ),
+    );
+    root.append(box);
+  }
   root.append(el('p', comparisonHeadline(all), 'compare-headline'));
+  if (all.length)
+    root.append(
+      el(
+        'p',
+        `${changed === null ? 'This result does not say whether both tests used the same browser and connection. ' : ''}Repeat it once more, and try the game where you noticed the problem. These readings do not tell you the cause.`,
+      ),
+    );
   if (after.action) root.append(el('p', `Done in between: ${after.action.toLowerCase()}.`));
   for (const c of all) {
     const a = before.sticks.find((s) => s.stick === c.stick)!;
@@ -214,6 +294,8 @@ export function renderComparison(root: HTMLElement, before: Saved, after: Saved)
       { title: 'Before', stick: a },
       { title: 'After', stick: b },
     ]);
+    const [x, y] = [a.rest?.measured, b.rest?.measured];
+    if (x && y) box.append(offsetBars(x.offset, y.offset));
     if (p) box.append(p);
     box.append(
       table(
@@ -233,4 +315,25 @@ export function renderComparison(root: HTMLElement, before: Saved, after: Saved)
       'result-note',
     ),
   );
+}
+
+/** Exactly what somebody with the link can see, shown before the link is copied. */
+export function sharedFields(sessions: Saved[]): Row[] {
+  return sessions.flatMap((s, i): Row[] => {
+    const label = sessions.length > 1 ? (i ? 'After: ' : 'Before: ') : '';
+    return [
+      [`${label}date and time`, when(s.at)],
+      [`${label}maker`, s.maker],
+      [`${label}sticks`, `${summary(s)}. All measurements and every stop`],
+      ...(s.buttons
+        ? [
+            [
+              `${label}buttons`,
+              `${s.buttons.buttons.filter((b) => b.pressed).length} seen, and the travel of the triggers`,
+            ] as Row,
+          ]
+        : []),
+      ...(s.action ? [[`${label}done in between`, s.action] as Row] : []),
+    ];
+  });
 }

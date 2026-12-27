@@ -2,6 +2,7 @@
 /* Where a simulated stick settles after eight releases, worked out by the real test engine. */
 import { distance, format } from '../lib/view/dial.ts';
 import { thresholds as t } from '../lib/engine/thresholds.ts';
+import { marks } from '../lib/view/marks.ts';
 import { sample, type Sample } from '../data/example.ts';
 interface Props {
   profile: Sample;
@@ -11,6 +12,7 @@ interface Props {
 const { profile, title, caption } = Astro.props;
 const { points, rest } = sample(profile);
 const SCALE = 1480;
+const at = (v: number) => (v * SCALE).toFixed(1);
 ---
 
 <figure class="plot-figure">
@@ -18,7 +20,7 @@ const SCALE = 1480;
     class="plot"
     viewBox="-160 -160 320 320"
     role="img"
-    aria-label={`Simulated: eight rest points, on average ${format(distance(rest))} from center`}
+    aria-label={`Simulated: where a stick stopped eight times, on average ${format(distance(rest))} from center`}
   >
     <circle class="face" r="152"></circle>
     <circle class="limit" r={t.offset * SCALE}></circle>
@@ -26,14 +28,15 @@ const SCALE = 1480;
     <text class="plot-label" y={t.offset * SCALE + 22}>
       limit {t.offset.toFixed(2)}
     </text>
-    {points.map((p) => (
-      <circle
-        class:list={['settled', profile === 'healthy' && 'good']}
-        cx={(p.x * SCALE).toFixed(1)}
-        cy={(p.y * SCALE).toFixed(1)}
-        r="11"
-      />
+    {marks(points, 18 / SCALE).map((m) => (
+      <>
+        <circle class:list={['settled', profile === 'healthy' && 'good']} cx={at(m.x)} cy={at(m.y)} r="11" />
+        <text class="mark-label" x={at(m.x)} y={(m.y * SCALE + (m.shared ? -17 : 5)).toFixed(1)}>
+          {m.label}
+        </text>
+      </>
     ))}
+    <path class="average" d={`M${(rest.x * SCALE - 9).toFixed(1)} ${at(rest.y)}h18m-9-9v18`}></path>
   </svg>
   <figcaption>
     <strong>{title}</strong>
