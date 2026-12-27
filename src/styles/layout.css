@@ -71,6 +71,33 @@
   line-height: 1.45;
   font-weight: 500;
 }
+/* A guide has no tool, so the drawing fills the free half of a wide screen. */
+.guide-head .pad {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .guide-head .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 64px;
+    align-items: center;
+  }
+  .guide-head .pad {
+    display: block;
+  }
+}
+.crumb {
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.crumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.masthead p a {
+  text-decoration-color: currentColor;
+}
 .updated {
   margin-top: 16px;
   font-size: 15px;
@@ -92,11 +119,18 @@
 .footer-grid p + p {
   margin-top: 20px;
 }
+.footer-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 32px 24px;
+}
+.footer-nav h2 {
+  margin-bottom: 6px;
+  font-size: 19px;
+}
 .footer-grid ul {
   list-style: none;
   padding: 0;
-  columns: 8em 3;
-  column-gap: 24px;
 }
 .site-footer li a {
   display: inline-flex;

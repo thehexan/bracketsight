@@ -1,10 +1,11 @@
-// Runs Lighthouse on every tool page, phone profile, and fails when the middle run misses a goal in section 19.
+// Runs Lighthouse on every tool and guide page, phone profile, and fails when the middle run misses a goal in section 19.
 // Usage: node scripts/check-speed.mjs [runs]. Needs `npm run build` and Playwright's Chromium.
 import { spawn } from 'node:child_process';
 import { chromium } from '@playwright/test';
 import lighthouse from 'lighthouse';
+import { pages } from '../src/data/pages.ts';
 
-const paths = ['/', '/stick-drift-test/', '/fix-stick-drift/', '/controller-vibration-test/', '/xbox-controller-test/'];
+const paths = pages.filter((p) => p.kind === 'tool' || p.kind === 'guide').map((p) => p.path);
 const runs = Number(process.argv[2] ?? 3);
 const PORT = 4399;
 const DEBUG = 9399;

@@ -50,3 +50,7 @@ Example running, processor slowed four times: 60 frames a second, slowest 5% of 
 | Very slow, 300 ms and 0.7 Mbit/s | 98                           | 1.82 to 1.84 s | 0   | 0 ms          |
 
 Accessibility and best practices were 100 on every run. The heaviest page is 53.5 KB compressed.
+
+## December 28, 2026, with the four new pages, on a local server
+
+`npm run check:speed -- 1`, slow 4G only. All nine tool and guide pages score 100, with LCP from 0.92 to 1.02 s and no layout shift. The heaviest page is 54.1 KB compressed.

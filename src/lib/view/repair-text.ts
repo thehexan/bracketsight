@@ -100,17 +100,23 @@ export function advise(action: Action, c: Case): Advice {
                 'Have the new part ready before you start. Removing the old one destroys it.',
                 'Test before and after. A new stick may rest off center until it is calibrated.',
               ]
-            : [
-                ...(microsoftTool(c) ? [MICROSOFT_STEP] : []),
-                'Find a repair guide for your exact model, and read all of it before you buy a part.',
-                'Have the new part ready before you start.',
-                'Test before and after.',
-              ],
+            : c.family === 'xbox'
+              ? [
+                  ...(microsoftTool(c) ? [MICROSOFT_STEP] : []),
+                  'For an Xbox Series X/S controller, read the whole iFixit guide first. It rates the job difficult, allows 1 to 4 hours and needs intermediate soldering skill. Other models need their own guide.',
+                  'Have the new part ready before you start. Removing the old one destroys it.',
+                  'Recalibrate the new stick with Microsoft’s tool, then run the same test again.',
+                ]
+              : [
+                  'Find a repair guide for your exact model, and read all of it before you buy a part.',
+                  'Have the new part ready before you start.',
+                  'Test before and after.',
+                ],
         sources:
           c.family === 'dualsense'
             ? ['ifixitDualSense', 'ifixitDrift']
-            : microsoftTool(c)
-              ? ['ifixitDrift', 'xboxRecalibrate']
+            : c.family === 'xbox'
+              ? ['ifixitXbox', 'xboxRecalibrate']
               : ['ifixitDrift'],
       };
     case 'shop':

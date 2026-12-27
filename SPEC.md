@@ -185,6 +185,10 @@ Notes:
 | `/ps5-controller-calibration/` | DualSense backup, calibrate, retest, restore | ps5 controller calibration (2,400), ds5 calibration (2,900) | 4 |
 | `/ps4-controller-calibration/` | DualShock 4 calibrate and retest | dualshock calibration (1,900), ps4 controller tester (590) | 4 |
 | `/xbox-controller-test/` | Guided test with Xbox layout, names and advice | xbox controller tester (1,900) | 5 |
+| `/ps5-controller-test/` | Full test, DualSense button map, connection help | ps5 controller tester (1,900) | 5 |
+| `/used-controller-test/` | Full test and a buyer's checklist with dated notes | how to test a used controller (no estimate) | 5 |
+| `/fix-stick-drift/ps5/` | Guide: one game or every game, Sony's reset, compare | how to fix stick drift ps5 (14,800) | 5 |
+| `/fix-stick-drift/xbox/` | Guide: when Microsoft's recalibration tool can help | how to fix stick drift on xbox controller (5,400) | 5 |
 | `/report/` | Report viewer, `noindex` | none | 3 |
 | Trust and legal pages | See section 16 | none: they build trust, not search traffic | 1, 5 |
 
@@ -306,7 +310,7 @@ At the end of phases 1, 3 and 5, take screenshots at 360, 768 and 1440 px in bot
 - Slots on a tool page: (A) after the explanation, (B) between two later sections on long pages, (C) desktop side column beside the reading text only, starting below the tool. Launch with A alone. Add one at a time.
 - No ads on the home, report, contact, legal, 404 or offline pages.
 - No pop-ups, sticky ads over controls, ads that look like results or download buttons, or Auto ads formats that break these rules.
-- Label each slot "Advertisement". Keep the slot background the same as the page, so an empty slot does not look broken.
+- Label each slot "Advertisements", one of the two labels Google allows. Keep the slot background the same as the page, so an empty slot does not look broken.
 - Content and tool must always take up more of the page than ads.
 - Use Google's Privacy & messaging consent message for the EEA, UK and Switzerland.
 - Update the privacy page before any ad or analytics script goes live.
@@ -638,19 +642,28 @@ No page is guaranteed to rank. Each page below has one main search, one job and 
 
 ### Keyword map
 
-| Page | Title | H1 | Also covers | Difficulty |
-|---|---|---|---|---|
-| `/` | Gamepad and Controller Tester \| BracketSight Controller Lab | Test your controller | controller test, test gamepad, joystick tester (880), controller button test (320), circularity | Very hard: several established sites hold the top places |
-| `/stick-drift-test/` | Stick Drift Test: Check Your Controller \| BracketSight | Stick drift test | controller drift tester (880), deadzone tester (210) | Hard |
-| `/fix-stick-drift/` | How to Fix Stick Drift: Find the Right Repair \| BracketSight | Find the right fix for stick drift | how to fix controller drift (1,900), fix stick drift (590), how to fix joystick drift (320) | Very hard: iFixit, videos and retailers |
-| `/ps5-controller-calibration/` | PS5 Controller Calibration With Backup \| BracketSight | Calibrate a PS5 controller | dualshock calibration, controller calibration (1,300) | Medium to hard. Best early chance |
-| `/ps4-controller-calibration/` | PS4 Controller Calibration and Test \| BracketSight | Calibrate a PS4 controller | ps4 controller tester (590) | Medium. Best early chance |
-| `/xbox-controller-test/` | Xbox Controller Tester: Sticks and Buttons \| BracketSight | Test an Xbox controller | test xbox controller | Medium to hard |
-| `/controller-vibration-test/` | Controller Vibration Test \| BracketSight | Test controller vibration | controller vibration tester, controller rumble test (210) | Medium |
+From the owner's keyword guide of December 27, 2026: US Google searches a month, KWS Trends, December 2025 to November 2026. Similar terms can share a volume, so do not add them. Titles live in `src/data/pages.ts`.
 
-Numbers are US searches a month. Difficulty is our judgment from who ranks now, not a tool score. Volumes in other countries are not verified. Check them in Google Keyword Planner before translating.
+| Page | Main search | Also covers |
+|---|---|---|
+| `/` | gamepad tester (49,500) | controller tester, controller test (33,100), joystick tester, controller button test (320) |
+| `/stick-drift-test/` | stick drift test (6,600) | controller drift test, how much stick drift is normal, deadzone test (210) |
+| `/fix-stick-drift/` | how to fix stick drift (12,100) | what causes stick drift (1,900), how to fix controller drift, repair or replace, Hall effect or potentiometer |
+| `/fix-stick-drift/ps5/` | how to fix stick drift ps5 (14,800) | ps5 stick drift fix (1,900), dualsense edge stick drift (320) |
+| `/fix-stick-drift/xbox/` | how to fix stick drift on xbox controller (5,400) | xbox controller calibration (880), how to calibrate xbox controller (390) |
+| `/controller-vibration-test/` | controller vibration test (1,600) | controller rumble test, vibration not working |
+| `/ps5-controller-test/` | ps5 controller tester (1,900) | dualsense tester (720), ps5 controller not connecting to pc (1,000), ps4 controller tester (590) |
+| `/xbox-controller-test/` | xbox controller tester (1,900) | test xbox controller on pc, bumper and trigger test |
+| `/used-controller-test/` | how to test a used controller (no estimate) | second-hand controller checklist |
+| `/how-we-test/` | our own method | circularity test (70), stick drift percentage |
 
-Use the main phrase naturally in the title, H1, first paragraph and one internal link. Do not repeat it to reach a density.
+**On hold for hardware:** `/ps5-controller-calibration/` (2,400) and `/ps4-controller-calibration/` (210). Do not publish either before section 14 is complete.
+
+**Later, only with help of their own:** `/ps4-controller-test/` and `/ps5-controller-not-connecting-to-pc/`. Until then, both are sections of the PS5 page.
+
+**Languages:** English first. German is the strongest first test (controller testen, 8,100). A fluent speaker has to check it.
+
+Difficulty, Bing demand and AI prompt volumes were not measured. Use the main phrase naturally in the title, H1, first paragraph and one internal link. Do not repeat it to reach a density.
 
 ### What each page must contain
 

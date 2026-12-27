@@ -180,6 +180,9 @@ caption {
 .prose > * + * {
   margin-top: 16px;
 }
+.prose > h3:first-child {
+  margin-top: 0;
+}
 .prose h2 {
   margin-top: 56px;
   font-size: clamp(27px, 2.8vw, 34px);

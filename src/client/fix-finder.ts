@@ -101,6 +101,10 @@ function mount(form: HTMLFormElement) {
   form.addEventListener('submit', (e) => e.preventDefault());
   costs.addEventListener('input', drawCosts);
   costs.addEventListener('submit', (e) => e.preventDefault());
+  // A guide links here with its controller in the fragment, such as #xbox.
+  const family = form.querySelector<HTMLSelectElement>('[name=family]')!;
+  const asked = [...family.options].find((o) => o.value === location.hash.slice(1));
+  if (asked) asked.selected = true;
   draw();
   drawCosts();
 
@@ -113,7 +117,7 @@ function mount(form: HTMLFormElement) {
       Xbox: 'xbox',
       Nintendo: 'joycon',
     };
-    form.querySelector<HTMLSelectElement>('[name=family]')!.value = guess[last.maker] ?? 'other';
+    if (!asked) family.value = guess[last.maker] ?? 'other';
     from.textContent = `Filled in from your test on ${when(last.at)}: the ${stickName(worst.stick).toLowerCase()} ${verdictWords[worst.verdict]}. Check that the controller is right.`;
     from.hidden = false;
     draw();

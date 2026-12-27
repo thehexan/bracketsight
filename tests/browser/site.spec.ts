@@ -2,31 +2,13 @@ import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { drift, everything, fakePad, plug, runTest } from './fake-pad.ts';
+import { pages } from '../../src/data/pages.ts';
 import { Session } from '../../src/lib/engine/session.ts';
 import { unpack, type Recording } from '../../src/lib/storage/recording.ts';
 import { profiles, simulate } from '../../src/lib/sim/simulate.ts';
 
 const widths = [320, 360, 390, 430, 600, 768, 820, 844, 1024, 1280, 1440, 1920, 2560];
-const paths = [
-  '/',
-  '/stick-drift-test/',
-  '/fix-stick-drift/',
-  '/xbox-controller-test/',
-  '/controller-vibration-test/',
-  '/report/',
-  '/about/',
-  '/how-we-test/',
-  '/contact/',
-  '/privacy-policy/',
-  '/cookie-policy/',
-  '/terms/',
-  '/disclaimer/',
-  '/affiliate-disclosure/',
-  '/accessibility/',
-  '/licenses/',
-  '/offline/',
-  '/404/',
-];
+const paths = pages.map((p) => p.path);
 
 for (const path of paths) {
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -314,19 +296,12 @@ test('works with storage blocked and with JavaScript off', async ({ browser }) =
 });
 test('every control is at least 44 pixels tall, and large text still fits', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  for (const path of [
-    '/',
-    '/stick-drift-test/',
-    '/fix-stick-drift/',
-    '/controller-vibration-test/',
-    '/report/',
-    '/about/',
-  ]) {
+  for (const path of pages.filter((p) => p.kind !== 'trust' || p.path === '/about/').map((p) => p.path)) {
     await page.goto(path);
     const small = await page.evaluate(() =>
       [
         ...document.querySelectorAll(
-          'button, .button, nav a, .logo, summary, select, input:not([type=radio]), fieldset label',
+          'button, .button, nav a, .logo, summary, select, input:not([type=radio], [type=checkbox]), fieldset label, .checklist label',
         ),
       ]
         .filter((e) => {

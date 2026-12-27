@@ -23,6 +23,7 @@ Read `SPEC.md` (the rules) and `STATUS.md` (what is done and next) before changi
 - `src/styles/`: one file for each part, joined in `index.css`. The order matters.
 - `src/data/`: pages, owner facts, source links and the AdSense settings.
 - `public/`: `_headers`, `_redirects`, the offline worker `sw.js` and the sharing pictures.
+- Page titles, descriptions and kinds are in `src/data/pages.ts`. The sitemap, footer, tests and checks all read it.
 - `docs/launch.md`: the owner's steps for going live and for AdSense.
 - `docs/sources.md`: every outside claim. No source, no claim.
 

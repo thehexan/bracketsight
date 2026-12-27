@@ -25,6 +25,22 @@ export const sources = {
     name: 'PlayStation, DualSense troubleshooting',
     url: 'https://www.playstation.com/en-us/support/hardware/troubleshoot-dualsense/',
   },
+  sonyEdgeHelp: {
+    name: 'PlayStation, DualSense Edge troubleshooting',
+    url: 'https://www.playstation.com/en-us/support/hardware/edge-troubleshoot/',
+  },
+  sonyConnect: {
+    name: 'PlayStation, DualSense with PC, Mac and phones',
+    url: 'https://www.playstation.com/en-us/support/hardware/pair-dualsense-controller-bluetooth/',
+  },
+  ifixitXbox: {
+    name: 'iFixit, Xbox Series X/S controller joystick replacement',
+    url: 'https://www.ifixit.com/Guide/Xbox+Series+X-S+Wireless+Controller+Joystick+Replacement/179645',
+  },
+  ifixitHall: {
+    name: 'iFixit, Hall effect joysticks',
+    url: 'https://www.ifixit.com/Wiki/Hall-Effect_Joysticks',
+  },
   nintendoRepair: {
     name: 'Nintendo, Joy-Con control stick repairs',
     url: 'https://www.nintendo.com/en-gb/Support/Repair/Joy-Con-Control-Sticks-Are-Not-Responding-or-Respond-Incorrectly-responsiveness-syndrome-or-so-called-drifting--1867803.html',
@@ -36,6 +52,10 @@ export const sources = {
   xboxElite: {
     name: 'Xbox, Elite Series 2 replacement components',
     url: 'https://support.xbox.com/en-US/help/hardware-network/warranty-service/xbox-elite-series-2-controller',
+  },
+  xboxUpdate: {
+    name: 'Xbox, update a controller',
+    url: 'https://support.xbox.com/en-US/help/hardware-network/controller/update-xbox-wireless-controller',
   },
   xboxConnect: {
     name: 'Xbox, connect a controller to a PC',

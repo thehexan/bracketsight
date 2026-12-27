@@ -1,17 +1,17 @@
 ---
-import AdSlot from '../components/AdSlot.astro';
-import Base from '../layouts/Base.astro';
-import { sources as s } from '../data/sources.ts';
+import AdSlot from '../../components/AdSlot.astro';
+import Base from '../../layouts/Base.astro';
+import { sources as s } from '../../data/sources.ts';
 ---
 
 <Base path="/fix-stick-drift/">
   <section class="finder" aria-labelledby="tool-heading">
     <div class="masthead">
       <div class="wrap">
-        <h1 id="tool-heading">Find the right fix for stick drift</h1>
+        <h1 id="tool-heading">How to fix stick drift</h1>
         <p class="lead">
-          To fix stick drift, clean around the stick first. If that does not last, the stick is worn and has to be
-          replaced. Answer five questions to get the one step that fits your controller, your warranty and your skills.
+          Test the stick, then clean around it. If the drift comes back, the stick is worn and has to be replaced.
+          Answer five questions to get the one step that fits your controller, your warranty and your skills.
         </p>
       </div>
     </div>
@@ -91,7 +91,7 @@ import { sources as s } from '../data/sources.ts';
 
   <section class="section wrap split" aria-labelledby="costs">
     <div>
-      <h2 id="costs">Repair or replace?</h2>
+      <h2 id="costs">Is it worth repairing, or should you replace it?</h2>
       <p>
         Prices differ too much between countries for us to guess, so enter what you would pay. Any currency works, as
         long as you use the same one. Leave a box empty if it does not apply.
@@ -160,11 +160,50 @@ import { sources as s } from '../data/sources.ts';
     </div>
   </section>
 
+  <section class="section wrap split" aria-labelledby="model">
+    <div>
+      <h2 id="model">Steps for your controller</h2>
+      <p>The faults are the same everywhere. The free steps and the repair are not.</p>
+    </div>
+    <div class="prose limits">
+      <h3>
+        <a href="/fix-stick-drift/ps5/">Troubleshoot PS5 stick drift</a>
+      </h3>
+      <p>Sony’s reset, where to look when only one game drifts, and why the Edge is so much easier to repair.</p>
+      <h3>
+        <a href="/fix-stick-drift/xbox/">Troubleshoot Xbox stick drift</a>
+      </h3>
+      <p>When Microsoft’s recalibration tool is worth trying, and what a new thumbstick involves.</p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="causes">
+    <h2 id="causes">What causes stick drift?</h2>
+    <div class="prose limits">
+      <p>
+        Most sticks measure their position with two potentiometers. Inside each one, a small contact slides over a strip
+        every time you move the stick. <a href={s.ifixitHall.url}>The sliding slowly wears the strip away</a>. Its
+        reading at rest changes, and the controller takes that for movement. Dirt on the same surface has a similar
+        effect, but it can be cleaned off.
+      </p>
+      <h3>Hall effect or potentiometer: does it matter?</h3>
+      <p>
+        A Hall effect stick senses a magnet instead, so nothing rubs. iFixit calls it far less prone to drift and says
+        that it could, in theory, last as long as the controller. TMR sticks are magnetic too.
+      </p>
+      <p>
+        That makes them worth a look if the stick has to be replaced anyway. The work is the same, so it is no reason to
+        open a controller that tests healthy. A magnetic stick also needs calibration after it is fitted, and a weak
+        spring can still leave it off center.
+      </p>
+    </div>
+  </section>
+
   <AdSlot />
   <section class="section wrap split" aria-labelledby="parts">
     <div>
       <h2 id="parts">What a new stick involves</h2>
-      <p>These ratings come from iFixit’s own guides. The two PS5 controllers could hardly be more different.</p>
+      <p>These ratings come from iFixit’s own guides. One of the three is very different from the others.</p>
     </div>
     <div class="table" tabindex="0" role="region" aria-label="Difficulty of replacing a stick">
       <table class="stack">
@@ -192,6 +231,14 @@ import { sources as s } from '../data/sources.ts';
             <td data-label="Difficulty">Difficult</td>
             <td data-label="Time">1 to 4 hours</td>
             <td data-label="Soldering">Yes, at an intermediate level. The old part is destroyed</td>
+          </tr>
+          <tr>
+            <th scope="row">
+              <a href={s.ifixitXbox.url}>Xbox Series X/S</a>
+            </th>
+            <td data-label="Difficulty">Difficult</td>
+            <td data-label="Time">1 to 4 hours</td>
+            <td data-label="Soldering">Yes, at the same level</td>
           </tr>
         </tbody>
       </table>
@@ -228,9 +275,9 @@ import { sources as s } from '../data/sources.ts';
           refuse a controller that somebody else has opened.
         </li>
         <li>
-          <strong>Xbox.</strong> Microsoft’s <a href={s.xboxRecalibrate.url}>recalibration tool</a> covers minor stick
-          issues, but Microsoft says it cannot solve drift from normal wear and tear. For an Elite Series 2 that is out
-          of warranty, it sells <a href={s.xboxElite.url}>replacement components</a> in the United States only.
+          <strong>Xbox.</strong> We could not find the length of Microsoft’s controller warranty on its public help
+          pages, so ask Xbox Support with your receipt at hand. The free steps are in the{' '}
+          <a href="/fix-stick-drift/xbox/">Xbox guide</a>.
         </li>
         <li>
           <strong>Other makers.</strong> Terms differ, so check with the maker for your country before you open
@@ -238,8 +285,8 @@ import { sources as s } from '../data/sources.ts';
         </li>
       </ul>
       <p>
-        We read all of these pages on December 27, 2026. Terms change, and your local law may give you more than a
-        warranty does.
+        We read these pages on December 27, 2026. Terms change, and your local law may give you more than a warranty
+        does.
       </p>
     </div>
   </section>
@@ -282,5 +329,5 @@ import { sources as s } from '../data/sources.ts';
   </section>
 </Base>
 <script>
-  import '../client/fix-finder.ts';
+  import '../../client/fix-finder.ts';
 </script>

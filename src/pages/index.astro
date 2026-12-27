@@ -1,29 +1,12 @@
 ---
+import RestPlot from '../components/RestPlot.astro';
 import Tool from '../layouts/Tool.astro';
-import { distance, format } from '../lib/view/dial.ts';
-import { Session } from '../lib/engine/session.ts';
+import { sample } from '../data/example.ts';
+import { format } from '../lib/view/dial.ts';
 import { thresholds as t } from '../lib/engine/thresholds.ts';
-import type { Stage } from '../lib/engine/types.ts';
-import { profiles, simulate } from '../lib/sim/simulate.ts';
 
-/* The sample is worked out by the real test engine, from two simulated controllers. */
-const stages: Stage[] = [
-  { kind: 'rest', stick: 0 },
-  { kind: 'range', stick: 0 },
-];
-const measure = (name: 'offset' | 'healthy') => {
-  const session = new Session(stages);
-  simulate(profiles[name], stages).forEach((f) => session.feed(f));
-  const s = session.result.sticks[0]!;
-  return { ...s.rest!.measured!, points: s.rest!.points!, reach: s.range!.measured!.minReach };
-};
-const before = measure('offset');
-const after = measure('healthy');
-const SCALE = 1480;
-const samples = [
-  { name: 'Worn stick', at: before, good: false, text: 'rests off center' },
-  { name: 'New stick', at: after, good: true, text: 'rests in the center' },
-];
+const before = sample('offset');
+const after = sample('healthy');
 const rows = [
   { name: 'Distance from center', a: before.offset, b: after.offset, full: 0.1 },
   { name: 'Shortfall at the edge', a: 1 - before.reach, b: 1 - after.reach, full: 0.1 },
@@ -33,8 +16,8 @@ const rows = [
 <Tool
   path="/"
   tests="full"
-  heading="Test your controller"
-  intro="This gamepad tester measures both sticks, the buttons and the triggers. The quick check takes 3 seconds, the full test about two minutes. Nothing leaves your browser."
+  heading="Test your gamepad online"
+  intro="This gamepad and controller tester measures both sticks, every button and the triggers. The quick check takes 3 seconds, the full test about two minutes. Nothing leaves your browser."
 >
   <section class="section wrap sample" aria-labelledby="sample">
     <div>
@@ -50,32 +33,16 @@ const rows = [
       <p class="note soft">Simulated example. Our limits are estimates until they are tuned with real controllers.</p>
     </div>
     <div class="pair">
-      {samples.map((s) => (
-        <figure class="plot-figure">
-          <svg
-            class="plot"
-            viewBox="-160 -160 320 320"
-            role="img"
-            aria-label={`${s.name}, simulated: eight rest points about ${format(distance(s.at.rest))} from center`}
-          >
-            <circle class="face" r="152" />
-            <circle class="limit" r={t.offset * SCALE} />
-            <path class="ring" d="M-152 0H152M0-152V152" />
-            <text class="plot-label" y={t.offset * SCALE + 22}>
-              limit {t.offset.toFixed(2)}
-            </text>
-            {s.at.points.map((p) => (
-              <circle class:list={['settled', s.good && 'good']} cx={p.x * SCALE} cy={p.y * SCALE} r="11" />
-            ))}
-          </svg>
-          <figcaption>
-            <strong>
-              {format(s.at.offset)}, {s.text}
-            </strong>
-            <span>{s.name}, let go eight times</span>
-          </figcaption>
-        </figure>
-      ))}
+      <RestPlot
+        profile="offset"
+        title={`${format(before.offset)}, rests off center`}
+        caption="Worn stick, let go eight times"
+      />
+      <RestPlot
+        profile="healthy"
+        title={`${format(after.offset)}, rests in the center`}
+        caption="New stick, let go eight times"
+      />
     </div>
   </section>
 
@@ -145,6 +112,34 @@ const rows = [
     </div>
   </section>
 
+  <section class="section wrap split" aria-labelledby="pc">
+    <div>
+      <h2 id="pc">How to test controller buttons on a PC</h2>
+      <p>No program to install and no account. The same steps work on a Mac.</p>
+    </div>
+    <ol class="route">
+      <li>
+        <span>Connect</span>
+        <p>Use a USB data cable, or pair the controller in the Bluetooth settings.</p>
+      </li>
+      <li>
+        <span>Wake it</span>
+        <p>Open this page and press any button. The drawing starts to follow your hands.</p>
+      </li>
+      <li>
+        <span>Press</span>
+        <p>
+          A part that lights up means that the browser received the press. Count them: the page shows how many of the 16
+          it has seen.
+        </p>
+      </li>
+      <li>
+        <span>Squeeze</span>
+        <p>Run the full test for the triggers, because a light alone does not show how far they travel.</p>
+      </li>
+    </ol>
+  </section>
+
   <section class="section wrap split" aria-labelledby="works">
     <div>
       <h2 id="works">What works with what</h2>
@@ -160,11 +155,15 @@ const rows = [
         </thead>
         <tbody>
           <tr>
-            <th scope="row">DualSense, DualSense Edge and DualShock 4</th>
+            <th scope="row">
+              <a href="/ps5-controller-test/">DualSense, DualSense Edge</a> and DualShock 4
+            </th>
             <td data-label="Guided test">Yes, in current Chrome, Edge, Firefox and Safari</td>
           </tr>
           <tr>
-            <th scope="row">Xbox controllers</th>
+            <th scope="row">
+              <a href="/xbox-controller-test/">Xbox controllers</a>
+            </th>
             <td data-label="Guided test">Yes, where the browser reports them</td>
           </tr>
           <tr>
@@ -184,19 +183,19 @@ const rows = [
       <h3>My controller does not show up. What should I do?</h3>
       <p>
         Press a button with this page open. Browsers may hide a controller until somebody uses it. If nothing happens,
-        try another cable, because some carry power but no data, then reload the page.
+        try another cable, because some carry power but no data, then reload the page. There is more help for a{' '}
+        <a href="/ps5-controller-test/#connect">PS5 controller that does not connect</a>.
       </p>
       <h3>Can I check a used controller before I buy it?</h3>
       <p>
-        Yes, and it is a good reason to use this page. Ask the seller to run the full test and send you the result as a
-        link. You see the readings themselves, and the verdict is worked out again on your side. You still cannot tell
-        which controller they tested, so repeat it when you meet.
+        Yes. The <a href="/used-controller-test/">used controller check</a> has the same test and a list of what to look
+        at by hand.
       </p>
       <h3>Which test should I start with?</h3>
       <p>
-        The <a href="/stick-drift-test/">stick drift test</a> is the shortest if the character moves by itself. Owners
-        of an Xbox controller get a drawing that matches theirs on the <a href="/xbox-controller-test/">Xbox page</a>.
-        If the controller no longer shakes, go to the <a href="/controller-vibration-test/">vibration test</a>.
+        If the character moves by itself, <a href="/stick-drift-test/">check both sticks for drift</a>. It is the
+        shortest test. If the controller no longer shakes, <a href="/controller-vibration-test/">test the rumble</a>.
+        For anything else, start on this page.
       </p>
     </div>
   </section>
@@ -213,10 +212,8 @@ const rows = [
         Calibration is mainly useful after the stick has been replaced.
       </p>
       <p>
-        A browser cannot measure input delay or polling rate reliably, so this site does not show either.{' '}
-        <a href="/how-we-test/">See how each measurement works</a>, or go straight to the{' '}
-        <a href="/stick-drift-test/">stick drift test</a> or the{' '}
-        <a href="/controller-vibration-test/">vibration test</a>.
+        A browser cannot measure input lag or polling rate reliably, so this site does not show either.{' '}
+        <a href="/how-we-test/">Read how each measurement works</a>.
       </p>
     </div>
   </section>

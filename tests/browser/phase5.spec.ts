@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { expect, test } from '@playwright/test';
 import { everything, fakePad, plug, runTest } from './fake-pad.ts';
+import { pages } from '../../src/data/pages.ts';
 import { profiles } from '../../src/lib/sim/simulate.ts';
 
 const XBOX = 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)';
@@ -78,23 +79,23 @@ test('a page that was opened once works after the server is gone', async ({ page
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('You are offline');
 });
 
-test('each tool page has its own sharing picture and says what it is to search engines', async ({ page, request }) => {
+test('each tool and guide has its own sharing picture and says what it is to search engines', async ({
+  page,
+  request,
+}) => {
   const pictures = new Set<string>();
-  for (const path of [
-    '/',
-    '/stick-drift-test/',
-    '/fix-stick-drift/',
-    '/controller-vibration-test/',
-    '/xbox-controller-test/',
-  ]) {
+  const own = pages.filter((p) => p.kind === 'tool' || p.kind === 'guide');
+  for (const { path, kind } of own) {
     await page.goto(path);
     const image = (await page.locator('meta[property="og:image"]').getAttribute('content'))!;
     pictures.add(image);
     expect((await request.get(new URL(image).pathname)).status()).toBe(200);
     const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-    expect(data['@graph'].map((n: { '@type': string }) => n['@type'])).toContain('WebApplication');
+    expect(data['@graph'].map((n: { '@type': string }) => n['@type'])).toContain(
+      kind === 'tool' ? 'WebApplication' : 'TechArticle',
+    );
   }
-  expect(pictures.size).toBe(5);
+  expect(pictures.size).toBe(own.length);
 });
 
 test('no ad code or publisher tag is present until the owner adds it', async ({ page, request }) => {

@@ -18,8 +18,12 @@ const pictures = {
   'og/fix-stick-drift': ['/stick-drift-test/', 'Find the right fix for stick drift.'],
   'og/controller-vibration-test': ['/controller-vibration-test/', 'Which vibration motor has failed?'],
   'og/xbox-controller-test': ['/xbox-controller-test/', 'Test an Xbox controller.'],
+  'og/ps5-controller-test': ['/ps5-controller-test/', 'Test a PS5 controller.'],
+  'og/used-controller-test': ['/used-controller-test/', 'Buying it used? Test it first.'],
+  'og/fix-stick-drift/ps5': ['/ps5-controller-test/', 'Fix stick drift on a PS5 controller.'],
+  'og/fix-stick-drift/xbox': ['/xbox-controller-test/', 'Fix stick drift on an Xbox controller.'],
 };
-mkdirSync('public/og', { recursive: true });
+mkdirSync('public/og/fix-stick-drift', { recursive: true });
 for (const [name, [path, words]] of Object.entries(pictures)) {
   await page.goto(`http://localhost:4322${path}`);
   await page.evaluate((text) => {

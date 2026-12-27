@@ -2,14 +2,16 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { brotliCompressSync } from 'node:zlib';
 import { join } from 'node:path';
+import { pages as known } from '../src/data/pages.ts';
 const dist = 'dist';
 const site = 'https://bracketsight.com';
 const production = process.env.SITE_ENV === 'production';
 const files = readdirSync(dist, { recursive: true }).map(String);
 const errors = [];
-const hidden = ['/404/', '/offline/', '/report/'];
-/** Section 10: ads stay on the testing and repair pages. */
-const adPages = ['/stick-drift-test/', '/fix-stick-drift/', '/controller-vibration-test/', '/xbox-controller-test/'];
+const paths = (...kinds) => known.filter((p) => kinds.includes(p.kind)).map((p) => p.path);
+const hidden = paths('utility');
+/** Section 10: ads stay on the testing and repair pages, never on the home page. */
+const adPages = paths('tool', 'guide').filter((p) => p !== '/');
 const linked = new Set();
 const pages = new Map();
 const titles = new Map();
@@ -42,6 +44,10 @@ for (const f of files.filter((x) => x.endsWith('.html'))) {
     set.set(text, path);
   }
   need(!/ style="/.test(html), 'has an inline style, which the security policy blocks');
+  // Astro drops a line break beside a tag, which glues two words together.
+  const shown = html.replace(/<details[^]*?<\/details>/g, '');
+  for (const m of shown.matchAll(/[\w,.;:](?:<a [^>]*>|<strong>)\w|<\/(?:a|strong)>\w/g))
+    need(false, `a space is missing after "${shown.slice(m.index - 30, m.index + 1)}"`);
   // Google does not accept unfinished pages, and a promise about later goes out of date.
   const words = html.replace(/<details[^]*?<\/details>/g, '').replace(/<[^>]+>/g, ' ');
   need(!/coming soon|under construction|not in this version|in a future version/i.test(words), 'reads as unfinished');

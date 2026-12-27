@@ -212,8 +212,11 @@ describe('Microsoft’s recalibration tool', () => {
       expect(a.sources).toContain('xboxRecalibrate');
     }
   });
-  it('is not offered for a stick that jumps, or for another maker', () => {
-    for (const a of [steps('xbox', 'unstable', 'solder'), steps('dualsense', 'offset', 'solder')])
-      expect(a.steps.join(' ')).not.toContain('Microsoft');
+  it('is offered for a stick that jumps only after a new one is fitted, and never for another maker', () => {
+    const jumps = steps('xbox', 'unstable', 'solder').steps;
+    const tool = jumps.findIndex((x) => /Microsoft/.test(x));
+    expect(tool).toBeGreaterThan(jumps.findIndex((x) => /Removing the old one/.test(x)));
+    expect(steps('xbox', 'unstable', 'none').steps.join(' ')).not.toContain('Microsoft');
+    expect(steps('dualsense', 'offset', 'solder').steps.join(' ')).not.toContain('Microsoft');
   });
 });

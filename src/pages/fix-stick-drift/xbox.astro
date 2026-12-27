@@ -1,0 +1,147 @@
+---
+import AdSlot from '../../components/AdSlot.astro';
+import Guide from '../../layouts/Guide.astro';
+import { sources as s } from '../../data/sources.ts';
+---
+
+<Guide
+  path="/fix-stick-drift/xbox/"
+  xbox
+  heading="How to fix stick drift on an Xbox controller"
+  intro="Measure the stick, clean around it, then try Microsoft’s free recalibration tool. It can correct a small, steady error. It cannot fix a worn stick, and Microsoft says so itself. A worn stick has to be replaced."
+>
+  <section class="section wrap split" aria-labelledby="recalibration">
+    <div>
+      <h2 id="recalibration">When Xbox Accessories recalibration can help</h2>
+      <p>
+        <a href={s.xboxRecalibrate.url}>Microsoft offers it</a> for minor stick and trigger issues and after a repair.
+        The advice for each reading is ours.
+      </p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="When to try the recalibration tool">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">What the test shows</th>
+            <th scope="col">Worth trying?</th>
+            <th scope="col">Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Off center, the same every time</th>
+            <td data-label="Worth trying?">Yes, after cleaning</td>
+            <td data-label="Why">There is one steady error to correct</td>
+          </tr>
+          <tr>
+            <th scope="row">A new place after each push</th>
+            <td data-label="Worth trying?">Not likely to help</td>
+            <td data-label="Why">No single center would be right</td>
+          </tr>
+          <tr>
+            <th scope="row">A trigger that does not reach 0 or 1</th>
+            <td data-label="Worth trying?">Yes</td>
+            <td data-label="Why">The tool has its own part for triggers</td>
+          </tr>
+          <tr>
+            <th scope="row">A stick you have just replaced</th>
+            <td data-label="Worth trying?">Yes, always</td>
+            <td data-label="Why">The controller has to learn the new part</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="steps">
+    <div>
+      <h2 id="steps">What to do before you buy another one</h2>
+      <p>None of these steps opens the controller.</p>
+    </div>
+    <ol class="route">
+      <li>
+        <span>Test</span>
+        <p>
+          <a href="/xbox-controller-test/">Test the Xbox controller on a PC</a> and keep the result. Do it twice. If the
+          two readings differ by more than 0.01, the stick is not steady.
+        </p>
+      </li>
+      <li>
+        <span>Update</span>
+        <p>
+          <a href={s.xboxUpdate.url}>Microsoft lists three ways</a>: wirelessly, with a USB cable, or on a PC with the
+          Xbox Accessories app.
+        </p>
+      </li>
+      <li>
+        <span>Clean</span>
+        <p>
+          Take the batteries out. Push the stick to one side and wipe around its base with a barely damp swab of
+          isopropyl alcohol, then repeat on the other sides. Let it dry.
+        </p>
+      </li>
+      <li>
+        <span>Recalibrate</span>
+        <p>
+          On a PC, open Xbox Accessories and look for the recalibration option. On the console, iFixit points to
+          Settings, Devices &amp; connections, Controllers &amp; headsets.
+        </p>
+      </li>
+      <li>
+        <span>Test again</span>
+        <p>Only the number can tell you if it worked. Use the same browser and connection as the first time.</p>
+      </li>
+    </ol>
+  </section>
+
+  <AdSlot />
+
+  <section class="section wrap split" aria-labelledby="replace">
+    <h2 id="replace">Replacing a worn Xbox thumbstick</h2>
+    <div class="prose limits">
+      <h3>Xbox Series X/S controller</h3>
+      <p>
+        <a href={s.ifixitXbox.url}>iFixit’s guide</a> rates it difficult: 1 to 4 hours, with 14 solder joints on each
+        stick. The old part does not survive. The guide is just as clear about persistent drift: cleaning will not cure
+        it, because the module is probably worn out.
+      </p>
+      <h3>Elite Series 2</h3>
+      <p>
+        Microsoft sells <a href={s.xboxElite.url}>replacement components</a> for controllers that are out of warranty.
+        They are available in the United States only, and Microsoft asks for moderate technical skill.
+      </p>
+      <h3>Any other Xbox controller</h3>
+      <p>Look for a guide to your exact model before you order a part. Sticks that look alike do not always fit.</p>
+      <p>
+        If soldering is not for you, enter a repair price and the price of a new controller in the{' '}
+        <a href="/fix-stick-drift/#costs">cost comparison</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="questions">
+    <h2 id="questions">Common questions</h2>
+    <div class="prose limits">
+      <h3>Can Xbox Accessories fix a worn thumbstick?</h3>
+      <p>
+        No. Microsoft’s page says that the tool does not solve every stick issue, and names drift from normal wear and
+        tear as an example.
+      </p>
+      <h3>Why is my stick still drifting after recalibration?</h3>
+      <p>
+        Most likely because its resting place keeps changing. A new center only helps while the stick returns to it, so
+        run the <a href="/stick-drift-test/">drift test</a> and look at how far apart the eight dots are.
+      </p>
+      <h3>The app shows no recalibration option. Why?</h3>
+      <p>
+        Microsoft names two controllers for it: the Xbox Wireless Controller and the Elite Wireless Controller Series 2.
+        For another brand, look for an app from its own maker.
+      </p>
+      <h3>What would you do with my controller?</h3>
+      <p>
+        That depends on the reading, the warranty and whether you can solder. The{' '}
+        <a href="/fix-stick-drift/#xbox">repair finder</a> asks about all three, with Xbox already selected.
+      </p>
+    </div>
+  </section>
+</Guide>

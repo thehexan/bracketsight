@@ -99,13 +99,31 @@ import { sources as s } from '../data/sources.ts';
       </table>
     </div>
   </section>
-  <section class="section wrap split" aria-labelledby="cannot">
-    <h2 id="cannot">What this page cannot know</h2>
+  <section class="section wrap split" aria-labelledby="silent">
+    <h2 id="silent">Why vibration can fail when the buttons still work</h2>
     <div class="prose limits">
       <p>
-        The browser can ask a motor to run. It gets no answer about whether the motor moved, so the result rests on what
-        you felt. Some controllers also have a small motor in each trigger. Chrome and Edge can run those, and when they
-        report it the test adds two steps.
+        Buttons send a signal to the computer. Rumble needs one to travel the other way, and more can stop it: the
+        browser, the driver, a wireless link or a setting on the console.
+      </p>
+      <p>
+        So rule those out before you suspect a motor. Use a cable, switch to Chrome or Edge, and turn vibration on in
+        the game or console settings. For a DualSense, Sony says that{' '}
+        <a href={s.sonyConnect.url}>haptic feedback on a PC needs USB</a>.
+      </p>
+      <p>
+        If only one motor stays silent while the other runs, none of those is the cause. That points to the motor or its
+        wire.
+      </p>
+    </div>
+  </section>
+  <section class="section wrap split" aria-labelledby="cannot">
+    <h2 id="cannot">Can a browser prove that a motor is broken?</h2>
+    <div class="prose limits">
+      <p>
+        No. The browser can ask a motor to run. It gets no answer about whether the motor moved, so the result rests on
+        what you felt. Some controllers also have a small motor in each trigger. Chrome and Edge can run those, and when
+        they report it the test adds two steps.
       </p>
       <p>
         If vibration works but the character on screen moves by itself, that is a different fault. Run the{' '}

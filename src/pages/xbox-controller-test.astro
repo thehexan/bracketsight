@@ -9,8 +9,8 @@ import { thresholds as t } from '../lib/engine/thresholds';
   path="/xbox-controller-test/"
   tests="full"
   xbox
-  heading="Test an Xbox controller"
-  intro="This Xbox controller tester reads both sticks, every button and both triggers in your browser. The first reading takes 3 seconds and the full test about two minutes. You need no app and no console."
+  heading="Test your Xbox controller"
+  intro="This Xbox controller tester reads both sticks, every button and both triggers on your PC, with no app and no console. The first reading takes 3 seconds and the full test about two minutes."
 >
   <section class="section wrap split" aria-labelledby="connect">
     <div>
@@ -93,11 +93,16 @@ import { thresholds as t } from '../lib/engine/thresholds';
   </section>
 
   <section class="section wrap split" aria-labelledby="triggers">
-    <h2 id="triggers">Reading the triggers</h2>
+    <h2 id="triggers">How to test Xbox bumpers and LT/RT travel</h2>
     <div class="prose limits">
       <p>
-        A trigger should read 0.00 when you leave it alone and 1.00 when you pull it all the way. The full test records
-        both ends and checks that the value comes back to within {t.triggerReturn.toFixed(2)} of where it started.
+        The bumpers are simple switches, so press each one a few times. One that works only sometimes, or counts twice,
+        may be worn. Two presses less than {t.doublePressMs} milliseconds apart are marked in the result.
+      </p>
+      <p>
+        LT and RT are scales. They should read 0.00 when you leave them alone and 1.00 when you pull them all the way.
+        The full test records both ends and checks that the value comes back to within {t.triggerReturn.toFixed(2)} of
+        where it started.
       </p>
       <p>
         A trigger that never gets close to 1.00 can make a car accelerate too slowly in a racing game. One that does not
@@ -107,23 +112,15 @@ import { thresholds as t } from '../lib/engine/thresholds';
   </section>
 
   <section class="section wrap split" aria-labelledby="drift">
-    <h2 id="drift">If a stick drifts, start with what Microsoft says</h2>
+    <h2 id="drift">If a stick drifts</h2>
     <div class="prose limits">
       <p>
-        Microsoft has a <a href={s.xboxRecalibrate.url}>recalibration tool</a> in the Xbox Accessories app, for the Xbox
-        Wireless Controller and the Elite Series 2. It covers minor stick and trigger issues, and new parts after a
-        repair. The same page says that it cannot solve drift from normal wear and tear.
+        Microsoft has a free recalibration tool for minor stick and trigger issues. It suits a stick that settles in the
+        same spot every time, a little off center. It does not cure wear.
       </p>
       <p>
-        So measure first. If the stick settles in the same spot every time, a little off center, that may be one of
-        those minor issues: clean around it, then try Microsoft’s tool. If it settles somewhere new each time, there is
-        no single error to correct, so wear is more likely. The <a href="/fix-stick-drift/">repair finder</a> turns your
-        result into one next step.
-      </p>
-      <p>
-        For an Elite Series 2 that is out of warranty, Microsoft sells{' '}
-        <a href={s.xboxElite.url}>replacement components</a>, in the United States only. It describes the work as
-        needing moderate technical skill.
+        <a href="/fix-stick-drift/xbox/">Troubleshoot Xbox stick drift</a> explains which reading is worth
+        recalibrating, and what to do when it is not.
       </p>
     </div>
   </section>

@@ -1,0 +1,154 @@
+---
+import AdSlot from '../components/AdSlot.astro';
+import Tool from '../layouts/Tool.astro';
+import { sources as s } from '../data/sources.ts';
+
+const checks = [
+  ['Charges or runs', 'It charges with your own cable, or runs on batteries you brought.'],
+  ['USB port', 'The plug sits firmly. The connection does not drop when you move the cable gently.'],
+  ['Wireless', 'It also connects without the cable.'],
+  ['Stick caps', 'The rubber on both sticks is whole and does not turn loosely.'],
+  ['Button feel', 'Every button springs back by itself. None is sticky or silent.'],
+  ['Shell and screws', 'No gaps or damaged screws. If it was opened before, ask what was repaired.'],
+  ['Vibration', 'You feel both handles shake in the vibration test.'],
+  ['Receipt', 'The seller has one, and you know whether the warranty passes to you.'],
+] as const;
+---
+
+<Tool
+  path="/used-controller-test/"
+  tests="full"
+  heading="Test a used controller before you buy"
+  intro="Bring a laptop and a USB cable. Run the full test on the controller you are being offered, then go through the list below for the things a browser cannot see. Allow five minutes for both."
+>
+  <section class="section wrap split" aria-labelledby="list">
+    <div>
+      <h2 id="list">The second-hand controller checklist</h2>
+      <p>
+        Tick what you have checked. Nothing is stored, so copy your notes before you leave. They carry today’s date and
+        also show what you did not check.
+      </p>
+    </div>
+    <form class="checklist" data-checklist>
+      {checks.map(([name, what]) => (
+        <label>
+          <input type="checkbox" name="check" value={name} />
+          <span>
+            <strong>{name}</strong> {what}
+          </span>
+        </label>
+      ))}
+      <div class="checklist-end">
+        <button type="submit" class="primary">
+          Copy my notes
+        </button>
+        <p role="status" data-note>
+          0 of {checks.length} checked
+        </p>
+      </div>
+      <noscript>
+        <p>You can tick the list, but copying the notes needs JavaScript.</p>
+      </noscript>
+    </form>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="buttons">
+    <h2 id="buttons">Which buttons and triggers should a buyer check?</h2>
+    <div class="prose limits">
+      <p>
+        All of them, and that is quicker than it sounds. The last step of the full test lists 16 controls and marks each
+        one as you press it. People forget the same few: pressing the sticks in, the two small middle buttons, and the
+        lower half of a trigger’s travel.
+      </p>
+      <p>
+        Skipping a step is allowed, but the result then says that the test is incomplete. If the seller skipped
+        something, ask for that part again. There may be a harmless reason, and there may not.
+      </p>
+    </div>
+  </section>
+
+  <AdSlot />
+
+  <section class="section wrap split" aria-labelledby="worth">
+    <div>
+      <h2 id="worth">What a result means for a buyer</h2>
+      <p>A fault does not have to end the deal. It should change what you pay.</p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Results and advice for buyers">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Result</th>
+            <th scope="col">For you as a buyer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Likely healthy</th>
+            <td data-label="For you">Good on the day. It says nothing about how long the sticks will last</td>
+          </tr>
+          <tr>
+            <th scope="row">Rests off center</th>
+            <td data-label="For you">
+              Cleaning may help, but plan for a repair. Look up <a href="/fix-stick-drift/">what that involves</a> for
+              the model before you agree on a price
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Does not settle</th>
+            <td data-label="For you">Treat the stick as worn, and take the cost of a new one off the price</td>
+          </tr>
+          <tr>
+            <th scope="row">A button or trigger does not respond</th>
+            <td data-label="For you">
+              Try a second cable and test again. If it stays silent, walk away or pay for parts only
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="online">
+    <h2 id="online">Buying from a distance</h2>
+    <div class="prose limits">
+      <p>
+        Ask the seller to run the full test and send you the result as a link, not as a picture. The link carries the
+        readings, and your own browser works out the verdict from them again.
+      </p>
+      <p>
+        Even so, a link proves only that somebody measured a controller with these readings. It cannot show that it was
+        this one. When the parcel arrives, run the same test yourself and compare the numbers.
+      </p>
+      <p>
+        Be careful with warranty promises. <a href={s.sonyWarranty.url}>Sony’s accessory warranty</a> in the US and
+        Canada, for example, covers the original purchaser.
+      </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="questions">
+    <h2 id="questions">Common questions</h2>
+    <div class="prose limits">
+      <h3>Can I do this on my phone?</h3>
+      <p>
+        Often. Pair the controller in the phone’s Bluetooth settings, open this page and press a button. A laptop with a
+        cable is still the better choice, because the wireless link cannot disturb the reading.
+      </p>
+      <h3>Should I trust a screenshot of a drift test?</h3>
+      <p>
+        No. A picture is easy to edit and usually shows one moment. Drift can hide in seven directions and appear in the
+        eighth, so ask for a full result.
+      </p>
+      <h3>Is there a page for the exact model?</h3>
+      <p>
+        Yes, for the <a href="/ps5-controller-test/">PS5 DualSense</a> and for{' '}
+        <a href="/xbox-controller-test/">Xbox controllers</a>. The measurements are the same. Those pages add the button
+        names and the known limits of each one.
+      </p>
+    </div>
+  </section>
+</Tool>
+<script>
+  import '../client/checklist.ts';
+</script>

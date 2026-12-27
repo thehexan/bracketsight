@@ -1,0 +1,42 @@
+---
+/* Where a simulated stick settles after eight releases, worked out by the real test engine. */
+import { distance, format } from '../lib/view/dial.ts';
+import { thresholds as t } from '../lib/engine/thresholds.ts';
+import { sample, type Sample } from '../data/example.ts';
+interface Props {
+  profile: Sample;
+  title: string;
+  caption: string;
+}
+const { profile, title, caption } = Astro.props;
+const { points, rest } = sample(profile);
+const SCALE = 1480;
+---
+
+<figure class="plot-figure">
+  <svg
+    class="plot"
+    viewBox="-160 -160 320 320"
+    role="img"
+    aria-label={`Simulated: eight rest points, on average ${format(distance(rest))} from center`}
+  >
+    <circle class="face" r="152"></circle>
+    <circle class="limit" r={t.offset * SCALE}></circle>
+    <path class="ring" d="M-152 0H152M0-152V152"></path>
+    <text class="plot-label" y={t.offset * SCALE + 22}>
+      limit {t.offset.toFixed(2)}
+    </text>
+    {points.map((p) => (
+      <circle
+        class:list={['settled', profile === 'healthy' && 'good']}
+        cx={(p.x * SCALE).toFixed(1)}
+        cy={(p.y * SCALE).toFixed(1)}
+        r="11"
+      />
+    ))}
+  </svg>
+  <figcaption>
+    <strong>{title}</strong>
+    <span>{caption}</span>
+  </figcaption>
+</figure>
