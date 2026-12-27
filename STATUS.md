@@ -1,5 +1,7 @@
 # Status
 
+**Online at bracketsight.com since December 28, 2026.** All 20 public pages, the redirects, the security headers, `/ads.txt` and the ad code were checked on the live address.
+
 **Phase 5, ahead of phase 4: search pages and launch.** The parts that need no hardware or accounts are built and tested with simulated controllers. Phase 2 is still open: the thresholds have not been tuned with real recordings. Phase 4, calibration, is on hold.
 
 ## Finished
@@ -42,7 +44,7 @@
 ## Not tested
 
 - **No real controller, real phone or real Safari.** Every result so far comes from simulated input, and the vibration test has never moved a real motor.
-- Nothing is online, so nothing has been measured by country.
+- Speed was measured on the live site from the owner's connection only: first byte in 0.34 to 0.39 s from Hostinger's cache, first content in 0.7 to 0.9 s. No other country has been measured.
 - The five-person visitor test has not been done, and nobody has read the text aloud or searched for its sentences on Google (section 22).
 
 ## How to record a controller
@@ -73,7 +75,7 @@
 - GitHub Actions has never run. It runs after the first push to GitHub.
 - `npm audit` reports nothing. Three packages that Astro uses while building are held at patched versions under `overrides` in `package.json`. Remove them when Astro has caught up.
 - Xbox warranty length was not found. See `docs/sources.md`.
-- Hosting is at Hostinger, not Cloudflare as the specification planned. Every build writes an `.htaccess` with the same headers and redirects, tested on Apache. The first deployment of the new site failed, because the panel was still set to Next.js.
+- Hosting is at Hostinger, not Cloudflare as the specification planned. Every build writes an `.htaccess` with the same headers and redirects, tested on Apache. The first deployments failed, because the panel was still set to Next.js.
 
 ## Next
 
