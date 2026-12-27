@@ -1,0 +1,72 @@
+---
+/* An original line drawing of a generic controller. It copies no maker's design. */
+---
+
+<section class="tool vibration" data-vibration data-state="waiting" aria-labelledby="tool-heading">
+  <div class="wrap tool-grid">
+    <div class="tool-intro">
+      <h1 id="tool-heading">Test controller vibration</h1>
+      <p class="lead">
+        This controller vibration test runs each rumble motor on its own, so you can tell which one has failed. It takes
+        about 20 seconds and works in Chrome, Edge and Safari.
+      </p>
+    </div>
+    <div class="tool-dial">
+      <svg
+        class="pad"
+        viewBox="0 0 600 420"
+        role="img"
+        aria-label="Drawing of a controller with one vibration motor in each handle"
+      >
+        <path
+          class="pad-body"
+          d="M168 70C120 70 92 98 78 150L40 296C26 352 52 384 92 376C124 370 140 336 164 306C178 288 196 280 220 280H380C404 280 422 288 436 306C460 336 476 370 508 376C548 384 574 352 560 296L522 150C508 98 480 70 432 70Z"
+        />
+        <circle class="ring edge" cx="222" cy="214" r="40" />
+        <circle class="ring edge" cx="378" cy="214" r="40" />
+        <path class="ring edge" d="M146 132h20v-20h20v20h20v20h-20v20h-20v-20h-20z" />
+        <circle class="ring edge" cx="432" cy="112" r="11" />
+        <circle class="ring edge" cx="432" cy="164" r="11" />
+        <circle class="ring edge" cx="406" cy="138" r="11" />
+        <circle class="ring edge" cx="458" cy="138" r="11" />
+        {[
+          ['left', 104],
+          ['right', 496],
+        ].map(([side, x]) => (
+          <g class="motor" data-motor={side}>
+            <circle class="wave" cx={x} cy="312" r="46" />
+            <circle class="wave" cx={x} cy="312" r="34" />
+            <circle class="motor-core" cx={x} cy="312" r="20" />
+          </g>
+        ))}
+      </svg>
+    </div>
+    <div class="tool-panel">
+      <div class="status">
+        <p class="step" data-step hidden></p>
+        <div role="status">
+          <p class="status-title" data-title>
+            Connect your controller and press any button
+          </p>
+          <p data-detail>A USB cable is the most reliable. Until then, you can see how the test runs.</p>
+        </div>
+      </div>
+      <div class="answers" role="group" aria-label="Your answer" data-answers hidden></div>
+    </div>
+    <div class="tool-action">
+      <button type="button" class="primary" data-action>
+        Show me how it works
+      </button>
+      <button type="button" data-second hidden>
+        Stop
+      </button>
+      <noscript>
+        <p>The test needs JavaScript to run the motors.</p>
+      </noscript>
+    </div>
+  </div>
+  <div class="results wrap" data-results role="region" aria-label="Vibration result" hidden></div>
+</section>
+<script>
+  import '../lib/vibration-view';
+</script>

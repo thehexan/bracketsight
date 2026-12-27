@@ -1,0 +1,70 @@
+import { explain } from './engine/advice.ts';
+import type { SessionResult } from './engine/session.ts';
+import { format } from './dial';
+import { el, link, stickName, table, type Row } from './dom';
+import { buttonSection, finding, measurementRows, stickPlots } from './report';
+
+export function headline(r: SessionResult): string {
+  if (r.quick) {
+    if (!r.quick.length) return 'The quick check was not finished';
+    const seen = r.quick.filter((q) => q.seen);
+    if (seen.length)
+      return seen.length > 1
+        ? 'Offset seen on both sticks'
+        : `Offset seen on the ${stickName(seen[0]!.stick).toLowerCase()}`;
+    return r.quick.every((q) => q.steady)
+      ? 'No offset seen in this position'
+      : 'No offset seen, but the reading is not steady';
+  }
+  const tones = r.sticks.flatMap((s) => explain(s).map((f) => f.tone));
+  if (tones.includes('fault')) return 'A stick likely has dirt or wear';
+  if (tones.includes('warn')) return 'A stick needs a closer look';
+  if (tones.includes('none') || !tones.length) return 'The test is incomplete';
+  return r.sticks.length > 1 ? 'Both sticks look healthy' : 'This stick looks healthy';
+}
+
+export function renderResults(root: HTMLElement, r: SessionResult, names: string[], simulated: boolean) {
+  root.replaceChildren();
+  root.append(el('h2', simulated ? `Simulated example: ${headline(r).toLowerCase()}` : headline(r)));
+  const grid = el('div', '', 'result-grid');
+  if (r.quick?.length) {
+    const box = el('section');
+    box.append(
+      finding(
+        r.quick.some((q) => q.seen || !q.steady)
+          ? {
+              tone: 'warn',
+              title: 'Run the full test next',
+              advice: 'It checks eight directions, which separates a steady offset from dirt or wear.',
+            }
+          : {
+              tone: 'none',
+              title: 'This is not a clean bill of health',
+              advice: 'Drift often shows only after pushing in certain directions. The full test checks eight of them.',
+            },
+      ),
+    );
+    box.append(
+      table(
+        'Quick check',
+        r.quick.flatMap((q): Row[] => [
+          [`${stickName(q.stick)}, offset`, format(q.offset), q.seen ? 'High' : 'Within limit'],
+          [`${stickName(q.stick)}, jitter`, format(q.jitter), q.steady ? 'Within limit' : 'High'],
+        ]),
+      ),
+    );
+    grid.append(box);
+  }
+  for (const s of r.sticks) {
+    const box = el('section');
+    box.append(el('h3', stickName(s.stick)), ...explain(s).map(finding));
+    const rows = measurementRows(s);
+    const plot = stickPlots(s);
+    if (plot) box.append(plot);
+    if (rows.length) box.append(table('Measurements', rows));
+    grid.append(box);
+  }
+  if (r.buttons) grid.append(buttonSection(r.buttons, names));
+  root.append(grid, el('p', 'A browser reading is an indication, not proof of a fault. ', 'result-note'));
+  root.lastElementChild!.append(link('How we test', '/how-we-test/'), '.');
+}

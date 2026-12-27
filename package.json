@@ -1,0 +1,36 @@
+{
+  "name": "bracketsight-controller-lab",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev --port 4321",
+    "build": "astro build",
+    "preview": "node scripts/serve.mjs",
+    "typecheck": "astro check",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "check:site": "node scripts/check-site.mjs",
+    "check:speed": "node scripts/check-speed.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run typecheck && npm test && npm run build && npm run check:site && npm run test:browser"
+  },
+  "dependencies": {
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "lighthouse": "^13.9.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

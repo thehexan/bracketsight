@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest';
+import { effect, judge } from '../../src/lib/engine/vibration.ts';
+import { price } from '../../src/lib/price.ts';
+
+describe('vibration', () => {
+  it('runs one motor at a time and never asks for more than the hardware range', () => {
+    expect(effect('strong', 1)).toMatchObject({ strongMagnitude: 1, weakMagnitude: 0 });
+    expect(effect('weak', 0.5)).toMatchObject({ strongMagnitude: 0, weakMagnitude: 0.5 });
+    expect(effect('both', 9, 60_000)).toMatchObject({ strongMagnitude: 1, weakMagnitude: 1, duration: 2000 });
+  });
+  it('gives no verdict before both motors were judged', () => {
+    expect(judge({}).tone).toBe('none');
+    expect(judge({ strong: 'left' }).tone).toBe('none');
+  });
+  it('blames a motor only when the other one works', () => {
+    expect(judge({ strong: 'nowhere', weak: 'right' })).toMatchObject({
+      tone: 'fault',
+      title: 'The low, heavy motor was not felt',
+    });
+    expect(judge({ strong: 'left', weak: 'nowhere' }).title).toContain('high, light');
+    expect(judge({ strong: 'nowhere', weak: 'nowhere' })).toMatchObject({
+      tone: 'warn',
+      title: 'Neither motor was felt',
+    });
+  });
+  it('says healthy only after the strength steps', () => {
+    expect(judge({ strong: 'left', weak: 'both' }).tone).toBe('none');
+    expect(judge({ strong: 'left', weak: 'both', steps: 'yes' }).tone).toBe('ok');
+    expect(judge({ strong: 'left', weak: 'both', steps: 'no' }).tone).toBe('warn');
+  });
+});
+describe('prices', () => {
+  it.each([
+    ['45', 45],
+    ['45.50', 45.5],
+    ['45,50', 45.5],
+    ['$45', 45],
+    ['45 €', 45],
+    ['Rs 900', 900],
+  ])('reads %s', (t, n) => expect(price(t)).toBe(n));
+  it.each(['', 'free', '-5', '\u22125', '5-', '-5x9', '<b>9</b>', '12.345', '1e9'])('refuses %s', (t) =>
+    expect(price(t)).toBeNull(),
+  );
+});

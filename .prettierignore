@@ -1,0 +1,8 @@
+dist
+.astro
+node_modules
+package-lock.json
+licenses
+playwright-report
+test-results
+SPEC.md

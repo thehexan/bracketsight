@@ -1,0 +1,67 @@
+---
+import { C, HEAD, R, distance, format, handPath, ticks, toDial, tracePath, type Point } from '../lib/dial';
+interface Props {
+  label: string;
+  stick: Point;
+  trace?: Point[];
+  rest?: Point | undefined;
+  live?: boolean;
+}
+const { label, stick, trace = [], rest, live = false } = Astro.props;
+const all = ticks();
+const tip = toDial(stick);
+const restAt = rest && toDial(rest);
+---
+
+<svg class="dial" viewBox="0 0 600 600" role="img" aria-label={label} data-dial={live ? '' : undefined}>
+  <circle class="bezel" cx={C} cy={C} r="296" />
+  <circle class="face" cx={C} cy={C} r="284" />
+  <path
+    class="tick"
+    d={all
+      .filter((t) => !t.major)
+      .map((t) => t.d)
+      .join('')}
+  />
+  <path
+    class="tick major"
+    d={all
+      .filter((t) => t.major)
+      .map((t) => t.d)
+      .join('')}
+  />
+  {live && <path class="tick reached" d="" data-reached />}
+  {[0.25, 0.5, 0.75].map((k) => (
+    <circle class="ring" cx={C} cy={C} r={R * k} />
+  ))}
+  <circle class="ring edge" cx={C} cy={C} r={R} />
+  <path class="ring" d={`M${C - R} ${C}H${C + R}M${C} ${C - R}V${C + R}`} />
+  <g class="engraving" aria-hidden="true">
+    <text x={C} y="70">
+      Up
+    </text>
+    <text x={C} y="542">
+      Down
+    </text>
+    <text x="72" y="306">
+      Left
+    </text>
+    <text x="527" y="306">
+      Right
+    </text>
+  </g>
+  <g class="aperture" aria-hidden="true">
+    <rect x={C - 46} y="392" width="92" height="42" />
+    <text x={C} y="422" data-aperture>
+      {format(distance(rest && !live ? rest : stick))}
+    </text>
+  </g>
+  <path class="trace" d={tracePath(trace)} data-trace />
+  <circle class="true-center" cx={C} cy={C} r="3" />
+  {live && <circle class="target" cx={C} cy={C} r="16" data-target {...{ hidden: true }} />}
+  <path class="hand" d={handPath(stick)} data-hand />
+  <circle class="head" cx={tip.x} cy={tip.y} r={HEAD} data-head />
+  <g class="rest" data-rest {...(restAt ? {} : { hidden: true })}>
+    <circle cx={restAt?.x ?? C} cy={restAt?.y ?? C} r="8" />
+  </g>
+</svg>

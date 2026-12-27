@@ -1,0 +1,16 @@
+---
+import Base from './Base.astro';
+import LiveView from '../components/LiveView.astro';
+interface Props {
+  path: string;
+  heading: string;
+  intro: string;
+  tests: 'drift' | 'full';
+}
+const { path, heading, intro, tests } = Astro.props;
+---
+
+<Base path={path}>
+  <LiveView heading={heading} intro={intro} tests={tests} />
+  <slot />
+</Base>

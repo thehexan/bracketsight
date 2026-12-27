@@ -1,0 +1,255 @@
+---
+import Base from '../layouts/Base.astro';
+import { sources as s } from '../data/sources';
+---
+
+<Base path="/fix-stick-drift/">
+  <section class="tool finder" aria-labelledby="tool-heading">
+    <div class="wrap">
+      <div class="finder-intro">
+        <h1 id="tool-heading">Find the right fix for stick drift</h1>
+        <p class="lead">
+          To fix stick drift, clean around the stick first. If that does not last, the stick is worn and has to be
+          replaced. Answer five questions to get the one step that fits your controller, your warranty and your skills.
+        </p>
+      </div>
+      <div class="finder-grid">
+        <form class="finder-form" data-finder>
+          <p class="finder-from" data-from role="status" hidden></p>
+          <label>
+            What did the test show?
+            <select name="problem">
+              <option value="unknown">I have not tested it</option>
+              <option value="offset">Rests off center, always in the same place</option>
+              <option value="unstable">Does not settle, or jumps</option>
+              <option value="short">Does not reach the edge</option>
+              <option value="unclear">The result was unclear</option>
+              <option value="healthy">It looked healthy</option>
+            </select>
+          </label>
+          <label>
+            Which controller is it?
+            <select name="family">
+              <option value="dualsense">DualSense (PS5)</option>
+              <option value="edge">DualSense Edge</option>
+              <option value="dualshock4">DualShock 4 (PS4)</option>
+              <option value="xbox">Xbox controller</option>
+              <option value="joycon">Joy-Con</option>
+              <option value="other">Another controller</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>Is it still under warranty?</legend>
+            <label>
+              <input type="radio" name="warranty" value="yes" /> Yes
+            </label>
+            <label>
+              <input type="radio" name="warranty" value="no" /> No
+            </label>
+            <label>
+              <input type="radio" name="warranty" value="unsure" checked /> Not sure
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>What have you done already?</legend>
+            <label>
+              <input type="radio" name="done" value="nothing" checked /> Nothing yet
+            </label>
+            <label>
+              <input type="radio" name="done" value="cleaned" /> Cleaned it
+            </label>
+            <label>
+              <input type="radio" name="done" value="replaced" /> Replaced the stick
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>Can you solder?</legend>
+            <label>
+              <input type="radio" name="skill" value="none" checked /> No
+            </label>
+            <label>
+              <input type="radio" name="skill" value="solder" /> Yes
+            </label>
+          </fieldset>
+        </form>
+        <div class="route-result" data-route role="region" aria-label="Recommended fix" aria-live="polite">
+          <h2>Test it before you spend anything</h2>
+          <p>
+            A loose cable, a game setting and a worn stick can all feel the same. The{' '}
+            <a href="/stick-drift-test/">stick drift test</a> tells them apart in about 30 seconds.
+          </p>
+          <noscript>
+            <p>The questions need JavaScript. The table below covers the same choices.</p>
+          </noscript>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="costs">
+    <div>
+      <h2 id="costs">Repair or replace?</h2>
+      <p>
+        Prices differ too much between countries for us to guess, so enter what you would pay. Any currency works, as
+        long as you use the same one. Leave a box empty if it does not apply.
+      </p>
+    </div>
+    <div>
+      <form class="fields" data-costs>
+        <label>
+          Alcohol and swabs
+          <input name="clean" inputmode="decimal" autocomplete="off" />
+        </label>
+        <label>
+          Stick part and tools
+          <input name="part" inputmode="decimal" autocomplete="off" />
+        </label>
+        <label>
+          Repair shop, in full
+          <input name="shop" inputmode="decimal" autocomplete="off" />
+        </label>
+        <label>
+          New controller
+          <input name="replacement" inputmode="decimal" autocomplete="off" />
+        </label>
+      </form>
+      <div class="cost-result" data-cost-result role="status"></div>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="which">
+    <div>
+      <h2 id="which">Match the fix to the fault</h2>
+      <p>
+        Two controllers can drift in the same game for different reasons. The place where the stick settles after each
+        push is the clue.
+      </p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Faults and fixes">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">What happens</th>
+            <th scope="col">Try first</th>
+            <th scope="col">If it comes back</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Settles off center, in one spot</th>
+            <td data-label="Try first">Clean around the stick</td>
+            <td data-label="If it comes back">Replace the stick, then calibrate the new one</td>
+          </tr>
+          <tr>
+            <th scope="row">Settles somewhere new each time</th>
+            <td data-label="Try first">Clean around the stick</td>
+            <td data-label="If it comes back">
+              Replace the stick. Calibration cannot hold a reading that keeps moving
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Cannot reach the edge</th>
+            <td data-label="Try first">Look for dirt or a damaged cap</td>
+            <td data-label="If it comes back">Have the stick checked</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="parts">
+    <div>
+      <h2 id="parts">What a new stick involves</h2>
+      <p>These ratings come from iFixit’s own guides. The two PS5 controllers could hardly be more different.</p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Difficulty of replacing a stick">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Controller</th>
+            <th scope="col">Difficulty</th>
+            <th scope="col">Time</th>
+            <th scope="col">Soldering</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">
+              <a href={s.ifixitEdge.url}>DualSense Edge</a>
+            </th>
+            <td data-label="Difficulty">Very easy</td>
+            <td data-label="Time">3 minutes to take the stick out</td>
+            <td data-label="Soldering">None in the guide</td>
+          </tr>
+          <tr>
+            <th scope="row">
+              <a href={s.ifixitDualSense.url}>DualSense</a>
+            </th>
+            <td data-label="Difficulty">Difficult</td>
+            <td data-label="Time">1 to 4 hours</td>
+            <td data-label="Soldering">Yes, at an intermediate level. The old part is destroyed</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="calibrate">
+    <h2 id="calibrate">Why calibration is not on the list for a worn stick</h2>
+    <div class="prose limits">
+      <p>
+        Calibration changes where the controller thinks the center is. It does nothing to the part that wore out. The
+        people behind <a href={s.dualshockTools.url}>dualshock-tools</a>, an open-source calibration project, say so
+        themselves: calibrating without a new stick may help for a while, but it can also make things worse, with no way
+        back.
+      </p>
+      <p>
+        After a replacement it is a different story. The controller still expects the old part, and calibration teaches
+        it where the new one rests.
+      </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="warranty">
+    <h2 id="warranty">Check the warranty before you open anything</h2>
+    <div class="prose limits">
+      <ul>
+        <li>
+          <strong>PlayStation.</strong> In the US and Canada, the <a href={s.sonyWarranty.url}>accessory warranty</a>{' '}
+          runs for one year from purchase, for the original buyer with proof of purchase.
+        </li>
+        <li>
+          <strong>Joy-Con.</strong> Nintendo <a href={s.nintendoRepair.url}>does not charge for stick repairs</a> in the
+          EEA, the UK and Switzerland until further notice, even for wear and even after the warranty ends. It may
+          refuse a controller that somebody else has opened.
+        </li>
+        <li>
+          <strong>Xbox and other makers.</strong> We could not confirm the current terms, so check with the maker for
+          your country.
+        </li>
+      </ul>
+      <p>
+        We read these pages on December 27, 2026. Terms change, and your local law may give you more than a warranty
+        does.
+      </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="prove">
+    <h2 id="prove">Then prove that it worked</h2>
+    <div class="prose limits">
+      <p>
+        A stick that feels better is not the same as a stick that measures better.{' '}
+        <a href="/stick-drift-test/">Test it</a> before you start and again when you finish, in the same browser. The
+        two results appear side by side, with each number marked as improved, worse or not clearly changed.
+      </p>
+      <p>
+        We are software developers, not repair technicians. This page points to published repair guides and makers’ own
+        terms. It cannot see inside your controller.
+      </p>
+    </div>
+  </section>
+</Base>
+<script>
+  import '../lib/fix-finder';
+</script>

@@ -1,0 +1,63 @@
+---
+import Document from '../layouts/Document.astro';
+import owner from '../data/owner.json';
+---
+
+<Document
+  path="/terms/"
+  heading="Terms of use"
+  intro="By using BracketSight you agree to these terms. If you do not agree with them, please do not use the site."
+>
+  <p>
+    The site is operated by {owner.operator} (“we”, “us”), a company registered in {owner.country}.
+  </p>
+  <h2>What you may do</h2>
+  <p>
+    You may use the tools free of charge on controllers that you own or have permission to test. You may share your own
+    results.
+  </p>
+  <h2>What you may not do</h2>
+  <ul>
+    <li>Break the law or harm someone else through the site.</li>
+    <li>Interfere with the site, overload it or try to get around its security.</li>
+    <li>Present a result as a certificate, a warranty finding or an independent inspection.</li>
+    <li>Suggest that BracketSight or a console maker has approved your product or repair.</li>
+  </ul>
+  <h2>No warranty</h2>
+  <p>
+    The site is provided as it is. We do not promise that it will be available, free of errors, or right about your
+    controller. Read the <a href="/disclaimer/">disclaimer</a> before you act on a result.
+  </p>
+  <h2>Calibration</h2>
+  <p>
+    This version does not calibrate controllers. If calibration is added, you will use it at your own risk. The site
+    will explain what can be undone and what cannot before anything is written to a controller.
+  </p>
+  <h2>Our liability</h2>
+  <p>
+    As far as the law allows, we are not liable for damage to a controller, loss of a manufacturer’s warranty, lost
+    data, or indirect loss that results from using the site. Nothing here limits liability that cannot legally be
+    limited, or removes rights you have as a consumer where you live.
+  </p>
+  <h2>Ownership</h2>
+  <p>
+    The text, design and original code belong to us or our licensors. Open-source parts stay under their own{' '}
+    <a href="/licenses/">licenses</a>. Product names belong to their owners and are used only to say what the tools work
+    with.
+  </p>
+  <h2>Links</h2>
+  <p>We are not responsible for other websites that we link to.</p>
+  <h2>Changes</h2>
+  <p>
+    We may change the site or these terms. The date at the top shows the latest version, which applies from that date.
+  </p>
+  <h2>Governing law</h2>
+  <p>
+    The law of {owner.governingLaw} governs these terms. If you are a consumer, you keep any protection that the law of
+    your home country gives you and that a contract cannot remove.
+  </p>
+  <h2>Contact</h2>
+  <p>
+    Send questions about these terms to <a href={`mailto:${owner.email}`}>{owner.email}</a>.
+  </p>
+</Document>

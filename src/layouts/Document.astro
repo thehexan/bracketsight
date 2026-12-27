@@ -1,0 +1,29 @@
+---
+import Base from './Base.astro';
+import { getPage } from '../data/pages';
+interface Props {
+  path: string;
+  heading: string;
+  intro: string;
+}
+const { path, heading, intro } = Astro.props;
+const page = getPage(path);
+const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(page.updated));
+---
+
+<Base path={path}>
+  <article class="wrap document">
+    <header>
+      <h1>{heading}</h1>
+      <p class="lead">{intro}</p>
+      {page.kind === 'trust' && (
+        <p class="updated">
+          Last updated <time datetime={page.updated}>{date}</time>
+        </p>
+      )}
+    </header>
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</Base>

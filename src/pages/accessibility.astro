@@ -1,0 +1,37 @@
+---
+import Document from '../layouts/Document.astro';
+import owner from '../data/owner.json';
+---
+
+<Document
+  path="/accessibility/"
+  heading="Accessibility"
+  intro="BracketSight aims to meet WCAG 2.2 at level AA. We have not had an independent audit."
+>
+  <h2>What is supported</h2>
+  <ul>
+    <li>Every control works from a keyboard and shows a visible focus outline.</li>
+    <li>The dial’s position is also given as numbers in text.</li>
+    <li>Connecting, disconnecting, each test instruction and the result are announced to screen readers.</li>
+    <li>Nothing depends on color alone, and there are light and dark themes.</li>
+    <li>If your device asks for reduced motion, the example shows its final position without animating.</li>
+  </ul>
+  <h2>Problems we know about</h2>
+  <ul>
+    <li>
+      Live numbers change too quickly to be announced. You can read them on request, but they may have changed by then.
+    </li>
+    <li>
+      The guided test needs you to push each stick and let go quickly enough for it to spring back. Any step can be
+      skipped, but a skipped step has no result.
+    </li>
+    <li>
+      The pages have been checked with automated tools. They have not yet been tested by people who use assistive
+      technology every day.
+    </li>
+  </ul>
+  <h2>Report a problem</h2>
+  <p>
+    Email <a href={`mailto:${owner.email}`}>{owner.email}</a> with the page and what you were trying to do.
+  </p>
+</Document>

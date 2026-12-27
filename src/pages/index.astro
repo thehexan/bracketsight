@@ -1,0 +1,136 @@
+---
+import Tool from '../layouts/Tool.astro';
+import Dial from '../components/Dial.astro';
+import { distance, format } from '../lib/dial';
+import { good, lap, worn } from '../data/example';
+---
+
+<Tool
+  path="/"
+  tests="full"
+  heading="Test your controller"
+  intro="This gamepad tester measures both sticks, the buttons and the triggers. The quick check takes 3 seconds, the full test about two minutes. Nothing leaves your browser."
+>
+  <section class="section wrap split" aria-labelledby="route">
+    <div>
+      <h2 id="route">From a faulty stick to a proven fix</h2>
+      <p>
+        A number on its own does not repair anything. The test is the first of four steps, and each one leads to the
+        next.
+      </p>
+    </div>
+    <ol class="route">
+      <li>
+        <span>Test</span>
+        <p>Measure where each stick rests, how far it reaches, and whether every button and trigger responds.</p>
+      </li>
+      <li>
+        <span>Understand</span>
+        <p>
+          Read what the numbers suggest in one plain sentence, with a close-up of where the stick settled eight times.
+        </p>
+      </li>
+      <li>
+        <span>Fix</span>
+        <p>
+          <a href="/fix-stick-drift/">Find the right fix</a> for your controller, warranty and skills. Sometimes the
+          answer is to leave it alone.
+        </p>
+      </li>
+      <li>
+        <span>Prove</span>
+        <p>
+          Run the same test again. Both results appear side by side, and you can send them to a buyer or a repair shop
+          as a link.
+        </p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section wrap compare" aria-labelledby="compare">
+    <figure>
+      <Dial
+        label={`Simulated worn stick, resting ${format(distance(worn))} from center`}
+        stick={worn}
+        trace={lap(worn, 0.03).slice(17)}
+        rest={worn}
+      />
+      <figcaption>
+        <span>Before</span>
+        <strong>{format(distance(worn))} from center</strong>
+      </figcaption>
+    </figure>
+    <figure class="is-good">
+      <Dial
+        label={`Simulated new stick, resting ${format(distance(good))} from center`}
+        stick={good}
+        trace={lap(good, 0.008).slice(17)}
+        rest={good}
+      />
+      <figcaption>
+        <span>After</span>
+        <strong>{format(distance(good))} from center</strong>
+      </figcaption>
+    </figure>
+    <div>
+      <h2 id="compare">The same test, twice</h2>
+      <p>
+        A repair is only finished when the second reading is better than the first. These two dials use simulated data.
+        Yours are saved in your browser, and nowhere else.
+      </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="works">
+    <div>
+      <h2 id="works">What works with what</h2>
+      <p>Some controllers stay hidden from the browser until you press a button.</p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Supported controllers table">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Controller</th>
+            <th scope="col">Guided test</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">DualSense, DualSense Edge and DualShock 4</th>
+            <td data-label="Guided test">Yes, in current Chrome, Edge, Firefox and Safari</td>
+          </tr>
+          <tr>
+            <th scope="row">Xbox controllers</th>
+            <td data-label="Guided test">Yes, where the browser reports them</td>
+          </tr>
+          <tr>
+            <th scope="row">Switch and other gamepads</th>
+            <td data-label="Guided test">
+              Often. If the layout is unknown, you see the raw axes on the dial without the guided test
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="limits">
+    <h2 id="limits">What a reading cannot tell you</h2>
+    <div class="prose limits">
+      <p>
+        A browser reading is an indication, not proof of a hardware fault. Dirt, wear, a loose cable and the browser
+        itself can all affect it.
+      </p>
+      <p>
+        Calibration does not repair a worn stick, and it can make a drifting one worse. Cleaning comes first.
+        Calibration is mainly useful after the stick has been replaced.
+      </p>
+      <p>
+        The dial cannot measure input delay or polling rate reliably, so it does not show either.{' '}
+        <a href="/how-we-test/">See how each measurement works</a>, or go straight to the{' '}
+        <a href="/stick-drift-test/">stick drift test</a> or the{' '}
+        <a href="/controller-vibration-test/">vibration test</a>.
+      </p>
+    </div>
+  </section>
+</Tool>
