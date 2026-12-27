@@ -53,6 +53,12 @@
     background: var(--hot);
     padding: 0 0 8px;
   }
+  [data-state='testing'] .status-title {
+    min-height: 2.3em;
+  }
+  [data-state='testing'] .status-title + p {
+    min-height: 3.1em;
+  }
   [data-state='testing'] .status::before {
     content: none;
   }

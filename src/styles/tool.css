@@ -226,15 +226,19 @@ progress::-moz-progress-bar {
   font-weight: 500;
 }
 @media (min-width: 901px) {
+  /* Room for the longest instruction, so that the buttons below never move while somebody is pressing one. */
   [data-state='testing'] .status-title {
-    font-size: clamp(38px, 4.6vw, 62px);
+    display: flex;
+    align-items: flex-end;
+    min-height: 3em;
+    font-size: clamp(32px, 3.5vw, 50px);
     font-weight: 900;
     line-height: 1;
     letter-spacing: -0.03em;
   }
   [data-state='testing'] .status-title + p {
     margin-top: 16px;
-    min-height: 3.2em;
+    min-height: 4.7em;
   }
   .readings,
   .keys {

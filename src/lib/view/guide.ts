@@ -59,8 +59,8 @@ export function guide(session: Session, names: string[], paused: boolean): Guide
   const name = names[target] ?? `Button ${target + 1}`;
   return {
     step,
-    title: TRIGGERS.includes(target) ? `Pull ${name} all the way, then let go` : `Press ${name}`,
-    detail: 'The order is different every time. If nothing happens, press it again before you give up on it.',
+    title: TRIGGERS.includes(target) ? `Pull ${name} all the way` : `Press ${name}`,
+    detail: 'Then let go. The order is different every time. If nothing happens, try again before you give up on it.',
     count,
   };
 }

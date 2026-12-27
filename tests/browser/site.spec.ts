@@ -288,6 +288,38 @@ test('shows no number until its source is clear', async ({ page }) => {
   await expect(page.locator('[data-distance]')).toHaveText(['0.00', '0.00']);
   await expect(page.getByRole('region', { name: 'Test result' })).toBeHidden();
 });
+test('the buttons stay where they are while the instructions change', async ({ page }) => {
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 768],
+    [390, 844],
+    [844, 390],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Try a simulated example' }).click();
+    await expect(page.locator('[data-step]')).toBeVisible();
+    // Every instruction of the test is put in place, without waiting for the example to reach it.
+    const places = await page.evaluate(() => {
+      const top = (s: string) => document.querySelector(s)!.getBoundingClientRect().top;
+      const title = document.querySelector('[data-title]')!;
+      return [
+        'Hands off',
+        'Push up, then let go',
+        'Push down and right, then let go',
+        'Circle clockwise, slowly',
+        'Circle counterclockwise, slowly',
+        'Keep circling, a little slower',
+        'Press Right stick click',
+        'Pull Right trigger all the way',
+      ].map((words) => {
+        title.textContent = words;
+        return Math.round(top('[data-action]') - top('.stage'));
+      });
+    });
+    expect(new Set(places).size, `${width}px: ${places.join(', ')}`).toBe(1);
+  }
+});
 test('a double-click on a button never presses the one that takes its place', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Try a simulated example' }).click();
