@@ -1,0 +1,98 @@
+/* Form fields. The native look of a select ignores the height in Safari. */
+select,
+input:not([type='radio']) {
+  font: inherit;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 20px;
+  border: 1.5px solid var(--control-line);
+  border-radius: 20px;
+  background-color: var(--bg);
+  color: var(--ink);
+}
+select {
+  appearance: none;
+  padding-right: 44px;
+  text-overflow: ellipsis;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(-45deg, transparent 50%, var(--ink) 50%);
+  background-size: 6px 6px;
+  background-position:
+    calc(100% - 26px) 55%,
+    calc(100% - 20px) 55%;
+  background-repeat: no-repeat;
+}
+input[aria-invalid='true'] {
+  border: 2px solid var(--fault);
+}
+.recorder select {
+  width: auto;
+  max-width: 100%;
+  margin-left: 8px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 20px 24px;
+  margin-top: 20px;
+}
+.fields label,
+.finder-form > label {
+  display: grid;
+  gap: 8px;
+  font-weight: 700;
+}
+.fields select,
+.fields input,
+.finder-form select {
+  font-weight: 400;
+}
+
+/* Buyer's checklist: each line is one large target */
+.checklist label {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  cursor: pointer;
+}
+.checklist label:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
+}
+.checklist strong {
+  display: block;
+  font: 800 20px/1.25 var(--display);
+}
+.checklist input {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--control-line);
+  border-radius: 8px;
+  background: var(--bg);
+  cursor: pointer;
+}
+.checklist input:checked {
+  border-color: var(--hot);
+  background: var(--hot)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f130d' stroke-width='3.5'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+    center / 100% no-repeat;
+}
+.checklist-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 20px;
+}
+.checklist textarea {
+  width: 100%;
+  margin-top: 16px;
+}

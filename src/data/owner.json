@@ -1,0 +1,18 @@
+{
+  "siteName": "BracketSight",
+  "descriptor": "Controller Lab",
+  "email": "info@bracketsight.com",
+  "operator": "Lehexan (SMC-Private) Limited",
+  "operatorUrl": "https://lehexan.com",
+  "creator": "Ali Hassan",
+  "creatorUrl": "https://alihexan.com",
+  "github": "https://github.com/AliHa7an",
+  "linkedin": "https://www.linkedin.com/in/ali-ha7an",
+  "country": "Pakistan",
+  "governingLaw": "Pakistan",
+  "role": "Applied AI engineer",
+  "degree": "BS Computer Science",
+  "university": "Quaid-i-Azam University",
+  "universityCity": "Islamabad",
+  "skills": ["React", "Next.js", "NestJS", "React Native", "PostgreSQL", "AWS", "Azure"]
+}

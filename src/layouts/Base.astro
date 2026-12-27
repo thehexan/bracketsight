@@ -1,0 +1,196 @@
+---
+import '../styles/index.css';
+import Mark from '../components/Mark.astro';
+import displayFont from '../assets/red-hat-display.woff2?url';
+import textFont from '../assets/red-hat-text.woff2?url';
+import owner from '../data/owner.json';
+import { publisher } from '../data/adsense.ts';
+import { getPage, isProduction, pages, shareImage } from '../data/pages.ts';
+interface Props {
+  path: string;
+}
+const page = getPage(Astro.props.path);
+const site = 'https://bracketsight.com';
+const canonical = site + page.path;
+const index = isProduction && page.kind !== 'utility';
+const org = {
+  '@type': 'Organization',
+  '@id': `${site}/#operator`,
+  name: owner.operator,
+  url: owner.operatorUrl,
+  email: owner.email,
+  ...(page.path === '/about/' ? { founder: { '@id': `${site}/#creator` } } : {}),
+};
+const person = {
+  '@type': 'Person',
+  '@id': `${site}/#creator`,
+  name: owner.creator,
+  url: owner.creatorUrl,
+  sameAs: [owner.creatorUrl, owner.github, owner.linkedin],
+  // Only on the page where a visitor can read the same facts.
+  ...(page.path === '/about/'
+    ? {
+        jobTitle: owner.role,
+        alumniOf: { '@type': 'CollegeOrUniversity', name: owner.university },
+        knowsAbout: owner.skills,
+      }
+    : {}),
+};
+const graph: object[] = [
+  org,
+  person,
+  {
+    '@type': 'WebSite',
+    '@id': `${site}/#website`,
+    name: owner.siteName,
+    url: `${site}/`,
+    inLanguage: 'en-US',
+    publisher: { '@id': org['@id'] },
+    creator: { '@id': person['@id'] },
+  },
+];
+if (page.kind === 'tool')
+  graph.push({
+    '@type': 'WebApplication',
+    name: page.path === '/' ? 'BracketSight Controller Lab' : page.name,
+    url: canonical,
+    description: page.description,
+    dateModified: page.updated,
+    isAccessibleForFree: true,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript and the Gamepad API',
+    publisher: { '@id': org['@id'] },
+  });
+if (page.kind === 'guide')
+  graph.push({
+    '@type': 'TechArticle',
+    headline: page.title.split(' | ')[0],
+    description: page.description,
+    url: canonical,
+    image: site + shareImage(page),
+    dateModified: page.updated,
+    author: { '@id': org['@id'] },
+    publisher: { '@id': org['@id'] },
+  });
+if (page.path !== '/' && page.kind !== 'utility')
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: ['/', ...(page.parent ? [page.parent] : []), page.path].map((path, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: getPage(path).name,
+      item: site + path,
+    })),
+  });
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+const here = (p: string) => (p === page.path ? 'page' : undefined);
+// Short enough for one line on a tablet. The footer and the text use the full names.
+const nav = [
+  ['/stick-drift-test/', 'Drift test'],
+  ['/fix-stick-drift/', 'Fix drift'],
+  ['/controller-vibration-test/', 'Vibration'],
+  ['/ps5-controller-test/', 'PS5 test'],
+  ['/xbox-controller-test/', 'Xbox test'],
+] as const;
+const repair = pages.filter((p) => p.path.startsWith('/fix-stick-drift/'));
+const footer = [
+  ['Tests', [...pages.filter((p) => p.kind === 'tool' && !repair.includes(p)), getPage('/report/')]],
+  ['Repair', repair],
+  ['About this site', pages.filter((p) => p.kind === 'trust')],
+] as const;
+const ownPicture = shareImage(page) !== '/og.png';
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{page.title}</title>
+    <meta name="description" content={page.description} />
+    <meta name="robots" content={index ? 'index, follow' : 'noindex, nofollow'} />
+    {page.kind !== 'utility' && <link rel="canonical" href={canonical} />}
+    {publisher && <meta name="google-adsense-account" content={`ca-${publisher}`} />}
+    <meta property="og:title" content={page.title} />
+    <meta property="og:description" content={page.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={owner.siteName} />
+    <meta property="og:image" content={site + shareImage(page)} />
+    <meta
+      property="og:image:alt"
+      content={`A white game controller on an orange background, beside the words ${ownPicture ? page.name : 'See what your controller is really doing'}`}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#F4581C" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+    <script is:inline src="/theme.js"></script>
+    <script is:inline type="application/ld+json" set:html={ld} />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="/">
+          <Mark />
+          <span class="logo-name">BracketSight</span> <span class="logo-lab">Controller Lab</span>
+        </a>
+        <nav aria-label="Main">
+          {nav.map(([path, name]) => (
+            <a href={path} aria-current={here(path)}>
+              {name}
+            </a>
+          ))}
+        </nav>
+        <button type="button" class="quiet" data-theme-toggle hidden>
+          <span data-theme-name>Dark</span>
+          <span class="theme-word"> theme</span>
+        </button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <p class="footer-lead">See what your controller is really doing.</p>
+          <p>Not affiliated with or endorsed by Sony, Microsoft or Nintendo.</p>
+          <p>
+            <a href={`mailto:${owner.email}`}>{owner.email}</a>
+          </p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          {footer.map(([title, list]) => (
+            <div>
+              <h2>{title}</h2>
+              <ul>
+                {list.map((p) => (
+                  <li>
+                    <a href={p.path} aria-current={here(p.path)}>
+                      {p.path === '/' ? 'Controller test' : p.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <p class="legal">
+          © {new Date().getFullYear()} <a href={owner.operatorUrl}>{owner.operator}</a>. Created by{' '}
+          <a href={owner.creatorUrl}>{owner.creator}</a>.{!isProduction && ' Private preview, not for publication.'}
+        </p>
+      </div>
+    </footer>
+    <script>
+      import '../client/offline.ts';
+    </script>
+  </body>
+</html>

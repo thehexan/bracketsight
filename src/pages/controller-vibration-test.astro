@@ -1,0 +1,134 @@
+---
+import AdSlot from '../components/AdSlot.astro';
+import Base from '../layouts/Base.astro';
+import VibrationTest from '../components/VibrationTest.astro';
+import { sources as s } from '../data/sources.ts';
+---
+
+<Base path="/controller-vibration-test/">
+  <VibrationTest />
+  <section class="section wrap split" aria-labelledby="two">
+    <h2 id="two">Two motors that feel different</h2>
+    <div class="prose limits">
+      <p>
+        A standard gamepad has one motor in each handle. One turns a heavy weight slowly and gives a low, deep shake.
+        The other is lighter and faster, and feels more like a buzz. Games mix the two.
+      </p>
+      <p>
+        The web standard does not say which handle holds which motor, so the test asks you where you feel each one and
+        does not assume. It also notes that <a href={s.w3cGamepad.url}>either motor can shake the whole controller</a>.
+        That is why running them one at a time matters: with both on, a dead motor is easy to miss.
+      </p>
+    </div>
+  </section>
+  <section class="section wrap split" aria-labelledby="mean">
+    <div>
+      <h2 id="mean">What your answers suggest</h2>
+      <p>Hold the controller in both hands, not on a table, so that you feel each motor and do not just hear it.</p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Guide to what you felt">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">What you felt</th>
+            <th scope="col">Likely reason</th>
+            <th scope="col">Next step</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Both, rising in strength</th>
+            <td data-label="Likely reason">The motors work</td>
+            <td data-label="Next step">Check the vibration setting in the game</td>
+          </tr>
+          <tr>
+            <th scope="row">Only one of them</th>
+            <td data-label="Likely reason">One motor, or the wire to it</td>
+            <td data-label="Next step">Repeat it once, then ask about a repair</td>
+          </tr>
+          <tr>
+            <th scope="row">Neither</th>
+            <td data-label="Likely reason">A setting, the connection or the browser</td>
+            <td data-label="Next step">Use a cable and try Chrome or Edge</td>
+          </tr>
+          <tr>
+            <th scope="row">Same strength every time</th>
+            <td data-label="Likely reason">A controller with only on and off, or a weak motor</td>
+            <td data-label="Next step">Compare it with another controller</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <AdSlot />
+  <section class="section wrap split" aria-labelledby="browsers">
+    <div>
+      <h2 id="browsers">Which browsers can run the motors</h2>
+      <p>
+        From <a href={s.mdnRumble.url}>MDN’s browser data</a>, read on December 27, 2026.
+      </p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Browser support for vibration">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Browser</th>
+            <th scope="col">Vibration from a web page</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Chrome</th>
+            <td data-label="Vibration">Yes, since version 68</td>
+          </tr>
+          <tr>
+            <th scope="row">Edge</th>
+            <td data-label="Vibration">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">Safari</th>
+            <td data-label="Vibration">Yes, since version 16.4</td>
+          </tr>
+          <tr>
+            <th scope="row">Firefox</th>
+            <td data-label="Vibration">
+              No. The <a href="/">controller tester</a> still works there
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="section wrap split" aria-labelledby="silent">
+    <h2 id="silent">Why vibration can fail when the buttons still work</h2>
+    <div class="prose limits">
+      <p>
+        Buttons send a signal to the computer. Rumble needs one to travel the other way, and more can stop it: the
+        browser, the driver, a wireless link or a setting on the console.
+      </p>
+      <p>
+        So rule those out before you suspect a motor. Use a cable, switch to Chrome or Edge, and turn vibration on in
+        the game or console settings. For a DualSense, Sony says that{' '}
+        <a href={s.sonyConnect.url}>haptic feedback on a PC needs USB</a>.
+      </p>
+      <p>
+        If only one motor stays silent while the other runs, none of those is the cause. That points to the motor or its
+        wire.
+      </p>
+    </div>
+  </section>
+  <section class="section wrap split" aria-labelledby="cannot">
+    <h2 id="cannot">Can a browser prove that a motor is broken?</h2>
+    <div class="prose limits">
+      <p>
+        No. The browser can ask a motor to run. It gets no answer about whether the motor moved, so the result rests on
+        what you felt. Some controllers also have a small motor in each trigger. Chrome and Edge can run those, and when
+        they report it the test adds two steps.
+      </p>
+      <p>
+        If vibration works but the character on screen moves by itself, that is a different fault. Run the{' '}
+        <a href="/stick-drift-test/">stick drift test</a> for that.
+      </p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,43 @@
+---
+import Document from '../layouts/Document.astro';
+import owner from '../data/owner.json';
+---
+
+<Document
+  path="/contact/"
+  heading="Contact"
+  intro="Email is the only way to reach us. There is no form, so nothing you write passes through this website."
+>
+  <p class="lead">
+    <a href={`mailto:${owner.email}`}>{owner.email}</a>
+  </p>
+  <h2>What helps us answer</h2>
+  <ul>
+    <li>
+      <strong>A reading that looks wrong:</strong> the controller, the browser and its version, whether you used a cable
+      or Bluetooth, and what you expected to see.
+    </li>
+    <li>
+      <strong>A controller that is not detected:</strong> its make and model, and your computer or phone.
+    </li>
+    <li>
+      <strong>A mistake on a page:</strong> the address of the page and the sentence.
+    </li>
+    <li>
+      <strong>A privacy request:</strong> what you would like us to do. See the{' '}
+      <a href="/privacy-policy/">privacy policy</a>.
+    </li>
+    <li>
+      <strong>An accessibility problem:</strong> what you were trying to do and any assistive technology you use.
+    </li>
+  </ul>
+  <h2>When to expect a reply</h2>
+  <p>
+    We do not offer a support service and cannot promise a reply time. Please do not send passwords, payment details or
+    your controller’s serial number.
+  </p>
+  <h2>Who receives your message</h2>
+  <p>
+    {owner.operator}, the company in {owner.country} that operates this site.
+  </p>
+</Document>

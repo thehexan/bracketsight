@@ -1,0 +1,43 @@
+---
+import Controller from './Controller.astro';
+---
+
+<section class="tool vibration" data-vibration data-state="waiting" aria-labelledby="tool-heading">
+  <div class="stage">
+    <div class="tool-intro">
+      <h1 id="tool-heading">Test controller vibration</h1>
+      <p class="lead">
+        This controller vibration test runs each rumble motor on its own, so you can tell which one has failed. It takes
+        about 20 seconds and works in Chrome, Edge and Safari.
+      </p>
+    </div>
+    <div class="tool-dial">
+      <Controller motors label="Drawing of a controller with one vibration motor in each handle" />
+    </div>
+    <div class="status">
+      <p class="step" data-step hidden></p>
+      <div role="status">
+        <p class="status-title" data-title>
+          Connect your controller and press any button
+        </p>
+        <p data-detail>A USB cable is the most reliable. Until then, you can see how the test runs.</p>
+      </div>
+    </div>
+    <div class="answers" role="group" aria-label="Your answer" data-answers hidden></div>
+    <div class="tool-action">
+      <button type="button" class="primary" data-action>
+        Show me how it works
+      </button>
+      <button type="button" data-second hidden>
+        Stop
+      </button>
+      <noscript>
+        <p>The test needs JavaScript to run the motors.</p>
+      </noscript>
+    </div>
+  </div>
+  <div class="results wrap" data-results role="region" aria-label="Vibration result" hidden></div>
+</section>
+<script>
+  import '../client/vibration-view.ts';
+</script>

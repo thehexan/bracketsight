@@ -1,0 +1,98 @@
+---
+import Document from '../layouts/Document.astro';
+import { adsOn } from '../data/adsense.ts';
+import owner from '../data/owner.json';
+---
+
+<Document
+  path="/about/"
+  heading="About BracketSight Controller Lab"
+  intro="BracketSight shows what a game controller is really reporting, so you can decide whether to clean it, repair it or leave it alone."
+>
+  <h2>Who made it</h2>
+  <p>
+    BracketSight was created by{' '}
+    <a href={owner.creatorUrl} rel="me">
+      {owner.creator}
+    </a>
+    , an applied AI engineer with more than seven years in software engineering and a focus on production AI since 2023.
+    Ali designed the test, built the interface and runs the site.
+  </p>
+  <dl class="facts">
+    <div>
+      <dt>Role</dt>
+      <dd>{owner.role}, founder of Lehexan</dd>
+    </div>
+    <div>
+      <dt>Experience</dt>
+      <dd>More than seven years, across web and mobile products</dd>
+    </div>
+    <div>
+      <dt>Education</dt>
+      <dd>
+        {owner.degree}, {owner.university}, {owner.universityCity}
+      </dd>
+    </div>
+    <div>
+      <dt>Works with</dt>
+      <dd>{owner.skills.join(', ')}</dd>
+    </div>
+    <div>
+      <dt>Find Ali</dt>
+      <dd>
+        <a href={owner.creatorUrl} rel="me">
+          Portfolio
+        </a>
+        ,{' '}
+        <a href={owner.github} rel="me">
+          GitHub
+        </a>
+        ,{' '}
+        <a href={owner.linkedin} rel="me">
+          LinkedIn
+        </a>
+      </dd>
+    </div>
+  </dl>
+  <p>
+    That experience is in software, not in repairing controllers. The measurements come from your browser, the advice is
+    limited to what they can support, and repair facts link to the guides they came from.
+  </p>
+  <h2>Who runs it</h2>
+  <p>
+    The site is operated by <a href={owner.operatorUrl}>{owner.operator}</a>, a company registered in {owner.country}{' '}
+    and founded by Ali. Lehexan builds web and mobile software and games. It is responsible for this site and for the
+    data described in the <a href="/privacy-policy/">privacy policy</a>. Write to{' '}
+    <a href={`mailto:${owner.email}`}>{owner.email}</a>.
+  </p>
+  <h2>Why the name</h2>
+  <p>
+    To bracket a measurement is to pin it between two known values. A stick has two that matter: the center it should
+    return to and the edge it should reach. The drawing and the close-ups make the space between them visible.
+  </p>
+  <h2>Why it exists</h2>
+  <p>
+    A faulty stick is hard to judge by feel. The useful question is whether it reads the same way every time it is let
+    go, because that separates a steady offset from dirt or wear. This site answers that question, suggests one next
+    step, and then checks whether the repair worked.
+  </p>
+  <h2>How it earns money</h2>
+  {adsOn ? (
+    <p>
+      The testing and repair pages carry one advertisement each, below the explanation and away from the controls. There
+      are no affiliate links. No advertiser can change a result. See the <a href="/privacy-policy/">privacy policy</a>.
+    </p>
+  ) : (
+    <p>
+      It earns nothing today. There are no ads and no affiliate links, and neither could change a result. If that
+      changes, the <a href="/affiliate-disclosure/">affiliate disclosure</a> and the{' '}
+      <a href="/privacy-policy/">privacy policy</a> will say so first.
+    </p>
+  )}
+  <h2>Work by others</h2>
+  <p>
+    For calibrating a PlayStation controller after a stick has been replaced, we point to the open-source{' '}
+    <a href="https://dualshock-tools.github.io/">dualshock-tools</a> project. It is not ours. The{' '}
+    <a href="/licenses/">licenses page</a> covers the open-source work on this site itself.
+  </p>
+</Document>

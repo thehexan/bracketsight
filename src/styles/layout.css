@@ -1,0 +1,148 @@
+/* Header, title band and footer share one orange field in both themes. */
+.site-header,
+.masthead,
+.stage,
+.site-footer,
+.route-result {
+  background-color: var(--hot);
+  color: var(--night);
+  --ink: var(--night);
+  --key: var(--night);
+  --on-key: #fff;
+}
+.site-header .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 26px;
+  padding-block: 16px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-right: auto;
+  font-family: var(--display);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.logo-name {
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.logo-lab {
+  font-weight: 700;
+  font-size: 16px;
+}
+.mark {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+.site-header nav {
+  display: flex;
+  gap: 0 26px;
+}
+.site-header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-header nav a:hover,
+.site-header nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.4em;
+}
+.masthead {
+  padding-block: clamp(20px, 4vw, 56px) clamp(40px, 6vw, 80px);
+}
+.masthead h1 {
+  max-width: 14em;
+}
+.masthead .lead {
+  margin-top: 20px;
+  font-size: clamp(18px, 1.6vw, 21px);
+  line-height: 1.45;
+  font-weight: 500;
+}
+/* A guide has no tool, so the drawing fills the free half of a wide screen. */
+.guide-head .pad {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .guide-head .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 64px;
+    align-items: center;
+  }
+  .guide-head .pad {
+    display: block;
+  }
+}
+.crumb {
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.crumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.masthead p a {
+  text-decoration-color: currentColor;
+}
+.updated {
+  margin-top: 16px;
+  font-size: 15px;
+}
+.site-footer {
+  margin-top: clamp(72px, 9vw, 128px);
+  padding-block: clamp(48px, 7vw, 96px) 32px;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 40px 72px;
+}
+.footer-lead {
+  font: 800 clamp(30px, 4vw, 50px) / 1.04 var(--display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.footer-grid p + p {
+  margin-top: 20px;
+}
+.footer-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 32px 24px;
+}
+.footer-nav h2 {
+  margin-bottom: 6px;
+  font-size: 19px;
+}
+.footer-grid ul {
+  list-style: none;
+  padding: 0;
+}
+.site-footer li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.site-footer li a:hover {
+  text-decoration: underline;
+}
+.legal {
+  grid-column: 1 / -1;
+  font-size: 15px;
+}

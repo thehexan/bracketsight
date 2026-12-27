@@ -1,0 +1,146 @@
+---
+import AdSlot from '../components/AdSlot.astro';
+import Tool from '../layouts/Tool.astro';
+import { sources as s } from '../data/sources';
+import { thresholds as t } from '../lib/engine/thresholds';
+---
+
+<Tool
+  path="/xbox-controller-test/"
+  tests="full"
+  xbox
+  heading="Test your Xbox controller"
+  intro="This Xbox controller tester reads both sticks, every button and both triggers on your PC, with no app and no console. The first reading takes 3 seconds and the full test about two minutes."
+>
+  <section class="section wrap split" aria-labelledby="connect">
+    <div>
+      <h2 id="connect">Three ways to connect it</h2>
+      <p>
+        These are <a href={s.xboxConnect.url}>Microsoft’s own options</a> for a Windows PC. Press any button afterward,
+        so that the browser notices the controller.
+      </p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Ways to connect an Xbox controller">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Connection</th>
+            <th scope="col">Good to know</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">USB cable</th>
+            <td data-label="Good to know">The best choice for a test, because nothing wireless can get in the way</td>
+          </tr>
+          <tr>
+            <th scope="row">Bluetooth</th>
+            <td data-label="Good to know">
+              Works on many computers and phones. Pair it in the device’s settings first
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Xbox Wireless Adapter for Windows</th>
+            <td data-label="Good to know">Some PCs have it built in. The adapter is not sold in every country</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="reads">
+    <div>
+      <h2 id="reads">What a browser can see</h2>
+      <p>
+        The web standard describes a controller with two sticks, 16 buttons and one system button. Extras fall outside
+        it.
+      </p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Xbox controller parts a browser can read">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Part</th>
+            <th scope="col">Tested here</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Sticks, A, B, X, Y, bumpers, D-pad, View and Menu</th>
+            <td data-label="Tested here">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">Left and right trigger</th>
+            <td data-label="Tested here">Yes, as a scale from 0 to 1 and not just on or off</td>
+          </tr>
+          <tr>
+            <th scope="row">Vibration in the handles and triggers</th>
+            <td data-label="Tested here">
+              On the <a href="/controller-vibration-test/">vibration test</a>. The triggers need Chrome or Edge
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Xbox button</th>
+            <td data-label="Tested here">Not counted. Your computer may keep it for itself</td>
+          </tr>
+          <tr>
+            <th scope="row">Share button, Elite paddles, battery and firmware</th>
+            <td data-label="Tested here">No. They are not part of the standard layout</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="triggers">
+    <h2 id="triggers">How to test Xbox bumpers and LT/RT travel</h2>
+    <div class="prose limits">
+      <p>
+        The bumpers are simple switches, so press each one a few times. One that works only sometimes, or counts twice,
+        may be worn. Two presses less than {t.doublePressMs} milliseconds apart are marked in the result.
+      </p>
+      <p>
+        LT and RT are scales. They should read 0.00 when you leave them alone and 1.00 when you pull them all the way.
+        The full test records both ends and checks that the value comes back to within {t.triggerReturn.toFixed(2)} of
+        where it started.
+      </p>
+      <p>
+        A trigger that never gets close to 1.00 can make a car accelerate too slowly in a racing game. One that does not
+        return can brake or shoot by itself, which is easy to mistake for a fault in the game.
+      </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="drift">
+    <h2 id="drift">If a stick drifts</h2>
+    <div class="prose limits">
+      <p>
+        Microsoft has a free recalibration tool for minor stick and trigger issues. It suits a stick that settles in the
+        same spot every time, a little off center. It does not cure wear.
+      </p>
+      <p>
+        <a href="/fix-stick-drift/xbox/">Troubleshoot Xbox stick drift</a> explains which reading is worth
+        recalibrating, and what to do when it is not.
+      </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="questions">
+    <h2 id="questions">Common questions</h2>
+    <div class="prose limits">
+      <h3>Can this page recalibrate my controller?</h3>
+      <p>No. It only reads what the controller sends and cannot change anything on it. Use Microsoft’s app for that.</p>
+      <h3>Which Xbox controllers work?</h3>
+      <p>
+        Any that your browser reports with the standard layout. If yours comes up as an unknown layout, you still see
+        its live values, but the guided test is off, because the page would only be guessing which stick is which.
+      </p>
+      <h3>The names on screen are not A, B, X and Y. Why?</h3>
+      <p>
+        They follow the name your browser gives the controller. Some adapters and drivers present an Xbox controller as
+        something else. The test itself is not affected.
+      </p>
+    </div>
+  </section>
+  <AdSlot />
+</Tool>

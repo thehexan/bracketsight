@@ -1,0 +1,132 @@
+---
+import { ENGINE_VERSION, thresholds as t } from '../lib/engine/thresholds.ts';
+import Document from '../layouts/Document.astro';
+---
+
+<Document
+  path="/how-we-test/"
+  heading="How our controller tests work"
+  intro="The numbers show the stick position your browser reports, from 0 at the center to about 1 at the edge. The thresholds below are our own starting points and have not yet been tuned with real controllers."
+>
+  <h2>What this version does</h2>
+  <p>
+    It guides you through a rest test and a range test for each stick, and a check of the buttons and triggers. It then
+    compares the measurements with the thresholds below. The live drawing and its numbers work without starting a test.
+  </p>
+  <h2>What each measurement means</h2>
+  <div class="table" tabindex="0" role="region" aria-label="Measurements and thresholds">
+    <table class="stack">
+      <thead>
+        <tr>
+          <th scope="col">Measurement</th>
+          <th scope="col">Meaning</th>
+          <th scope="col">Needs attention</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Offset</th>
+          <td data-label="Meaning">How far from center the stick rests on average</td>
+          <td data-label="Needs attention">{t.offset.toFixed(2)} or more</td>
+        </tr>
+        <tr>
+          <th scope="row">Scatter</th>
+          <td data-label="Meaning">The largest gap between rest points after eight releases</td>
+          <td data-label="Needs attention">{t.scatter.toFixed(2)} or more</td>
+        </tr>
+        <tr>
+          <th scope="row">Jitter</th>
+          <td data-label="Meaning">How much the reading moves while the stick is at rest</td>
+          <td data-label="Needs attention">{t.jitter} or more</td>
+        </tr>
+        <tr>
+          <th scope="row">Spikes</th>
+          <td data-label="Meaning">Single readings more than {t.spikeDistance.toFixed(2)} from the usual rest point</td>
+          <td data-label="Needs attention">{t.spikeCount} or more</td>
+        </tr>
+        <tr>
+          <th scope="row">Reach</th>
+          <td data-label="Meaning">The shortest distance the stick reaches in a full circle</td>
+          <td data-label="Needs attention">Below {t.minReach.toFixed(2)}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <h2>How a stick drift percentage is calculated</h2>
+  <p>
+    The browser reports two numbers for a stick, x and y, each from −1 to 1. The distance from the center is the square
+    root of (x × x + y × y). A stick that rests at x = 0.06 and y = 0.08 is 0.10 from the center.
+  </p>
+  <p>
+    Other testers often write the same distance as a percentage, so 0.10 becomes 10%. It is a share of the stick’s
+    travel. It does not mean that 10% of the hardware is damaged.
+  </p>
+  <h2>Offset and jitter are different faults</h2>
+  <p>
+    Offset is where the stick rests. Jitter is how much that reading trembles while nobody touches it. A stick can be
+    far off center and perfectly still, or centered and restless. A deadzone can hide both, but only up to its own size.
+  </p>
+  <h2>How the tests work</h2>
+  <h3>Rest test</h3>
+  <p>
+    You push the stick and let it go in eight directions. After each release the test waits 400 milliseconds, then
+    records for 600. A steady stick stops in nearly the same place every time. If you touch the stick or leave the page
+    while it records, that direction is repeated.
+  </p>
+  <h3 id="range">Range test, or circularity test</h3>
+  <p>
+    You make two slow circles in each direction. The circle is divided into 72 sectors, the same number as the marks
+    around the stick. The test gives no score until at least {t.coverage * 100}% of them have been reached.
+  </p>
+  <p>
+    The verdict uses the weakest sector. The result also lists the average difference from a perfect circle, which other
+    testers call the circularity error.
+  </p>
+  <h3>Buttons and triggers</h3>
+  <p>
+    Each button must be pressed and let go once. Two presses less than {t.doublePressMs} milliseconds apart are reported
+    as a possible fault, because a worn contact can do that. For triggers, the test shows the lowest and highest values
+    and whether the trigger returns to rest.
+  </p>
+  <h2>How the result is chosen</h2>
+  <p>
+    High scatter, high jitter or {t.spikeCount} or more spikes mean the stick is unstable, whatever its offset. One or
+    two spikes are too few to judge, so you are asked to repeat the test. If the repeat is the same, you see the
+    readings and we say that the cause is unclear. If any part is missing, there is no verdict for it.
+  </p>
+  <h2>How two tests are compared</h2>
+  <p>
+    Only results from the same version of the test are compared. A difference below 0.01 is called “no clear change”,
+    because it is about one step of the stick. If one reading improves and another gets worse, the stick is not called
+    improved. When you share a result, the verdict is worked out again from the numbers in the link.
+  </p>
+  <h2>How the repair finder chooses</h2>
+  <p>
+    It follows fixed rules in this order: test first, use a warranty before opening anything, clean around the stick,
+    and replace a part last. It suggests calibration only for a stick that has already been replaced and settles in one
+    place. It has no prices of its own and earns nothing from its answer.
+  </p>
+  <h2>How the vibration test works</h2>
+  <p>
+    It runs one motor at a time for less than a second and asks what you felt. The browser cannot sense movement, so
+    your answers are the measurement.
+  </p>
+  <h2>What a browser cannot measure</h2>
+  <p>
+    It cannot reliably measure input delay or how often the controller sends data, so we do not show either. It also
+    sees the position after the controller’s own processing, not the raw signal from the sensor.
+  </p>
+  <h2>Precision</h2>
+  <p>
+    Many controllers divide each direction of movement into 256 steps from one side to the other, so one step is about
+    0.008. We show two decimal places because more would suggest accuracy that is not there.
+  </p>
+  <h2 id="text">How this text is written</h2>
+  <p>
+    The text is drafted with the help of AI. Claims about repairs, warranties and browsers are linked to the page they
+    came from, with the date we read it.
+  </p>
+  <h2>Version history</h2>
+  <p>Version {ENGINE_VERSION}, December 27, 2026: guided rest, range, button and trigger tests.</p>
+  <p>Version 0.1, December 27, 2026: live stick view and first draft of the thresholds.</p>
+</Document>

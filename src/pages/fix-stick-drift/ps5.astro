@@ -1,0 +1,153 @@
+---
+import AdSlot from '../../components/AdSlot.astro';
+import Guide from '../../layouts/Guide.astro';
+import { sources as s } from '../../data/sources.ts';
+---
+
+<Guide
+  path="/fix-stick-drift/ps5/"
+  heading="How to fix stick drift on a PS5 controller"
+  intro="Start with what is free: try a second game, reset the controller, and clean around the stick. If the drift comes back after that, the stick is most likely worn. On a DualSense Edge you can swap it in minutes. On a standard DualSense it takes soldering or a repair."
+>
+  <section class="section wrap split" aria-labelledby="games">
+    <div>
+      <h2 id="games">DualSense drift in one game or every game?</h2>
+      <p>This is the cheapest check there is, and it can save you a repair.</p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Where the drift appears">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Where it drifts</th>
+            <th scope="col">Where to look</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">In one game only</th>
+            <td data-label="Where to look">
+              That game’s settings. Its deadzone may be smaller than in your other games, so a tiny offset shows
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">In every game, and the test finds an offset</th>
+            <td data-label="Where to look">The controller. Follow the steps below</td>
+          </tr>
+          <tr>
+            <th scope="row">In every game, but the test looks healthy</th>
+            <td data-label="Where to look">
+              Everything around it: a second controller that is switched on, the wireless link, or old software. Test
+              again when it happens, because drift can come and go
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="steps">
+    <div>
+      <h2 id="steps">Five steps, in this order</h2>
+      <p>Change one thing at a time. Otherwise you will not know which one helped.</p>
+    </div>
+    <ol class="route">
+      <li>
+        <span>Measure</span>
+        <p>
+          Connect the controller to a computer by USB and <a href="/stick-drift-test/">check both sticks for drift</a>.
+          The result is saved in your browser as your “before”.
+        </p>
+      </li>
+      <li id="reset">
+        <span>Reset</span>
+        <p>
+          <a href={s.sonyHelp.url}>Sony’s steps</a>: switch off the PS5 and unplug the controller. On the back, next to
+          the Sony logo, is a small hole. Press the button inside with a pin for at least 5 seconds. Then connect the
+          USB cable to the console and press the PS button.
+        </p>
+      </li>
+      <li>
+        <span>Update</span>
+        <p>
+          Install the latest PS5 system software. On a PC, <a href={s.sonyConnect.url}>PlayStation Accessories</a>{' '}
+          updates the controller itself.
+        </p>
+      </li>
+      <li>
+        <span>Clean</span>
+        <p>
+          With the power off, work a cotton swab with a little <a href={s.ifixitDrift.url}>90% isopropyl alcohol</a>{' '}
+          around the base of the stick. Wait until it is completely dry.
+        </p>
+      </li>
+      <li>
+        <span>Compare</span>
+        <p>Run the same test in the same browser, with the same cable. Both readings appear side by side.</p>
+      </li>
+    </ol>
+  </section>
+
+  <AdSlot />
+
+  <section class="section wrap split" aria-labelledby="recalibrate">
+    <h2 id="recalibrate">Does a reset recalibrate the sticks?</h2>
+    <div class="prose limits">
+      <p>
+        Sony does not say that it does. For the DualSense Edge it says that{' '}
+        <a href={s.sonyEdgeHelp.url}>resetting will not reconfigure the controller</a>. So a reset may clear a software
+        fault, but do not expect it to move the center of a stick.
+      </p>
+      <p>
+        You can see it for yourself. Measure the stick, reset the controller and measure again. If both numbers are the
+        same to within 0.01, the reset changed nothing about the drift.
+      </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="replace">
+    <h2 id="replace">When cleaning is not enough</h2>
+    <div class="prose limits">
+      <h3>DualSense Edge</h3>
+      <p>
+        The stick is a separate module that slides out. <a href={s.ifixitEdge.url}>iFixit’s guide</a> needs no soldering
+        for it, so replacing the module makes sense as soon as cleaning has failed.
+      </p>
+      <h3>Standard DualSense</h3>
+      <p>
+        The stick is soldered to the board, and taking it off destroys it. <a href={s.ifixitDualSense.url}>iFixit</a>{' '}
+        calls the job difficult and plans up to four hours for it. If you have never soldered, compare a repair shop
+        with a new controller in the <a href="/fix-stick-drift/#costs">cost comparison</a>.
+      </p>
+      <p>
+        A new stick can rest off center at first, because the controller still expects the old one. That is the moment
+        for calibration. Before that, it can make a worn stick worse.
+      </p>
+      <h3>Still under warranty?</h3>
+      <p>
+        Then stop before you open it. In the US and Canada, <a href={s.sonyWarranty.url}>Sony’s accessory warranty</a>{' '}
+        lasts one year and asks the original buyer for proof of purchase.
+      </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="questions">
+    <h2 id="questions">Common questions</h2>
+    <div class="prose limits">
+      <h3>Why does my PS5 camera move by itself?</h3>
+      <p>
+        In most games the right stick turns the camera, so test that one first. If the character walks away on its own,
+        look at the left stick.
+      </p>
+      <h3>Can I check the drift before I open the controller?</h3>
+      <p>
+        Yes, and you should. The <a href="/ps5-controller-test/">PS5 controller test</a> reads the sticks from outside
+        and changes nothing. Keep the result: a repair shop can use it too.
+      </p>
+      <h3>Which step is right for me?</h3>
+      <p>
+        Answer five questions in the <a href="/fix-stick-drift/#dualsense">repair finder</a>. The DualSense is already
+        selected.
+      </p>
+    </div>
+  </section>
+</Guide>

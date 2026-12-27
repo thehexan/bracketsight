@@ -1,0 +1,220 @@
+---
+import RestPlot from '../components/RestPlot.astro';
+import Tool from '../layouts/Tool.astro';
+import { sample } from '../data/example.ts';
+import { format } from '../lib/view/dial.ts';
+import { thresholds as t } from '../lib/engine/thresholds.ts';
+
+const before = sample('offset');
+const after = sample('healthy');
+const rows = [
+  { name: 'Distance from center', a: before.offset, b: after.offset, full: 0.1 },
+  { name: 'Shortfall at the edge', a: 1 - before.reach, b: 1 - after.reach, full: 0.1 },
+];
+---
+
+<Tool
+  path="/"
+  tests="full"
+  heading="Test your gamepad online"
+  intro="This gamepad and controller tester measures both sticks, every button and the triggers. The quick check takes 3 seconds, the full test about two minutes. Nothing leaves your browser."
+>
+  <section class="section wrap sample" aria-labelledby="sample">
+    <div>
+      <h2 id="sample">Drift is a number, not a feeling</h2>
+      <p class="num">
+        <strong>{format(before.offset)}</strong>
+        <span>from center after you let go. Below {t.offset.toFixed(2)} is likely healthy.</span>
+      </p>
+      <p>
+        The test lets the stick go eight times and marks where it stops. This one stops off center, always in the same
+        place, so the first step is to clean around it.
+      </p>
+      <p class="note soft">Simulated example. Our limits are estimates until they are tuned with real controllers.</p>
+    </div>
+    <div class="pair">
+      <RestPlot
+        profile="offset"
+        title={`${format(before.offset)}, rests off center`}
+        caption="Worn stick, let go eight times"
+      />
+      <RestPlot
+        profile="healthy"
+        title={`${format(after.offset)}, rests in the center`}
+        caption="New stick, let go eight times"
+      />
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="route">
+    <div>
+      <h2 id="route">From a faulty stick to a proven fix</h2>
+      <p>
+        A number on its own does not repair anything. The test is the first of four steps, and each one leads to the
+        next.
+      </p>
+    </div>
+    <ol class="route">
+      <li>
+        <span>Test</span>
+        <p>Measure where each stick rests, how far it reaches, and whether every button and trigger responds.</p>
+      </li>
+      <li>
+        <span>Understand</span>
+        <p>
+          Read what the numbers suggest in one plain sentence, with a close-up of where the stick settled eight times.
+        </p>
+      </li>
+      <li>
+        <span>Fix</span>
+        <p>
+          <a href="/fix-stick-drift/">Find the right fix</a> for your controller, warranty and skills. Sometimes the
+          answer is to leave it alone.
+        </p>
+      </li>
+      <li>
+        <span>Prove</span>
+        <p>
+          Run the same test again. Both results appear side by side, and you can send them to a buyer or a repair shop
+          as a link.
+        </p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section band night" aria-labelledby="compare">
+    <div class="wrap">
+      <h2 id="compare">The same test, twice</h2>
+      <p class="lead soft">
+        A repair is only finished when the second reading is better than the first. Your tests are saved in your
+        browser, and nowhere else.
+      </p>
+      <dl class="bars">
+        {rows.map((r) => (
+          <div>
+            <dt>{r.name}</dt>
+            {[
+              ['Before', r.a],
+              ['After', r.b],
+            ].map(([when, v], i) => (
+              <dd class:list={[i && 'now']}>
+                <span>{when}</span>
+                <svg aria-hidden="true">
+                  <rect width={`${Math.min(100, (Number(v) / r.full) * 100).toFixed(1)}%`} height="20" rx="4" />
+                </svg>
+                <span>{format(Number(v))}</span>
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+      <p class="note soft">Simulated example. Shorter bars are better.</p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="pc">
+    <div>
+      <h2 id="pc">How to test controller buttons on a PC</h2>
+      <p>No program to install and no account. The same steps work on a Mac.</p>
+    </div>
+    <ol class="route">
+      <li>
+        <span>Connect</span>
+        <p>Use a USB data cable, or pair the controller in the Bluetooth settings.</p>
+      </li>
+      <li>
+        <span>Wake it</span>
+        <p>Open this page and press any button. The drawing starts to follow your hands.</p>
+      </li>
+      <li>
+        <span>Press</span>
+        <p>
+          A part that lights up means that the browser received the press. Count them: the page shows how many of the 16
+          it has seen.
+        </p>
+      </li>
+      <li>
+        <span>Squeeze</span>
+        <p>Run the full test for the triggers, because a light alone does not show how far they travel.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="works">
+    <div>
+      <h2 id="works">What works with what</h2>
+      <p>Some controllers stay hidden from the browser until you press a button.</p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Supported controllers table">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Controller</th>
+            <th scope="col">Guided test</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">
+              <a href="/ps5-controller-test/">DualSense, DualSense Edge</a> and DualShock 4
+            </th>
+            <td data-label="Guided test">Yes, in current Chrome, Edge, Firefox and Safari</td>
+          </tr>
+          <tr>
+            <th scope="row">
+              <a href="/xbox-controller-test/">Xbox controllers</a>
+            </th>
+            <td data-label="Guided test">Yes, where the browser reports them</td>
+          </tr>
+          <tr>
+            <th scope="row">Switch and other gamepads</th>
+            <td data-label="Guided test">
+              Often. If the layout is unknown, you see the raw axes without the guided test
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="questions">
+    <h2 id="questions">Common questions</h2>
+    <div class="prose limits">
+      <h3>My controller does not show up. What should I do?</h3>
+      <p>
+        Press a button with this page open. Browsers may hide a controller until somebody uses it. If nothing happens,
+        try another cable, because some carry power but no data, then reload the page. There is more help for a{' '}
+        <a href="/ps5-controller-test/#connect">PS5 controller that does not connect</a>.
+      </p>
+      <h3>Can I check a used controller before I buy it?</h3>
+      <p>
+        Yes. The <a href="/used-controller-test/">used controller check</a> has the same test and a list of what to look
+        at by hand.
+      </p>
+      <h3>Which test should I start with?</h3>
+      <p>
+        If the character moves by itself, <a href="/stick-drift-test/">check both sticks for drift</a>. It is the
+        shortest test. If the controller no longer shakes, <a href="/controller-vibration-test/">test the rumble</a>.
+        For anything else, start on this page.
+      </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="limits">
+    <h2 id="limits">What a reading cannot tell you</h2>
+    <div class="prose limits">
+      <p>
+        A browser reading is an indication, not proof of a hardware fault. Dirt, wear, a loose cable and the browser
+        itself can all affect it.
+      </p>
+      <p>
+        Calibration does not repair a worn stick, and it can make a drifting one worse. Cleaning comes first.
+        Calibration is mainly useful after the stick has been replaced.
+      </p>
+      <p>
+        A browser cannot measure input lag or polling rate reliably, so this site does not show either.{' '}
+        <a href="/how-we-test/">Read how each measurement works</a>.
+      </p>
+    </div>
+  </section>
+</Tool>

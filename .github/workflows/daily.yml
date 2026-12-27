@@ -1,0 +1,28 @@
+name: Live site
+# Does nothing until the repository variable SITE_LIVE is set to true, after launch.
+on:
+  schedule:
+    - cron: '40 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  look:
+    if: vars.SITE_LIVE == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/check-live.mjs https://bracketsight.com
+      - name: Open one issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="The live site failed its daily check"
+          open=$(gh issue list --state open --search "$title in:title" --json number --jq length)
+          if [ "$open" = "0" ]; then
+            gh issue create --title "$title" --body "See ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. The previous version can be restored in Cloudflare Pages."
+          fi

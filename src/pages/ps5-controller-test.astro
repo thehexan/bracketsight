@@ -1,0 +1,157 @@
+---
+import AdSlot from '../components/AdSlot.astro';
+import Tool from '../layouts/Tool.astro';
+import { sources as s } from '../data/sources.ts';
+import { thresholds as t } from '../lib/engine/thresholds.ts';
+---
+
+<Tool
+  path="/ps5-controller-test/"
+  tests="full"
+  heading="Test your PS5 controller"
+  intro="This PS5 controller tester reads both DualSense sticks, every button and the full travel of L2 and R2. It only reads, so the settings and calibration of your controller stay as they are."
+>
+  <section class="section wrap split" aria-labelledby="map">
+    <div>
+      <h2 id="map">Which DualSense inputs a browser can read</h2>
+      <p>
+        The <a href={s.w3cGamepad.url}>web standard</a> gives each control a number. A DualShock 4 follows the same map,
+        with Share in place of Create.
+      </p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="DualSense button map">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">Control</th>
+            <th scope="col">Number</th>
+            <th scope="col">Tested here</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Cross, Circle, Square, Triangle</th>
+            <td data-label="Number">0 to 3</td>
+            <td data-label="Tested here">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">L1 and R1</th>
+            <td data-label="Number">4 and 5</td>
+            <td data-label="Tested here">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">L2 and R2</th>
+            <td data-label="Number">6 and 7</td>
+            <td data-label="Tested here">Yes, over their whole travel</td>
+          </tr>
+          <tr>
+            <th scope="row">Create and Options</th>
+            <td data-label="Number">8 and 9</td>
+            <td data-label="Tested here">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">L3 and R3, pressing a stick in</th>
+            <td data-label="Number">10 and 11</td>
+            <td data-label="Tested here">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">D-pad</th>
+            <td data-label="Number">12 to 15</td>
+            <td data-label="Tested here">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">Touchpad, microphone, speaker, light bar and motion sensors</th>
+            <td data-label="Number">None</td>
+            <td data-label="Tested here">No. The standard layout has no place for them</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="l2r2">
+    <h2 id="l2r2">How to check L2 and R2</h2>
+    <div class="prose limits">
+      <p>
+        In the last step of the full test, squeeze L2 slowly to the end and let it go. Then do the same with R2. The
+        result lists the lowest and highest value of each, where 0 is untouched and 1 is fully pulled.
+      </p>
+      <p>
+        Compare the two sides. If L2 ends near 1.00 and R2 stops at 0.80, R2 is losing travel. If a value stays more
+        than {t.triggerReturn.toFixed(2)} above its starting point after you let go, the trigger is not coming back all
+        the way.
+      </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="connect">
+    <div>
+      <h2 id="connect">PS5 controller not connecting to your PC?</h2>
+      <p>
+        Find the step where it stops. Sony supports the DualSense on{' '}
+        <a href={s.sonyConnect.url}>Windows 10 and 11, macOS 11.3, Android 12 and iOS 14.5</a>, or anything newer.
+      </p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Where a PS5 connection stops">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">What happens</th>
+            <th scope="col">What to try</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">It charges, but the computer does not list it</th>
+            <td data-label="What to try">Another USB cable. Some carry power and no data</td>
+          </tr>
+          <tr>
+            <th scope="row">Bluetooth does not find it</th>
+            <td data-label="What to try">
+              Unplug the cable and hold the PS button until the player light goes out. Then hold Create and the PS
+              button together until the light bar blinks
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Windows lists it, but this page does not</th>
+            <td data-label="What to try">
+              Press a button with this page in front. Close games and other programs that use the controller, then
+              reload
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Nothing helps</th>
+            <td data-label="What to try">
+              <a href="/fix-stick-drift/ps5/#reset">Reset the controller</a>, then try a second computer or a phone
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <AdSlot />
+
+  <section class="section wrap split" aria-labelledby="questions">
+    <h2 id="questions">Common questions</h2>
+    <div class="prose limits">
+      <h3>USB or Bluetooth?</h3>
+      <p>
+        Sticks and buttons can be read over both. Choose USB for the{' '}
+        <a href="/controller-vibration-test/">rumble test</a>: Sony says that haptic feedback on a PC needs a USB
+        connection, and that it is not compatible with a Mac or a phone. A silent motor there proves nothing.
+      </p>
+      <h3>Can I test a PS4 controller here?</h3>
+      <p>
+        Yes. Connect a DualShock 4 to your laptop with a data cable or over Bluetooth, and press a button. The names on
+        screen follow PlayStation’s own. If the labels are different, your browser sees another type of controller,
+        which is usually a driver or an adapter and not a broken button.
+      </p>
+      <h3>A stick is off center. What now?</h3>
+      <p>
+        Repeat the test once to be sure. Then follow the steps to{' '}
+        <a href="/fix-stick-drift/ps5/">troubleshoot PS5 stick drift</a>, which start with the ones that cost nothing.
+      </p>
+    </div>
+  </section>
+</Tool>

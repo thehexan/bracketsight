@@ -1,0 +1,166 @@
+---
+import AdSlot from '../components/AdSlot.astro';
+import RestPlot from '../components/RestPlot.astro';
+import Tool from '../layouts/Tool.astro';
+import { thresholds as t } from '../lib/engine/thresholds.ts';
+import { sources as s } from '../data/sources.ts';
+---
+
+<Tool
+  path="/stick-drift-test/"
+  tests="drift"
+  heading="Stick drift test"
+  intro="This stick drift test shows whether a stick reports movement when nobody is touching it. The quick check takes 3 seconds. The full test lets each stick go in eight directions, because drift often shows in only some of them."
+>
+  <section class="section wrap split" aria-labelledby="run">
+    <h2 id="run">How to check for stick drift at rest</h2>
+    <ol class="route">
+      <li>
+        <span>Connect</span>
+        <p>Plug the controller in or pair it, then press any button so the browser can see it.</p>
+      </li>
+      <li>
+        <span>Push</span>
+        <p>Push the stick fully in one direction, then let it spring back by itself. Do not guide it.</p>
+      </li>
+      <li>
+        <span>Wait</span>
+        <p>Keep your thumb off for about a second while the test records where the stick settles.</p>
+      </li>
+      <li>
+        <span>Repeat</span>
+        <p>Follow the orange dot through eight directions, then do the other stick. It takes about 30 seconds.</p>
+      </li>
+    </ol>
+  </section>
+  <section class="section wrap split" aria-labelledby="meaning">
+    <div>
+      <h2 id="meaning">What the number suggests</h2>
+      <p>These limits are our own starting points, not an industry standard.</p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="Reading guide table">
+      <table class="stack">
+        <thead>
+          <tr>
+            <th scope="col">What you see</th>
+            <th scope="col">What it suggests</th>
+            <th scope="col">What to do</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Below {t.offset.toFixed(2)} each time</th>
+            <td data-label="What it suggests">The stick is likely healthy</td>
+            <td data-label="What to do">Leave it alone</td>
+          </tr>
+          <tr>
+            <th scope="row">{t.offset.toFixed(2)} or more, always in the same place</th>
+            <td data-label="What it suggests">A steady offset</td>
+            <td data-label="What to do">
+              Clean around it first, then <a href="/fix-stick-drift/">find the right fix</a>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">A different place each time, or a number that jumps</th>
+            <td data-label="What it suggests">Likely dirt or wear</td>
+            <td data-label="What to do">Clean it, then replace the stick if it continues. Do not calibrate</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <AdSlot />
+  <section class="section wrap split" aria-labelledby="closeup">
+    <div>
+      <h2 id="closeup">Why the test asks eight times</h2>
+      <p>
+        A worn stick can look perfect after one push and drift after the next. So the result shows a close-up of the
+        center, with one dot for each place the stick settled. These two faults need different repairs, and a single
+        number cannot tell them apart.
+      </p>
+      <p class="note">Simulated examples.</p>
+    </div>
+    <div class="pair">
+      <RestPlot
+        profile="offset"
+        title="Steady, but off center"
+        caption="Eight dots in one tight group. The error is always the same."
+      />
+      <RestPlot
+        profile="unstable"
+        title="Does not settle"
+        caption="The dots are spread out. The stick stops somewhere new each time."
+      />
+    </div>
+  </section>
+  <section class="section wrap split" aria-labelledby="why">
+    <h2 id="why">Is it the stick or the game?</h2>
+    <div class="prose limits">
+      <p>
+        If your character walks on its own or the camera keeps turning, test the stick before you blame it. Old software
+        and wrong settings <a href={s.ifixitDrift.url}>can look just like drift</a>.
+      </p>
+      <p>
+        A stick that tests healthy here but moves in one game points to that game’s settings. A stick that is off center
+        here will usually show it in more than one. Then find out{' '}
+        <a href="/fix-stick-drift/#causes">what causes stick drift</a> and what to do about it.
+      </p>
+    </div>
+  </section>
+  <section class="section wrap split" aria-labelledby="deadzone">
+    <h2 id="deadzone">From a drift test to a deadzone</h2>
+    <div class="prose limits">
+      <p>
+        A deadzone is the area around the center that a game ignores. After the full test you get the smallest one
+        likely to hide what we measured, taken from the worst of the eight rest points plus a margin for jitter.
+      </p>
+      <p>
+        It hides drift and does not repair it. A larger deadzone also makes small, careful movements harder. For a stick
+        that does not settle we give no number, because it would soon be wrong.
+      </p>
+    </div>
+  </section>
+  <section class="section wrap split" aria-labelledby="questions">
+    <h2 id="questions">Common questions</h2>
+    <div class="prose limits">
+      <h3>How much stick drift is normal on a new controller?</h3>
+      <p>
+        We know of no published standard. A stick rarely rests at exactly 0.00, and a reading of 0.01 or 0.02 is only
+        one to three steps of the sensor. We call a stick likely healthy below {t.offset.toFixed(2)}, which is our own
+        estimate.
+      </p>
+      <h3>Does a small offset prove that the stick is worn?</h3>
+      <p>
+        No. It can also be dirt, or a center that was never set perfectly. Wear is more likely when the resting place
+        keeps changing.
+      </p>
+      <h3>Is this also a circularity test?</h3>
+      <p>
+        No, this page looks at the center. How far the stick reaches around the edge is part of the{' '}
+        <a href="/">full controller test</a>, and <a href="/how-we-test/#range">this is how it is measured</a>.
+      </p>
+      <h3>How do I check it again after a repair?</h3>
+      <p>
+        Come back to this page in the same browser and repeat the test. The earlier result is still there, and the two
+        are compared for you.
+      </p>
+    </div>
+  </section>
+  <section class="section wrap split" aria-labelledby="limits">
+    <h2 id="limits">Before you act on it</h2>
+    <div class="prose limits">
+      <p>
+        Many controllers report a stick in 256 steps, so one step is about 0.008. A last digit that flickers is normal.
+      </p>
+      <p>
+        Games usually ignore small movements around the center. A stick can show a small offset here and still play
+        well.
+      </p>
+      <p>
+        If the controller is under warranty, check the terms before you open it.{' '}
+        <a href="/how-we-test/">Read how the measurements work</a> and <a href="/disclaimer/">what they cannot prove</a>
+        .
+      </p>
+    </div>
+  </section>
+</Tool>

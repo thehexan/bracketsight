@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base path="/report/">
+  <section class="report" data-report>
+    <header class="masthead">
+      <div class="wrap">
+        <h1 data-report-title>Saved tests</h1>
+        <p class="lead" data-report-lead>
+          Results from this browser. They are stored on this device and are not sent to us.
+        </p>
+      </div>
+    </header>
+    <div class="wrap" data-report-body>
+      <noscript>
+        <p>Reading a saved or shared result needs JavaScript.</p>
+      </noscript>
+    </div>
+  </section>
+</Base>
+<script>
+  import '../client/report-page.ts';
+</script>

@@ -1,0 +1,36 @@
+---
+import Base from './Base.astro';
+import Controller from '../components/Controller.astro';
+import { getPage } from '../data/pages.ts';
+interface Props {
+  path: string;
+  heading: string;
+  intro: string;
+  xbox?: boolean;
+}
+const { path, heading, intro, xbox = false } = Astro.props;
+const drawing = xbox ? ({ layout: 'staggered', letters: ['A', 'B', 'X', 'Y'] } as const) : {};
+const page = getPage(path);
+const parent = getPage(page.parent ?? '/');
+const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(page.updated));
+---
+
+<Base path={path}>
+  <header class="masthead guide-head">
+    <div class="wrap">
+      <div>
+        <nav class="crumb" aria-label="Breadcrumb">
+          <a href={parent.path}>{parent.name}</a>
+        </nav>
+        <h1>{heading}</h1>
+        <p class="lead">{intro}</p>
+        <p class="updated">
+          Last updated <time datetime={page.updated}>{date}</time>.{' '}
+          <a href="/how-we-test/#text">How this text is written</a>
+        </p>
+      </div>
+      <Controller label="Drawing of a game controller" {...drawing} />
+    </div>
+  </header>
+  <slot />
+</Base>
