@@ -4,7 +4,7 @@ import Mark from '../components/Mark.astro';
 import displayFont from '../assets/red-hat-display.woff2?url';
 import textFont from '../assets/red-hat-text.woff2?url';
 import owner from '../data/owner.json';
-import { publisher } from '../data/adsense.ts';
+import { loadsAds, publisher } from '../data/adsense.ts';
 import { getPage, isProduction, pages, shareImage } from '../data/pages.ts';
 interface Props {
   path: string;
@@ -111,7 +111,6 @@ const ownPicture = shareImage(page) !== '/og.png';
     <meta name="description" content={page.description} />
     <meta name="robots" content={index ? 'index, follow' : 'noindex, nofollow'} />
     {page.kind !== 'utility' && <link rel="canonical" href={canonical} />}
-    {publisher && <meta name="google-adsense-account" content={`ca-${publisher}`} />}
     <meta property="og:title" content={page.title} />
     <meta property="og:description" content={page.description} />
     <meta property="og:type" content="website" />
@@ -130,6 +129,14 @@ const ownPicture = shareImage(page) !== '/og.png';
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <script is:inline src="/theme.js"></script>
+    {loadsAds(page) && (
+      <script
+        is:inline
+        async
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${publisher}`}
+        crossorigin="anonymous"
+      />
+    )}
     <script is:inline type="application/ld+json" set:html={ld} />
   </head>
   <body>

@@ -306,8 +306,8 @@ At the end of phases 1, 3 and 5, take screenshots at 360, 768 and 1440 px in bot
 **AdSense.** Off by default behind a build setting: `ADS=on` shows the reserved spaces (`src/components/AdSlot.astro`).
 - The company already has an AdSense account. Do not open a second one. The owner adds `bracketsight.com` under Sites in that account and requests a review.
 - Turn ads on only after the site is approved there, using the company's publisher ID.
-- `/ads.txt` and the ownership tag come from the build setting `ADSENSE_PUBLISHER`. Compare the line with the one in the AdSense account, and check that it loads after deploy.
-- Google supports its ad code only under a nonce-based security policy, which static pages cannot supply. Decide how to loosen the policy on pages with ads in phase 6.
+- The owner had Google's code added to every public page on December 28, 2026, before approval, because Google verifies the site with it. The account ID is in `src/data/adsense.ts`.
+- Public pages have a security policy that allows Google's code. `/report/` and `/offline/` keep the strict one and load no ad script.
 - Reserve the space for each ad so that nothing moves.
 - Place ads only below the explanation, at least 150 px from the test area, and never beside connect, calibrate, save or next buttons.
 - Slots on a tool page: (A) after the explanation, (B) between two later sections on long pages, (C) desktop side column beside the reading text only, starting below the tool. Launch with A alone. Add one at a time.

@@ -1,6 +1,5 @@
 ---
 import Document from '../layouts/Document.astro';
-import { adsOn } from '../data/adsense.ts';
 import owner from '../data/owner.json';
 ---
 
@@ -77,18 +76,11 @@ import owner from '../data/owner.json';
     step, and then checks whether the repair worked.
   </p>
   <h2>How it earns money</h2>
-  {adsOn ? (
-    <p>
-      The testing and repair pages carry one advertisement each, below the explanation and away from the controls. There
-      are no affiliate links. No advertiser can change a result. See the <a href="/privacy-policy/">privacy policy</a>.
-    </p>
-  ) : (
-    <p>
-      It earns nothing today. There are no ads and no affiliate links, and neither could change a result. If that
-      changes, the <a href="/affiliate-disclosure/">affiliate disclosure</a> and the{' '}
-      <a href="/privacy-policy/">privacy policy</a> will say so first.
-    </p>
-  )}
+  <p>
+    The plan is advertising from Google AdSense. Google’s code is on our public pages, and ads appear once Google has
+    approved the site. There are no affiliate links. No advertiser can change a result. See the{' '}
+    <a href="/privacy-policy/">privacy policy</a>.
+  </p>
   <h2>Work by others</h2>
   <p>
     For calibrating a PlayStation controller after a stick has been replaced, we point to the open-source{' '}

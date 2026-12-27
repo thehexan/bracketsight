@@ -98,8 +98,11 @@ test('each tool and guide has its own sharing picture and says what it is to sea
   expect(pictures.size).toBe(own.length);
 });
 
-test('no ad code or publisher tag is present until the owner adds it', async ({ page, request }) => {
+test('the private build loads no ad script, and saved results keep the strict policy', async ({ page, request }) => {
   await page.goto('/stick-drift-test/');
-  await expect(page.locator('meta[name="google-adsense-account"], [data-ad]')).toHaveCount(0);
-  expect((await request.get('/ads.txt')).status()).toBe(404);
+  await expect(page.locator('script[src*="googlesyndication"], [data-ad]')).toHaveCount(0);
+  expect(await (await request.get('/ads.txt')).text()).toContain('pub-2801570923331123, DIRECT');
+  const policy = async (path: string) => (await request.get(path)).headers()['content-security-policy'];
+  expect(await policy('/')).toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval' https:");
+  expect(await policy('/report/')).toContain("script-src 'self';");
 });

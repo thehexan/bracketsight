@@ -2,6 +2,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { brotliCompressSync } from 'node:zlib';
 import { join } from 'node:path';
+import { publisher } from '../src/data/adsense.ts';
 import { pages as known } from '../src/data/pages.ts';
 const dist = 'dist';
 const site = 'https://bracketsight.com';
@@ -48,6 +49,10 @@ for (const f of files.filter((x) => x.endsWith('.html'))) {
   const shown = html.replace(/<details[^]*?<\/details>/g, '');
   for (const m of shown.matchAll(/[\w,.;:](?:<a [^>]*>|<strong>)\w|<\/(?:a|strong)>\w/g))
     need(false, `a space is missing after "${shown.slice(m.index - 30, m.index + 1)}"`);
+  // One account, once on each public page, and never where a private result is part of the address.
+  const ads = all(html, /adsbygoogle\.js\?client=(ca-pub-\d+)"/g);
+  need(ads.length === (production && !utility ? 1 : 0), `loads the ad script ${ads.length} times`);
+  need(!/ca-pub-\d+/.test(html.replaceAll(`ca-${publisher}`, '')), 'names another AdSense account');
   // Google does not accept unfinished pages, and a promise about later goes out of date.
   const words = html.replace(/<details[^]*?<\/details>/g, '').replace(/<[^>]+>/g, ' ');
   need(!/coming soon|under construction|not in this version|in a future version/i.test(words), 'reads as unfinished');
@@ -122,8 +127,8 @@ for (const f of files.filter((x) => x.endsWith('.html'))) {
 }
 for (const f of files.filter((x) => /^og.*\.png$/.test(x)))
   if (statSync(join(dist, f)).size > 150 * KB) errors.push(`${f} is over 150 KB`);
-if (process.env.ADS === 'on' && !/aboutads\.info/.test(readFileSync(join(dist, 'privacy-policy/index.html'), 'utf8')))
-  errors.push('ads are on, but the privacy policy does not say so');
+if (!/aboutads\.info/.test(readFileSync(join(dist, 'privacy-policy/index.html'), 'utf8')))
+  errors.push('the privacy policy does not say how to turn off personalized ads');
 
 // Section 22: pages may not repeat each other. Legal pages are exempt.
 for (const line of readFileSync(join(dist, '_redirects'), 'utf8').split('\n')) {
@@ -138,6 +143,8 @@ for (const [file, part] of [
   ['.htaccess', 'Content-Security-Policy'],
   ['.htaccess', 'ErrorDocument 404 /404.html'],
   ['_astro/.htaccess', 'immutable'],
+  ['report/.htaccess', "script-src 'self';"],
+  ['ads.txt', publisher],
 ])
   if (!existsSync(join(dist, file)) || !readFileSync(join(dist, file), 'utf8').includes(part))
     errors.push(`${file} is missing, or has no "${part}"`);

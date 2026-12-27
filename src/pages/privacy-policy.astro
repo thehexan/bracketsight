@@ -1,13 +1,12 @@
 ---
 import Document from '../layouts/Document.astro';
-import { adsOn } from '../data/adsense.ts';
 import owner from '../data/owner.json';
 ---
 
 <Document
   path="/privacy-policy/"
   heading="Privacy policy"
-  intro={`Controller readings stay in your browser. The site has no accounts${adsOn ? '. Some pages show ads from Google, which uses cookies' : ', ads, analytics or tracking cookies'}.`}
+  intro="Controller readings stay in your browser unless you share them. The site has no accounts and no analytics. It works with Google AdSense, which can use cookies."
 >
   <p>
     {owner.operator} (“we”, “us”), a company registered in {owner.country}, is responsible for this site and for the
@@ -45,36 +44,29 @@ import owner from '../data/owner.json';
     that needs, or as long as the law requires. Our legal basis is our legitimate interest in answering you, or a legal
     duty when you make a privacy request.
   </p>
-  <h2>Advertising and analytics</h2>
-  {adsOn ? (
-    <>
-      <p>
-        We show ads through Google AdSense on the testing and repair pages. Third-party vendors, including Google, use
-        cookies to serve ads based on your earlier visits to this website or other websites.
-      </p>
-      <p>
-        Google’s use of advertising cookies enables it and its partners to serve ads to you based on your visits to this
-        site and other sites on the Internet. Third parties may place and read cookies in your browser, or use web
-        beacons or IP addresses to collect information, as a result of ads being shown here.
-      </p>
-      <p>
-        You can turn off personalized advertising in{' '}
-        <a href="https://www.google.com/settings/ads">Google’s Ads Settings</a>, or for other vendors at{' '}
-        <a href="https://www.aboutads.info/choices/">aboutads.info</a>. Google explains{' '}
-        <a href="https://policies.google.com/technologies/partner-sites">how it uses data from sites like this one</a>.
-      </p>
-      <p>
-        In the EEA, the UK and Switzerland, a message from Google asks for your choice before personalized ads are used.
-      </p>
-      <p>No ad ever receives your controller readings.</p>
-    </>
-  ) : (
-    <p>
-      Neither is active. If that changes, this policy will be updated first. It will name each provider, explain how its
-      cookies are used and how to opt out, and offer consent choices where the law requires them, including in the EEA,
-      the UK and Switzerland.
-    </p>
-  )}
+  <h2>Advertising</h2>
+  <p>
+    We use Google AdSense, so our public pages load a script from Google. Google then receives your IP address, details
+    about your browser and the address of the page. Third-party vendors, including Google, use cookies to serve ads
+    based on your earlier visits to this website or other websites.
+  </p>
+  <p>
+    Google’s use of advertising cookies enables it and its partners to serve ads to you based on your visits to this
+    site and other sites on the Internet. Third parties may place and read cookies in your browser, or use web beacons
+    or IP addresses to collect information, as a result of ads being shown here.
+  </p>
+  <p>
+    You can turn off personalized advertising in <a href="https://www.google.com/settings/ads">Google’s Ads Settings</a>
+    , or for other vendors at <a href="https://www.aboutads.info/choices/">aboutads.info</a>. Google explains{' '}
+    <a href="https://policies.google.com/technologies/partner-sites">how it uses data from sites like this one</a>. In
+    the EEA, the UK and Switzerland, personalized ads need your consent.
+  </p>
+  <p>
+    We do not pass your controller readings to Google. The page for <a href="/report/">saved and shared results</a> does
+    not load its script at all.
+  </p>
+  <h2>Analytics</h2>
+  <p>We use none. If that changes, this policy will be updated first.</p>
   <h2>Sharing and transfers</h2>
   <p>
     We do not sell personal data. Our hosting and email providers process it for us, and we may disclose it if the law

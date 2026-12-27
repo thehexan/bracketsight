@@ -58,3 +58,7 @@ Accessibility and best practices were 100 on every run. The heaviest page is 53.
 ## December 28, 2026, after the UX review, on a local server
 
 `npm run check:speed -- 1`, slow 4G only. All ten tool and guide pages score 100, with LCP from 0.91 to 0.95 s and no layout shift. The heaviest page is 61.1 KB compressed.
+
+## December 28, 2026, public build with Google's AdSense script
+
+`npm run check:speed -- 1` against the public build, slow 4G only: performance 96 to 100, LCP 0.91 to 1.01 s, no layout shift, blocking time 75 to 212 ms. Best practices fell from 100 to 77, because Google sets third-party cookies. No ad was shown yet, and ads will add more.

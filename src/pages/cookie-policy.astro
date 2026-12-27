@@ -1,13 +1,12 @@
 ---
 import Document from '../layouts/Document.astro';
-import { adsOn } from '../data/adsense.ts';
 import owner from '../data/owner.json';
 ---
 
 <Document
   path="/cookie-policy/"
   heading="Cookie policy"
-  intro={`${adsOn ? 'We set no cookies ourselves. Google sets some to show ads.' : 'This site sets no cookies.'} It stores your own test results, your theme choice and copies of the pages you open in your browser, and sends none of them to us.`}
+  intro="We set no cookies ourselves. Google can set some for advertising. The site stores your own test results, your theme choice and copies of the pages you open in your browser, and sends none of them to us."
 >
   <h2>What is stored</h2>
   <div class="table" tabindex="0" role="region" aria-label="Items stored on your device">
@@ -48,17 +47,15 @@ import owner from '../data/owner.json';
           <td data-label="Set by">BracketSight</td>
           <td data-label="Lasts">Until you clear it. Older copies are removed as new ones arrive</td>
         </tr>
-        {adsOn && (
-          <tr>
-            <th scope="row">Google advertising cookies</th>
-            <td data-label="Purpose">
-              Choosing ads, limiting how often you see one, and measuring them. Google lists them on{' '}
-              <a href="https://policies.google.com/technologies/cookies">its cookies page</a>
-            </td>
-            <td data-label="Set by">Google and its partners</td>
-            <td data-label="Lasts">Set by Google, and different for each cookie</td>
-          </tr>
-        )}
+        <tr>
+          <th scope="row">Google advertising cookies</th>
+          <td data-label="Purpose">
+            Choosing ads, limiting how often you see one, and measuring them. Google lists them on{' '}
+            <a href="https://policies.google.com/technologies/cookies">its cookies page</a>
+          </td>
+          <td data-label="Set by">Google and its partners</td>
+          <td data-label="Lasts">Set by Google, and different for each cookie</td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -68,11 +65,15 @@ import owner from '../data/owner.json';
     everything, clear the data for this site in your browser’s settings. The site will then follow your device’s light
     or dark setting again.
   </p>
-  <h2>Consent</h2>
+  <h2>Your choice</h2>
   <p>
-    The theme is saved because you chose it, and results are saved to give you the comparison that the test is for, so
-    there is no consent banner. If we add advertising or anything else that needs permission, this page will list it
-    first and explain how to change your choice.
+    The theme is saved because you chose it, and results are saved to give you the comparison that the test is for. Both
+    work without any cookie.
+  </p>
+  <p>
+    For advertising cookies, you can turn off personalized ads in{' '}
+    <a href="https://www.google.com/settings/ads">Google’s Ads Settings</a> or block third-party cookies in your
+    browser. In the EEA, the UK and Switzerland, personalized ads need your consent. The site works the same either way.
   </p>
   <h2>Questions</h2>
   <p>

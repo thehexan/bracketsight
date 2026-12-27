@@ -30,6 +30,7 @@ Read `SPEC.md` (the rules) and `STATUS.md` (what is done and next) before changi
 
 ## Do not break
 
+- No ad script on `/report/`: a shared result is part of its address. `check:site` enforces it.
 - **A push to `main` deploys to bracketsight.com.** Run `npm run check` first.
 - A number on screen always says whose it is. Simulated numbers are never saved or shared.
 - Describe what the browser received. Do not name a cause from one reading.

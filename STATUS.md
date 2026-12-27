@@ -23,7 +23,7 @@
   - Results start with their limit and with what was tested or skipped. Comparisons warn when the browser, connection or controller changed.
   - A shared link names skipped checks, and its contents can be read before it is copied.
   - The repair finder asks whether other games are affected, and hides questions that cannot change the answer.
-- AdSense preparation: ownership tag and `/ads.txt` from one build setting, and policies that match what the site does. No ad code. See `docs/launch.md`.
+- Google's AdSense code (`pub-2801570923331123`) is on every public page since December 28, with matching policies and `/ads.txt`. It stays off `/report/`. See `docs/launch.md`.
 - On phones the live numbers sit under the drawing, so the button bar cannot cover them.
 - For an Xbox stick that rests steadily off center, the repair finder suggests Microsoft's free recalibration tool before a repair.
 - Standard folders, one stylesheet for each part, and ESLint.
@@ -73,7 +73,6 @@
 - GitHub Actions has never run. It runs after the first push to GitHub.
 - `npm audit` reports nothing. Three packages that Astro uses while building are held at patched versions under `overrides` in `package.json`. Remove them when Astro has caught up.
 - Xbox warranty length was not found. See `docs/sources.md`.
-- Real ads need a looser security policy on the pages that show them. See `docs/launch.md`.
 - Hosting is at Hostinger, not Cloudflare as the specification planned. Every build writes an `.htaccess` with the same headers and redirects, tested on Apache. The first deployment of the new site failed, because the panel was still set to Next.js.
 
 ## Next

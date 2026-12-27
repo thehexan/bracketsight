@@ -108,7 +108,7 @@ export const pages = [
     path: '/about/',
     name: 'About',
     kind: 'trust',
-    updated: first,
+    updated: d,
     title: 'About BracketSight Controller Lab',
     description:
       'Who created and operates BracketSight Controller Lab, what it can and cannot tell you, how it plans to earn money, and whose open-source work it uses.',
@@ -144,7 +144,7 @@ export const pages = [
     path: '/cookie-policy/',
     name: 'Cookie policy',
     kind: 'trust',
-    updated: first,
+    updated: d,
     title: 'BracketSight Cookie Policy',
     description:
       'Every item BracketSight stores on your device, what it is for, how long it lasts, and how to remove it.',

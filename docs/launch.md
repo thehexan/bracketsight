@@ -14,7 +14,7 @@ Open the website, then **Deployments → Deployment settings**:
 | Output directory | `dist`                                        |
 | Entry file       | Empty. The site is static and needs no server |
 
-Save, then choose **Redeploy**. If a deployment fails, the previous site stays online. To go back later, use the rollback under Deployments. Hostinger keeps up to two earlier versions.
+Choose **Save and redeploy**. Set the framework as well as the folder: the "Apply fix" button changes only one of them. If a deployment fails, the previous site stays online. To go back later, use the rollback under Deployments. Hostinger keeps up to two earlier versions.
 
 Do not use "Auto-fix" on the Vulnerabilities page for warnings about `next`. They belong to the earlier site, and the list is scanned again on every deployment.
 
@@ -38,14 +38,14 @@ The domain has no SPF record, so its email is more likely to be marked as spam. 
 
 ## 5. AdSense
 
-1. Use the company's existing account. Do not open a second one.
-2. In Hostinger, under Environment variables, set `ADSENSE_PUBLISHER=pub-...`. Saving redeploys the site with the ownership tag and `/ads.txt`. It loads no Google script and shows no ads. The earlier site had an `/ads.txt`, and it is gone until this is set.
-3. Request the review. Google decides, and nothing here can guarantee approval.
-4. After approval, these are still to be built, in phase 6:
-   - **Ad code.** The site has reserved spaces but no real ad units.
-   - **Security policy.** It blocks every outside script. Google supports its ad code only under a policy that uses a fresh code for each visit, which static pages cannot supply. The pages with ads will need a looser policy, and the others can keep the strict one.
-   - **Consent.** Google's own message for the EEA, the UK and Switzerland, set up under Privacy & messaging.
-5. Only then set `ADS=on`. It also switches on the advertising text in the privacy and cookie policies.
+Google's code for `pub-2801570923331123` is on every public page, and `/ads.txt` names the same account. The ID lives in `src/data/adsense.ts` and nowhere else.
+
+1. **Consent first.** In AdSense, open Privacy & messaging and publish Google's message for the EEA, the UK and Switzerland. In our test, Google's script set an advertising cookie on the first visit, so visitors there need to be asked.
+2. Leave **Auto ads off** until the site is approved. When you turn them on, exclude the area around the test, and switch off overlay formats. Google does not allow ads that invite accidental clicks, and a test page is full of buttons.
+3. Add bracketsight.com under Sites and request the review, once the new site is online. Google decides, and nothing here can guarantee approval.
+4. For ads in the reserved spaces, create ad units, add their code to `src/components/AdSlot.astro` and build with `ADS=on`.
+
+What it costs: with the script, simulated slow 4G scores 96 to 100 instead of 100, and best practices 77 instead of 100, because of Google's cookies. The security policy on public pages now allows outside scripts, because Google does not support a strict one on static pages. `/report/` keeps the strict policy and loads no ad script, because a shared result is part of its address.
 
 ## 6. Still worth doing
 
