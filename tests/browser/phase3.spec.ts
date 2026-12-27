@@ -153,15 +153,15 @@ test.describe('test, fix, prove', () => {
     await expect(result(page)).toContainText('It reads better than before');
   });
 
-  test('the dial box keeps its height when both dials appear', async ({ page }) => {
+  test('the drawing keeps its size when a controller connects', async ({ page }) => {
     for (const width of [390, 768, 1280, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
-      const before = (await page.locator('.dials').boundingBox())!.height;
+      const before = (await page.locator('.tool-dial').boundingBox())!;
       await plug(page);
-      await expect(page.locator('[data-dials]')).toHaveAttribute('data-view', 'two');
-      expect((await page.locator('.dials').boundingBox())!.height).toBe(before);
-      await expect(page.locator('[data-dial]').nth(1)).toBeVisible({ visible: width >= 600 });
+      await expect(page.getByRole('status')).toContainText('Controller connected');
+      const after = (await page.locator('.tool-dial').boundingBox())!;
+      expect([after.width, after.height]).toEqual([before.width, before.height]);
     }
   });
 
@@ -276,6 +276,18 @@ test.describe('vibration', () => {
     expect(e.every((x) => x.duration <= 1000)).toBe(true);
     await clean(page);
     await fits(page);
+  });
+  test('draws both motors whole, with nothing cut off at the edge', async ({ page }) => {
+    const cut = await page.locator('[data-pad]').evaluate((svg) => {
+      const box = svg.getBoundingClientRect();
+      return [...svg.querySelectorAll('.wave')].filter((w) => {
+        // Half of the widest line, and the distance the drawing shakes.
+        const r = w.getBoundingClientRect();
+        const room = 6 * (box.width / 930);
+        return r.left - room < box.left || r.right + room > box.right || r.bottom + room > box.bottom;
+      }).length;
+    });
+    expect(cut).toBe(0);
   });
   test('names the motor that was not felt', async ({ page }) => {
     await plug(page, 'standard', 'Pad', true);

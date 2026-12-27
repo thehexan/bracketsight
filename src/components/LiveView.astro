@@ -1,7 +1,7 @@
 ---
-import Dial from './Dial.astro';
+import Controller from './Controller.astro';
 import { distance, format } from '../lib/dial';
-import { lap, worn } from '../data/example';
+import { good, worn } from '../data/example';
 import { isProduction } from '../data/pages';
 interface Props {
   heading: string;
@@ -9,65 +9,53 @@ interface Props {
   tests: 'drift' | 'full';
 }
 const { heading, intro, tests } = Astro.props;
-const trace = lap(worn, 0.03);
-const stick = trace.at(-1)!;
-const center = { x: 0, y: 0 };
 ---
 
 <section class="tool" data-live={tests} data-state="example" aria-labelledby="tool-heading">
-  <div class="wrap tool-grid">
+  <div class="stage" data-stage-box>
     <div class="tool-intro">
       <h1 id="tool-heading">{heading}</h1>
       <p class="lead">{intro}</p>
     </div>
     <div class="tool-dial">
-      {/* One large dial, or both sticks side by side where there is room. The box keeps its height, so nothing moves when it changes. */}
-      <div class="dials" data-dials data-view="one" data-active="0">
-        <figure>
-          <Dial live label="Dial showing the position of the left stick" stick={stick} trace={trace} rest={worn} />
-          <figcaption>Left stick</figcaption>
-        </figure>
-        <figure>
-          <Dial live label="Dial showing the position of the right stick" stick={center} />
-          <figcaption>Right stick</figcaption>
-        </figure>
-      </div>
+      <Controller live label="Drawing of a controller that follows yours" sticks={[worn, good]} />
     </div>
-    <div class="tool-panel">
-      <div class="status">
-        <p class="step" data-step hidden></p>
-        <div role="status">
-          <p class="status-title" data-title>
-            Connect your controller and press any button
-          </p>
-          <p data-detail>Use a USB cable or Bluetooth. Until then, the dial shows a simulated example.</p>
-        </div>
-        <progress max="1" value="0" aria-label="Progress of this step" data-progress hidden></progress>
+    <div class="status">
+      <p class="step" data-step hidden></p>
+      <div role="status">
+        <p class="status-title" data-title>
+          Connect your controller and press any button
+        </p>
+        <p data-detail>Use a USB cable or Bluetooth. No controller here? Drag a stick on the drawing and let go.</p>
       </div>
-      <ul class="keys" aria-label="Buttons" data-keys hidden></ul>
-      <dl class="readings" data-readings>
-        <div class="reading-main">
-          <dt>Distance from center</dt>
-          <dd data-distance>{format(distance(stick))}</dd>
-        </div>
-        <div>
-          <dt>Left and right</dt>
-          <dd data-x>{format(stick.x)}</dd>
-        </div>
-        <div>
-          <dt>Up and down</dt>
-          <dd data-y>{format(stick.y)}</dd>
-        </div>
-      </dl>
-      <div class="sticks" role="group" aria-label="Stick to show" data-sticks hidden>
-        <button type="button" aria-pressed="true" data-stick="0">
-          Left stick
-        </button>
-        <button type="button" aria-pressed="false" data-stick="1">
-          Right stick
-        </button>
-      </div>
+      <progress max="1" value="0" aria-label="Progress of this step" data-progress hidden></progress>
     </div>
+    <dl class="readings" data-readings>
+      {[worn, good].map((p, i) => (
+        <div data-readout>
+          <dt data-name>{i ? 'Right stick' : 'Left stick'}</dt>
+          <dd class="reading" data-distance>
+            {format(distance(p))}
+          </dd>
+          <dd class="axes">
+            <span>
+              x <b data-x>{format(p.x)}</b>
+            </span>{' '}
+            <span>
+              y <b data-y>{format(p.y)}</b>
+            </span>
+          </dd>
+        </div>
+      ))}
+      <div data-pressed>
+        <dt>Buttons seen</dt>
+        <dd class="reading">
+          <span data-seen>0</span>/16
+        </dd>
+        <dd class="axes">Press each one once</dd>
+      </div>
+    </dl>
+    <ul class="keys" aria-label="Buttons" data-keys hidden></ul>
     <div class="tool-action">
       <button type="button" class="primary" data-action>
         Play the example
@@ -76,7 +64,7 @@ const center = { x: 0, y: 0 };
         Stop the test
       </button>
       <noscript>
-        <p>Live readings need JavaScript. The dial above is a simulated example.</p>
+        <p>Live readings need JavaScript. The drawing shows a simulated example.</p>
       </noscript>
     </div>
   </div>

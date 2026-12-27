@@ -1,4 +1,5 @@
 ---
+import AdSlot from '../components/AdSlot.astro';
 import Tool from '../layouts/Tool.astro';
 import { thresholds as t } from '../lib/engine/thresholds';
 import { sources as s } from '../data/sources';
@@ -27,7 +28,7 @@ import { sources as s } from '../data/sources';
       </li>
       <li>
         <span>Repeat</span>
-        <p>Follow the ring on the dial through eight directions, then do the other stick. It takes about 30 seconds.</p>
+        <p>Follow the orange dot through eight directions, then do the other stick. It takes about 30 seconds.</p>
       </li>
     </ol>
   </section>
@@ -67,6 +68,7 @@ import { sources as s } from '../data/sources';
       </table>
     </div>
   </section>
+  <AdSlot />
   <section class="section wrap split" aria-labelledby="closeup">
     <h2 id="closeup">Why the test asks eight times</h2>
     <div class="prose limits">

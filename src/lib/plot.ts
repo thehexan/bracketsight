@@ -28,19 +28,22 @@ export const closeUpReach = (points: Point[]) => {
  */
 export function closeUp(points: Point[], rest: Point, reach: number, name: string) {
   const at = (v: number) => n(MID + (v / reach) * (MID - 8));
+  const far = Math.hypot(rest.x, rest.y);
   const svg = canvas(
     `${name}. Center enlarged, showing ${points.length} rest points. The outer circle is ${reach} from center.`,
   );
   svg.append(
     make('circle', { class: 'face', cx: MID, cy: MID, r: MID - 8 }),
-    make('path', { class: 'ring', d: `M8 ${MID}H${SIZE - 8}M${MID} 8V${SIZE - 8}` }),
     make('circle', { class: 'limit', cx: MID, cy: MID, r: n((limit.offset / reach) * (MID - 8)) }),
+    make('path', { class: 'ring', d: `M8 ${MID}H${SIZE - 8}M${MID} 8V${SIZE - 8}` }),
     make(
       'text',
       { class: 'plot-label', x: MID, y: n(MID + (limit.offset / reach) * (MID - 8) + 18) },
       `limit ${limit.offset.toFixed(2)}`,
     ),
-    ...points.map((p) => make('circle', { class: 'settled', cx: at(p.x), cy: at(p.y), r: 6 })),
+    ...points.map((p) =>
+      make('circle', { class: `settled ${far < limit.offset ? 'good' : ''}`, cx: at(p.x), cy: at(p.y), r: 9 }),
+    ),
     make('circle', { class: 'true-center', cx: MID, cy: MID, r: 3 }),
     make('path', {
       class: 'average',

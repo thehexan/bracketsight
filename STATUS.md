@@ -4,9 +4,11 @@
 
 ## Finished
 
-- Phase 1. The owner approved the look on December 27, 2026.
+- Phase 1. The owner approved the look on December 27, 2026, then replaced it the same day.
+- New look on every page: orange field, live controller drawing, Red Hat fonts. Approved by the owner on December 27, 2026. Section 9 of the specification describes it.
+- Reserved, labeled ad space on the three testing and repair pages. It is off until `ADS=on` is set for the build.
 - Phase 2 engine, guided test, example and recording tool.
-- Phase 3: close-up of the eight rest points, one-word verdicts, local history, before and after, share link, `/report/`, `/fix-stick-drift/` with a cost comparison, `/controller-vibration-test/`, both dials side by side from 600 px, and continuing an unfinished test after a refresh.
+- Phase 3: close-up of the eight rest points, one-word verdicts, local history, before and after, share link, `/report/`, `/fix-stick-drift/` with a cost comparison, `/controller-vibration-test/`, both sticks live on one drawing, and continuing an unfinished test after a refresh.
 - Fixed after the owner's review: saved results show every measurement, buttons and triggers included; two tests in one minute get different names; a price such as "-5" is refused and explained.
 - The About page gives fuller details about Ali Hassan and Lehexan, at the owner's request. Section 16 of the specification is updated to match.
 - `docs/sources.md` records every outside claim. `docs/usefulness.md` has the visitor test, still empty.
@@ -14,7 +16,8 @@
 
 ## Test results, December 27, 2026
 
-- 83 unit tests, and 270 browser tests in Chromium, Firefox and WebKit. All pass. This was the first run in Firefox and WebKit. It found a select too short to tap in WebKit, and a false error when a vibration test was stopped. Both are fixed.
+- New look: 83 unit tests, and 276 browser tests in Chromium, Firefox and WebKit. All pass. Looking at it by eye found two flaws, both fixed: the left vibration ring was cut off, and one instruction left a single word on its own line.
+- Before the new look: 83 unit tests, and 270 browser tests in Chromium, Firefox and WebKit. All pass. This was the first run in Firefox and WebKit. It found a select too short to tap in WebKit, and a false error when a vibration test was stopped. Both are fixed.
 - Lighthouse: see `docs/speed-log.md`.
 
 ## Not tested
@@ -34,8 +37,8 @@
 
 - One or two spikes fit neither "healthy" nor "unstable" in section 6, so the site asks for a repeat. If the repeat is the same, it shows the readings and says the cause is unclear.
 - Spikes are counted per sample, so a faster screen counts more. Each recording includes its sample rate.
-- A controller with an unknown layout gets the live dials but no guided test.
-- During a stick test there is one large dial. Both appear side by side when both sticks matter. The box keeps its height, so nothing moves.
+- A controller with an unknown layout gets the live drawing but no guided test.
+- During a stick test the drawing moves in on that stick. Its box keeps its size, so nothing moves.
 - A stick that improved in one reading and got worse in another is reported as "no clear change".
 - A shared link stores measurements, not verdicts. The verdict is worked out again when the link is opened, and a link whose numbers disagree with its own plot is refused.
 - History keeps the maker only. The full controller name is stored just for an unfinished test, for up to 30 minutes.
@@ -52,7 +55,7 @@
 
 ## Next
 
-1. Owner: connect a real controller, check that the needles follow, run the vibration test, and save recordings.
+1. Owner: connect a real controller, check that the drawing follows, run the vibration test, and save recordings.
 2. Tune `thresholds.ts` with them.
 3. Phase 4, PlayStation calibration, is on hold. The owner has no spare PS5 controller, and section 14 does not allow calibration to go public before it is checked on real hardware.
 4. Work that needs no hardware: the Xbox page, the offline service worker and the rest of phase 5.

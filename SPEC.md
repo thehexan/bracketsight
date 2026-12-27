@@ -16,7 +16,7 @@ Build one phase at a time, in order. Stop at the end of each phase and report ag
 - Descriptor: **Controller Lab**. Use "BracketSight Controller Lab" in the logo lockup, the home page title and the first mention on the About page. Use "BracketSight" alone after that.
 - Tagline: "See what your controller is really doing."
 - Meaning, for the About page: to bracket a measurement is to pin it between two known values. The site makes that visible.
-- Logo: the wordmark in Archivo beside a small dial mark, a circle held between two brackets with one needle. Draw it as original SVG. It must stay readable at 16 px.
+- Logo: the wordmark in Red Hat Display beside a mark, a solid dot held between two brackets. Draw it as original SVG. It must stay readable at 16 px.
 - Page title pattern: "Stick Drift Test | BracketSight".
 - Domain: `bracketsight.com`. Public email: `info@bracketsight.com`. Country and governing law: Pakistan.
 - Operator and legal owner: **Lehexan (SMC-Private) Limited**, a company registered in Pakistan. Site: `https://lehexan.com`.
@@ -207,54 +207,52 @@ Search, Bing and AI search requirements are in section 17.
 
 **Languages.** English first. Set up routing for later languages, but publish none until a fluent speaker or a careful review has checked the safety text. Planned order: Spanish, Portuguese, German, French.
 
-## 9. Design: "the measuring instrument"
+## 9. Design: "the controller is the page"
 
-The site should feel like a fine Swiss watch or a laboratory instrument: calm, exact and expensive. Luxury here comes from precision, space and restraint, not from decoration.
+The owner replaced the first look, "the measuring instrument", on December 27, 2026, and approved this one for every page. It should feel like a confident hardware brand: one strong color, one large drawing, very large type and plain words.
 
 ### Signature element
 
-The **stick dial** is the hero of every tool page: a large round gauge drawn in SVG or canvas, like an enamel watch dial.
-- Fine tick marks around the edge, one for each of the 72 range sectors, longer at the eight directions.
-- A slim blued-steel needle follows the stick live. A faint trace shows where it has been.
-- The rest point appears as a small ring in the centre, with its drift value beside it.
-- Before and after are shown as two dials side by side.
+A large **controller drawing** in SVG is the hero of every testing page. It copies no maker's design.
+- Its sticks and buttons follow the visitor's controller live. Pressed buttons light up.
+- During a stick test the drawing moves in on that stick, where 72 marks fill in as the stick passes them. The box never changes size, so nothing on the page moves.
+- Without a controller, the sticks can be moved by hand or with the arrow keys. The left one is simulated as worn, so letting go shows what drift is.
+- A result starts with one very large number, then the close-up of the eight rest points.
 
-Spend the visual effort here. Everything around the dial stays quiet.
-
-### Colour tokens
+### Color tokens
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | #F6F7F5 enamel | #101316 | Page |
-| `--surface` | #E9ECEB silver | #1A1F23 | Tool area, tables |
-| `--ink` | #15181C | #E8ECEB | Text |
-| `--ink-soft` | #545C61 | #A3ADB0 | Secondary text |
-| `--accent` | #23418F blued steel | #9DB4F0 | Needle, links, main button |
-| `--ok` | #1D6B47 | #6FCF9F | Healthy |
-| `--warn` | #875200 | #E5B25C | Check this |
-| `--fault` | #A8261D | #F2938A | Likely fault |
-| `--control-line` | #7C8688 | #6B777B | Borders of inputs and controls |
+| `--hot` | #F4581C | same | Header, hero, answer card, footer, live marks |
+| `--night` | #1F130D | same | Text on orange, the strip of live numbers, main buttons |
+| `--bg` | #FFFFFF | #17100C | Page |
+| `--panel` | #F6F1ED | #241A14 | Quiet areas |
+| `--ink` | #1F130D | #FBF3EE | Text |
+| `--ink-soft` | #6A5A51 | #BFAEA4 | Secondary text |
+| `--line` | #E6DDD7 | #40322A | Dividers |
+| `--control-line` | #927C6F | #8A7568 | Borders of inputs and controls |
+| `--ok` | #11683F | #6FD3A0 | Healthy |
+| `--fault` | #A3260F | #FF9F86 | Form errors |
 
-Every text pair above measures at least 5.4:1 on both backgrounds, and control borders at least 3:1. Main button text is #FFFFFF in light and #101316 in dark. Keep these ratios if a value changes. Use the accent sparingly: one main button per screen.
+Text on orange is always `--night`, never white: white on this orange fails WCAG. Text needs at least 4.5:1 and control borders at least 3:1.
 
 ### Type
 
-- One family: **Archivo** variable (SIL Open Font License), self-hosted and subset. It has weight and width axes and tabular figures.
-- Headings: width 112 to 120, weight 600, sentence case, tight line height. Body: width 100, weight 400, 17 px, line height 1.6, lines up to 68 characters.
-- Measurements: large, weight 500, `font-variant-numeric: tabular-nums`, so that live values do not jump.
-- Scale: 14, 17, 21, 28, 40, 56 px. Hero headings scale down to 34 px on phones.
+- **Red Hat Display** 800 and 900 for headings and measurements, **Red Hat Text** 400 to 700 for everything else. Both are self-hosted, subset and under the SIL Open Font License. Together they must stay under the 30 KB font budget.
+- Headings are large, tight and in sentence case. Body is 17 px, line height 1.55, with lines up to 68 characters.
+- Measurements use tabular figures, so that live values do not jump.
 
 ### Layout and shape
 
-- 8 px spacing grid. Wide, even margins. Content width 1120 px, reading width 680 px.
-- Corners 2 px on controls, 0 on sections. Round shapes are reserved for the dial and stick controls.
-- Separate areas with space, a surface change or one thin line. No drop shadows.
-- Desktop: dial on the left, one instruction and one action on the right. Phone: instruction, dial, then the action fixed within thumb reach.
-- Left-align text. Vary the layout by content; do not stack identical card grids.
+- Content width 1240 px, reading width 700 px. Headings on the left, their content in a wider column on the right.
+- Buttons, choices and cards are fully rounded. Page bands are square and run edge to edge.
+- Separate areas with space, a change of color or one thin line. No floating shadows. The flat shadow of the controller is part of the drawing.
+- Desktop: words left, drawing right, live numbers in a dark strip below. During a test the instruction takes the place of the headline. Phone: words, drawing, numbers, then the action within thumb reach.
+- Left-align text. Do not stack identical card grids.
 
 ### Motion
 
-- The live needle is the main movement. When a test finishes, the needle settles once and the result appears within 400 ms.
+- The live drawing is the main movement. It moves in on a stick and back out, and nothing else animates.
 - No scroll-triggered fades, parallax or looping decoration. Respect `prefers-reduced-motion`.
 
 ### What to avoid
@@ -298,7 +296,7 @@ At the end of phases 1, 3 and 5, take screenshots at 360, 768 and 1440 px in bot
 - Use `rel="sponsored nofollow noopener"` and a disclosure beside the links.
 - Leave the file empty until the owner supplies real affiliate links. Show nothing when it is empty.
 
-**AdSense.** Off by default behind a build setting.
+**AdSense.** Off by default behind a build setting: `ADS=on` shows the reserved spaces (`src/components/AdSlot.astro`).
 - The company already has an AdSense account. Do not open a second one. The owner adds `bracketsight.com` under Sites in that account and requests a review.
 - Turn ads on only after the site is approved there, using the company's publisher ID.
 - Publish `/ads.txt` at the site root with the exact line copied from the AdSense account. Check that it loads after deploy.
@@ -328,7 +326,7 @@ GitHub Actions:
 ## 13. Phases
 
 ### Phase 1: Foundation
-Project setup, the design system in section 9 with a working demo of the stick dial, page templates, drafts of the section 16 pages, CI, and a private preview with `noindex`.
+Project setup, the design system in section 9 with a working demo of a live stick, page templates, drafts of the section 16 pages, CI, and a private preview with `noindex`.
 **Done when:** the build and all checks pass, the preview works on a phone, and the owner has approved the look from screenshots in both themes.
 
 ### Phase 2: Test engine
@@ -336,7 +334,7 @@ Pure functions, simulated controllers, the quick check, the live guided test on 
 **Done when:** a visitor reaches a first reading within 10 seconds of connecting, the home page tests sticks, buttons and triggers, simulated healthy, offset, unstable, short-range and incomplete inputs give the expected result, and the owner has recorded real controllers so the thresholds can be tuned.
 
 ### Phase 3: Diagnosis, history and report
-Two dials side by side from 600 px, resuming an unfinished test after a refresh, advice, suggested deadzone, local history, before and after view, share link, `/fix-stick-drift/` and `/controller-vibration-test/`.
+Both sticks live at once, resuming an unfinished test after a refresh, advice, suggested deadzone, local history, before and after view, share link, `/fix-stick-drift/` and `/controller-vibration-test/`.
 **Done when:** a full test, second test, comparison and share works without a server, and a damaged share link fails safely.
 
 ### Phase 4: PlayStation calibration
@@ -391,7 +389,7 @@ Link all of these from the footer of every page.
 | `/affiliate-disclosure/` | Which links earn commission, that the price to the buyer does not depend on it unless known otherwise, and the exact statement each programme requires |
 | `/how-we-test/` | What each measurement means, the thresholds and that they are our own, browser limits, engine version and change history |
 | `/accessibility/` | What is supported, known problems, and how to report one |
-| `/licenses/` | MIT licence text for dualshock-tools, the Archivo licence and other notices |
+| `/licenses/` | MIT licence text for dualshock-tools, the Red Hat font licence and other notices |
 
 Also build a useful 404 page and an offline page.
 
@@ -522,7 +520,7 @@ ASO applies only to apps in a store. It does not help a website rank. Consider a
 - An app that only frames the website can be rejected. It needs real value, such as offline testing and saved history.
 - The app offers testing and history only. Do not promise calibration on a phone.
 - Check current ad rules for this type of app before any ad appears in it.
-- Listing: main phrase in the title ("Controller test and stick drift"), a clear short description, real screenshots showing the dial, honest support limits, and translated listings only for supported languages.
+- Listing: main phrase in the title ("Controller test and stick drift"), a clear short description, real screenshots showing the controller drawing, honest support limits, and translated listings only for supported languages.
 - Never use console makers' names in a way that suggests an official app, and never buy or invent reviews.
 
 ## 19. Speed, by country
@@ -541,7 +539,7 @@ ASO applies only to apps in a store. It does not help a website rank. Consider a
 | CSS | 12 KB | 12 KB |
 | JavaScript at first load | 40 KB | 40 KB, plus up to 60 KB loaded on Connect |
 | Font | 30 KB, one file | 30 KB, one file |
-| Images above the fold | 0 KB (dial is inline SVG) | 0 KB |
+| Images above the fold | 0 KB (the controller is inline SVG) | 0 KB |
 | Whole page | 150 KB | 200 KB |
 
 Fail the build when a page goes over.
@@ -573,7 +571,7 @@ Everywhere: INP under 200 ms, CLS under 0.05 without ads and under 0.1 with ads.
 - Preload only the one font file. No other preload unless a measurement shows a gain.
 - No third-party script, font, map, video or embed at first load. Cloudflare Web Analytics loads deferred.
 - Load WebHID code only after the visitor presses Connect on a calibration page.
-- Draw the dial with one `requestAnimationFrame` loop. Update attributes only. Stop the loop when the tab is hidden or the dial is off screen. Keep each frame under 8 ms on a mid-range phone.
+- Update the controller drawing with one `requestAnimationFrame` loop. Update attributes only. Stop the loop when the tab is hidden or the drawing is off screen. Keep each frame under 8 ms on a mid-range phone.
 - One redirect at most, from `www` or HTTP.
 - Ads (phase 6) load after the consent choice and after the tool is usable, in reserved space. Compare speed with ads off and on. If LCP or INP leaves the "good" range, remove a slot.
 
@@ -597,10 +595,10 @@ Run each location three times and record the middle value in `docs/speed-log.md`
 | Part | Phone, under 600 | Tablet, 600 to 1023 | Desktop, 1024 and up |
 |---|---|---|---|
 | Header | Logo and theme on one line, links on the next | One line | One line |
-| Dial | Full width less margins, at most 320 px and 55% of screen height | At most 420 px, centered | At most 480 px, left, action on the right |
+| Controller drawing | Full width | At most 720 px, centered | At most 763 px, right of the words |
 | Main button | Fixed at the bottom, clear of the safe area | Below the instruction | Below the instruction |
-| Live numbers | Three in a row, shrink before wrapping | Three in a row | Beside the dial |
-| Both sticks | Tabs, one dial at a time | Two dials side by side | Two dials side by side |
+| Live numbers | Three in a row under the instruction | Three in a row | In the dark strip under the drawing |
+| Both sticks | Always on one drawing | Always on one drawing | Always on one drawing |
 | Before and after | Stacked, "after" directly under "before" | Side by side | Side by side |
 | Buttons and triggers | Diagram on top, list below | Side by side | Side by side |
 | Tables | Each row becomes a labelled block | Table | Table |
@@ -608,10 +606,10 @@ Run each location three times and record the middle value in `docs/speed-log.md`
 | Footer | Two columns of links | Three columns | Four columns |
 | Ad slot | Reserved height for its size, never fixed | Same | Same, optional side column |
 
-- On phones, hide the introduction while a test runs and keep the current instruction above the dial, so both are visible without scrolling.
-- Phone landscape: dial left, action right, header not fixed.
+- On phones, hide the introduction while a test runs and keep the current instruction next to the drawing, so both are visible without scrolling.
+- Phone landscape: drawing left, action right, header not fixed.
 - Use fluid sizes and container queries before adding a breakpoint. Use `dvh`, not `vh`, for screen height.
-- Above 1440 px the content stays at 1120 px. Only the dial area may grow, to 560 px.
+- Above 1440 px the content stays at 1240 px and the color bands run edge to edge.
 - Calibration on a phone: show the working test and say that calibration needs a computer. Never show a dead button.
 - Playwright takes screenshots of each page at 360, 768 and 1440 px and compares them. It checks for sideways overflow at every size above.
 
@@ -619,7 +617,7 @@ Run each location three times and record the middle value in `docs/speed-log.md`
 
 | Asset | Format | Rule |
 |---|---|---|
-| Dial, controller diagrams, icons, logo | SVG | Sharper and smaller than WebP for line art. Inline above the fold, file below it. Optimize it. Up to 15 KB each |
+| Controller drawing, other diagrams, icons, logo | SVG | Sharper and smaller than WebP for line art. Inline above the fold, file below it. Optimize it. Up to 15 KB each |
 | Photos and screenshots | AVIF with WebP fallback, in `<picture>` | Widths 480, 800 and 1200. Up to 60 KB on phones and 120 KB on desktop |
 | Social preview images | PNG or JPEG, 1200 x 630 | Up to 150 KB. Not WebP, because some link previews do not read it. Visitors never download it with the page |
 | App icons | PNG and SVG | Sizes 180, 192, 512 and one maskable |
@@ -629,7 +627,7 @@ Run each location three times and record the middle value in `docs/speed-log.md`
 - Use photos only where they help, such as where dirt collects under a stick. The owner takes them or has a written licence. No AI-made controllers, no copied product photos.
 - Generate sizes at build time with Astro's image tools. Keep originals out of the published folder.
 
-**Font.** One Archivo file, subset to the characters in use, WOFF2, 30 KB or less. Languages added later get their own subset through `unicode-range`. Use `font-display: swap` with a fallback whose size is adjusted to match, so text does not jump.
+**Fonts.** Red Hat Display and Red Hat Text, subset to the characters in use, WOFF2, 30 KB or less together. Languages added later get their own subset through `unicode-range`. Use `font-display: swap` with a fallback whose size is adjusted to match, so text does not jump.
 
 **Text.** Body 17 px, never under 14 px. Lines up to 68 characters. No text inside images. Live numbers use tabular figures.
 
@@ -660,7 +658,7 @@ Use the main phrase naturally in the title, H1, first paragraph and one internal
 | `/` | What you connect, what you learn, how long it takes | Guided result with one next action | Browser support |
 | `/stick-drift-test/` | What reading suggests drift, and what does not | Eight-direction scatter explained with our own recordings | One step is about 0.008 on 256-step sticks |
 | `/fix-stick-drift/` | Clean first, then replace. Calibration does not repair wear | Route based on the visitor's own reading, warranty, skill and local prices | Warranty terms and repair guides, linked to the maker or iFixit |
-| `/ps5-controller-calibration/` | When calibration helps, when it harms, what can be undone | Backup before the first write, and before and after dials | Upstream project |
+| `/ps5-controller-calibration/` | When calibration helps, when it harms, what can be undone | Backup before the first write, and before and after close-ups | Upstream project |
 | `/ps4-controller-calibration/` | Same, plus: a permanent save cannot be restored | Tick box, retest before saving | Upstream project |
 | `/xbox-controller-test/` | What the browser can read, and that it cannot calibrate Xbox controllers here | Xbox layout, stick and trigger result | Microsoft support pages |
 | `/controller-vibration-test/` | Which browsers can run the motors | Side by side motor test with the visitor's own yes or no answers | Browser documentation |

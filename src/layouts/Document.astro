@@ -12,18 +12,22 @@ const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UT
 ---
 
 <Base path={path}>
-  <article class="wrap document">
-    <header>
-      <h1>{heading}</h1>
-      <p class="lead">{intro}</p>
-      {page.kind === 'trust' && (
-        <p class="updated">
-          Last updated <time datetime={page.updated}>{date}</time>
-        </p>
-      )}
+  <article class="document">
+    <header class="masthead">
+      <div class="wrap">
+        <h1>{heading}</h1>
+        <p class="lead">{intro}</p>
+        {page.kind === 'trust' && (
+          <p class="updated">
+            Last updated <time datetime={page.updated}>{date}</time>
+          </p>
+        )}
+      </div>
     </header>
-    <div class="prose">
-      <slot />
+    <div class="wrap">
+      <div class="prose">
+        <slot />
+      </div>
     </div>
   </article>
 </Base>

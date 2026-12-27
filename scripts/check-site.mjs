@@ -121,7 +121,7 @@ const phrases = listed
     const main = readFileSync(join(dist, p, 'index.html'), 'utf8').match(/<main[^]*?<\/main>/)[0];
     const words = main
       .replace(/<details[^]*?<\/details>/g, ' ')
-      .replace(/<div class="tool-panel">[^]*?<div class="results/g, ' ')
+      .replace(/<div class="status">[^]*?<div class="results/g, ' ')
       .replace(/<[^>]+>/g, ' ')
       .toLowerCase()
       .match(/[a-z0-9.']+/g);

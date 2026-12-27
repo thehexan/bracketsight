@@ -1,5 +1,5 @@
 import { afterTest } from './after-test';
-import { distance, format, handPath, tickPath, toDial, tracePath, type Point } from './dial';
+import { R, STICKS, distance, format, tickPath, toDial, tracePath, view, type Box, type Point } from './dial';
 import { buttonNames } from './engine/names.ts';
 import { directionPoint, directions } from './engine/rest.ts';
 import { Session } from './engine/session.ts';
@@ -9,6 +9,7 @@ import { keepUnfinished, unfinished, type Unfinished } from './history';
 import { pack, sampleRate, type Recording } from './recording';
 import { headline, renderResults } from './results';
 import { profiles, simulate } from './sim/simulate.ts';
+import { good, worn } from '../data/example';
 
 type State = 'example' | 'live' | 'testing' | 'result' | 'disconnected' | 'unsupported';
 const TRACE_LENGTH = 260;
@@ -17,31 +18,35 @@ const set = (e: Element, v: string) => {
   if (e.textContent !== v) e.textContent = v;
 };
 
-/** One dial on the page. It remembers its own trace. */
-function dialView(root: Element) {
+/** One stick on the drawing, with its numbers. It remembers its own trace. */
+function dialView(root: Element, readout: Element) {
   const $ = <T extends Element>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
-  const hand = $<SVGPathElement>('hand'),
-    head = $<SVGCircleElement>('head'),
-    trace = $<SVGPathElement>('trace');
-  const aperture = $<SVGTextElement>('aperture'),
-    rest = $<SVGGElement>('rest'),
-    ring = rest.querySelector('circle')!;
-  const reached = $<SVGPathElement>('reached'),
+  const cap = $<SVGGElement>('cap'),
+    dot = $<SVGCircleElement>('dot'),
+    trace = $<SVGPathElement>('trace'),
+    reached = $<SVGPathElement>('reached'),
     target = $<SVGCircleElement>('target');
-  let points: Point[] = [];
-  const place = (e: Element, p: Point) => {
-    e.setAttribute('cx', String(p.x));
-    e.setAttribute('cy', String(p.y));
-  };
+  const [outDistance, outX, outY] = ['distance', 'x', 'y'].map((n) => readout.querySelector(`[data-${n}]`)!);
+  let points: Point[] = [],
+    drawn = '';
   return {
     clear() {
       points = [];
+      drawn = '';
+      trace.setAttribute('d', '');
     },
     draw(p: Point) {
-      hand.setAttribute('d', handPath(p));
-      place(head, toDial(p));
+      const q = toDial(p),
+        key = `${q.x} ${q.y}`;
+      if (key === drawn) return;
+      drawn = key;
+      cap.setAttribute('transform', `translate(${key})`);
+      dot.setAttribute('cx', String(q.x));
+      dot.setAttribute('cy', String(q.y));
       trace.setAttribute('d', tracePath(points));
-      set(aperture, format(distance(p)));
+      set(outDistance!, format(distance(p)));
+      set(outX!, format(p.x));
+      set(outY!, format(p.y));
     },
     follow(p: Point) {
       const last = points.at(-1);
@@ -51,13 +56,12 @@ function dialView(root: Element) {
       }
       this.draw(p);
     },
-    rest(p: Point | null) {
-      rest.toggleAttribute('hidden', !p);
-      if (p) place(ring, toDial(p));
-    },
     aim(p: Point | null) {
       target.toggleAttribute('hidden', !p);
-      if (p) place(target, toDial(p));
+      if (p) {
+        target.setAttribute('cx', String(p.x * 72));
+        target.setAttribute('cy', String(p.y * 72));
+      }
     },
     reach(sectors: number[]) {
       reached.setAttribute('d', sectors.map((r, i) => (r ? tickPath(i) : '')).join(''));
@@ -67,29 +71,28 @@ function dialView(root: Element) {
 
 function mount(root: HTMLElement) {
   const $ = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
-  const dials = [...root.querySelectorAll('[data-dial]')].map(dialView),
-    frame = $('dials');
+  const drawing = $<SVGSVGElement>('pad'),
+    readouts = [...root.querySelectorAll<HTMLElement>('[data-readout]')],
+    grips = [...root.querySelectorAll<SVGGElement>('[data-dial]')],
+    dials = grips.map((g, i) => dialView(g, readouts[i]!)),
+    lamps = [...root.querySelectorAll('[data-button]')];
   const title = $('title'),
     detail = $('detail'),
     step = $('step'),
     bar = $<HTMLProgressElement>('progress');
   const action = $<HTMLButtonElement>('action'),
     second = $<HTMLButtonElement>('second');
-  const sticks = $('sticks'),
-    keys = $('keys'),
+  const keys = $('keys'),
     readings = $('readings'),
+    pressed = $('pressed'),
+    outSeen = $('seen'),
     results = $('results');
-  const outDistance = $('distance'),
-    outX = $('x'),
-    outY = $('y');
   const save = root.querySelector<HTMLButtonElement>('[data-save]'),
     condition = root.querySelector<HTMLSelectElement>('[data-condition]');
-  const stickButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-stick]')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const full = root.dataset['live'] === 'full';
 
   let state: State = 'example';
-  let stick = 0;
   let pad: { index: number; id: string; standard: boolean; sticks: number } | null = null;
   let names: string[] = [];
   let session: Session | null = null;
@@ -110,11 +113,34 @@ function mount(root: HTMLElement) {
     root.dataset['state'] = s;
   };
   const both = (f: (d: ReturnType<typeof dialView>) => void) => dials.forEach(f);
-  /** Both dials when both sticks matter, otherwise one large dial. */
-  const show = (view: 'one' | 'two') => {
-    frame.dataset['view'] = view;
-    frame.dataset['active'] = String(stick);
+  /** Buttons the browser has reported since this controller was connected. */
+  const seen = new Set<number>();
+  function light(down: boolean[]) {
+    for (const l of lamps) {
+      const i = Number(l.getAttribute('data-button'));
+      l.classList.toggle('lit', !!down[i]);
+    }
+    down.forEach((d, i) => d && i < 16 && seen.add(i));
+    set(outSeen, String(seen.size));
+  }
+
+  /** The drawing moves in on one stick while that stick is tested, then back out. */
+  let box: Box = view(null),
+    goal: Box = box;
+  const look = (stick: 0 | 1 | null) => {
+    goal = view(stick);
+    if (calm.matches) frame(goal);
   };
+  function frame(b: Box) {
+    box = b;
+    drawing.setAttribute('viewBox', b.map((v) => v.toFixed(1)).join(' '));
+  }
+  function glide() {
+    if (box === goal) return;
+    const next = box.map((v, i) => v + (goal[i]! - v) * 0.16) as Box;
+    frame(next.every((v, i) => Math.abs(v - goal[i]!) < 0.5) ? goal : next);
+  }
+
   type Choice = [label: string, run: () => void, primary?: boolean];
   const actions = (a: Choice, b?: Choice) => {
     action.textContent = a[0];
@@ -125,19 +151,14 @@ function mount(root: HTMLElement) {
     onSecond = b?.[1] ?? (() => {});
   };
 
-  function numbers(p: Point) {
-    set(outDistance, format(distance(p)));
-    set(outX, format(p.x));
-    set(outY, format(p.y));
-  }
   function follow(f: Frame) {
     dials.forEach((d, i) => {
       const x = f.axes[i * 2],
         y = f.axes[i * 2 + 1];
-      if (x === undefined || y === undefined) return;
-      d.follow({ x, y });
-      if (i === stick) numbers({ x, y });
+      if (x !== undefined && y !== undefined) d.follow({ x, y });
     });
+    // On an unknown layout nobody can say which button on the drawing was pressed.
+    if (example || pad?.standard) light(f.buttons.map((b) => b.pressed));
   }
 
   function clearTestMarks() {
@@ -155,15 +176,11 @@ function mount(root: HTMLElement) {
   function begin(stages: Stage[], from?: Unfinished) {
     session = new Session(stages, from);
     stage = -1;
-    both((d) => {
-      d.clear();
-      d.rest(null);
-    });
+    both((d) => d.clear());
     results.hidden = true;
-    sticks.hidden = true;
     // On a small screen the instruction must be visible before the test starts.
-    if (title.getBoundingClientRect().top < 0 || matchMedia('(max-width: 1023px)').matches)
-      requestAnimationFrame(() => root.scrollIntoView({ behavior: 'auto' }));
+    if (matchMedia('(max-width: 900px)').matches || drawing.getBoundingClientRect().bottom > innerHeight)
+      requestAnimationFrame(() => $('stage-box').scrollIntoView({ behavior: 'auto' }));
     setState('testing');
   }
 
@@ -189,8 +206,7 @@ function mount(root: HTMLElement) {
       both((d) => d.clear());
       clearTestMarks();
       step.hidden = bar.hidden = false;
-      if (a.kind === 'rest' || a.kind === 'range') stick = a.stick;
-      show(a.kind === 'quick' ? 'two' : 'one');
+      look(a.kind === 'rest' || a.kind === 'range' ? a.stick : null);
       if (a.kind === 'buttons') {
         readings.hidden = true;
         keys.hidden = false;
@@ -221,19 +237,19 @@ function mount(root: HTMLElement) {
         );
       remember();
     }
-    const dial = dials[stick]!;
     bar.value = s.progress;
     if (a.kind === 'quick')
       say('Take your thumbs off both sticks', 'Put the controller down or hold it still for 3 seconds.');
     else if (a.kind === 'rest') {
-      const d = directionPoint(a.run.target % capture.directions),
+      const dial = dials[a.stick]!,
+        d = directionPoint(a.run.target % capture.directions),
         way = directions[a.run.target % capture.directions]!;
-      dial.aim(a.run.phase === 'push' ? { x: d.x * 0.9, y: d.y * 0.9 } : null);
+      dial.aim(a.run.phase === 'push' ? d : null);
       if (a.run.phase === 'push') say(`Push ${way}, then let go`, 'Let the stick spring back by itself.');
       else say('Thumb off, hold still', 'Recording where the stick settles. This takes one second.');
     } else if (a.kind === 'range') {
-      dial.reach(a.run.sectors);
-      if (a.run.circlesDone) say('Keep circling, a little slower', 'Some marks around the dial are still empty.');
+      dials[a.stick]!.reach(a.run.sectors);
+      if (a.run.circlesDone) say('Keep circling, a little slower', 'Some marks around the stick are still empty.');
       else
         say(
           `Circle ${a.run.way}, slowly`,
@@ -255,15 +271,8 @@ function mount(root: HTMLElement) {
       simulated = !!example;
     example = null;
     clearTestMarks();
-    stick = 0;
-    dials.forEach((d, i) =>
-      d.rest((s.result.quick?.[i] ?? s.result.sticks.find((k) => k.stick === i)?.rest?.measured)?.rest ?? null),
-    );
+    look(null);
     const first = s.result.sticks[0]?.rest?.measured;
-    if (simulated && first) {
-      dials[0]!.draw(first.rest);
-      numbers(first.rest);
-    }
     if (!simulated)
       for (const r of s.result.sticks) {
         if (r.rest?.verdict === 'unclear') {
@@ -274,7 +283,8 @@ function mount(root: HTMLElement) {
     renderResults(results, s.result, names, simulated);
     results.hidden = false;
     if (simulated) {
-      show('one');
+      idle[0] = first ? { ...first.rest } : { ...worn };
+      light([]);
       setState('example');
       say(
         'This is what drift looks like',
@@ -283,7 +293,7 @@ function mount(root: HTMLElement) {
       actions(['Play the example again', play]);
     } else {
       setState('result');
-      say(headline(s.result), 'The full result is below. The dial is live again.');
+      say(headline(s.result), 'The full result is below. The drawing is live again.');
       if (s.result.quick)
         actions(['Start the full test', () => start(false)], ['Repeat the quick check', () => start(true)]);
       else {
@@ -292,9 +302,6 @@ function mount(root: HTMLElement) {
         void afterTest(results, s.result, pad!.id);
       }
       if (save) save.disabled = false;
-      if (pad) sticks.hidden = pad.sticks < 2;
-      show(pad && pad.sticks > 1 ? 'two' : 'one');
-      markStick();
     }
     both((d) => d.clear());
     session = null;
@@ -366,10 +373,6 @@ function mount(root: HTMLElement) {
     begin(stages, from);
   }
 
-  const markStick = () => {
-    stickButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === stick)));
-    frame.dataset['active'] = String(stick);
-  };
   const usual = () =>
     actions(['Start the quick check', () => start(true)], ['Start the full test', () => start(false)]);
 
@@ -377,14 +380,8 @@ function mount(root: HTMLElement) {
     session = null;
     example = null;
     clearTestMarks();
-    both((d) => {
-      d.rest(null);
-      d.clear();
-    });
-    stick = 0;
-    markStick();
-    sticks.hidden = pad!.sticks < 2;
-    show(pad!.sticks > 1 ? 'two' : 'one');
+    both((d) => d.clear());
+    look(null);
     setState('live');
     say(message, more);
     if (pad!.standard && pad!.sticks) usual();
@@ -406,17 +403,23 @@ function mount(root: HTMLElement) {
     names = buttonNames(g.id);
     unclear.clear();
     results.hidden = true;
-    stickButtons.forEach((b, i) => {
-      b.textContent = pad!.standard ? ['Left stick', 'Right stick'][i]! : `Axes ${i * 2 + 1} and ${i * 2 + 2}`;
+    seen.clear();
+    light([]);
+    readouts.forEach((r, i) => {
+      set(
+        r.querySelector('[data-name]')!,
+        pad!.standard ? ['Left stick', 'Right stick'][i]! : `Axes ${i * 2 + 1} and ${i * 2 + 2}`,
+      );
+      r.hidden = pad!.sticks <= i;
     });
-    frame.querySelectorAll('figcaption').forEach((c, i) => {
-      c.textContent = stickButtons[i]!.textContent;
-    });
+    pressed.hidden = !pad.standard;
+    // The drawing now follows a real controller, so it can no longer be moved by hand.
+    grips.forEach((g) => g.setAttribute('tabindex', '-1'));
     if (!pad.sticks) live('Controller connected, but it reports no sticks', 'Try another controller or browser.');
     else if (pad.standard) {
       live(
         'Controller connected',
-        `The needles follow your sticks. The quick check takes 3 seconds and the full test about ${full ? 'two minutes' : '30 seconds'}.`,
+        `The drawing follows your controller. The quick check takes 3 seconds and the full test about ${full ? 'two minutes' : '30 seconds'}.`,
       );
       const id = g.id;
       void unfinished(location.pathname, id).then((u) => {
@@ -440,7 +443,9 @@ function mount(root: HTMLElement) {
     pad = null;
     session = null;
     clearTestMarks();
-    sticks.hidden = true;
+    look(null);
+    light([]);
+    grips.forEach((g) => g.setAttribute('tabindex', '0'));
     setState('disconnected');
     say(
       'Controller disconnected',
@@ -455,6 +460,7 @@ function mount(root: HTMLElement) {
       const found = g.find((p) => p?.connected);
       if (found) connect(found);
       else if (example) stepExample(now);
+      else settle();
     } else {
       const p = g[pad.index];
       const other = session
@@ -476,20 +482,75 @@ function mount(root: HTMLElement) {
         if (session?.active) showStage();
       }
     }
+    glide();
     requestAnimationFrame(poll);
   }
   function exampleOnly(now: number) {
     if (example) stepExample(now);
+    else settle();
+    glide();
     requestAnimationFrame(exampleOnly);
   }
 
-  stickButtons.forEach((b, i) =>
-    b.addEventListener('click', () => {
-      stick = i;
-      both((d) => d.clear());
-      markStick();
-    }),
-  );
+  /** Without a controller, the drawing can be moved by hand. Its left stick is worn and does not come back to the center. */
+  const idle: [Point, Point] = [{ ...worn }, { ...good }],
+    held: (Point | null)[] = [null, null],
+    now: Point[] = idle.map((p) => ({ ...p }));
+  function settle() {
+    now.forEach((p, i) => {
+      const to = held[i] ?? idle[i]!,
+        k = calm.matches ? 1 : 0.32;
+      p.x += (to.x - p.x) * k;
+      p.y += (to.y - p.y) * k;
+      if (distance({ x: to.x - p.x, y: to.y - p.y }) < 0.001) Object.assign(p, to);
+      dials[i]!.draw(p);
+    });
+  }
+  const loose = () => !pad && !session;
+  const letGo = (i: number) => {
+    if (!held[i]) return;
+    held[i] = null;
+    if (!loose()) return;
+    const d = format(distance(idle[i]!));
+    if (i)
+      say('This stick came back to the center', `It reads ${d}. The left stick on this simulated controller does not.`);
+    else say('That is stick drift', `You let go, but this simulated stick still rests ${d} from center.`);
+  };
+  const arrows: Record<string, Point> = {
+    ArrowUp: { x: 0, y: -1 },
+    ArrowDown: { x: 0, y: 1 },
+    ArrowLeft: { x: -1, y: 0 },
+    ArrowRight: { x: 1, y: 0 },
+  };
+  grips.forEach((g, i) => {
+    const at = (e: PointerEvent) => {
+      const m = drawing.getScreenCTM();
+      if (!m) return;
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()),
+        x = (p.x - STICKS[i]!.x) / (R * 1.5),
+        y = (p.y - STICKS[i]!.y) / (R * 1.5),
+        d = Math.max(1, Math.hypot(x, y));
+      held[i] = { x: x / d, y: y / d };
+    };
+    g.addEventListener('pointerdown', (e) => {
+      if (!loose()) return;
+      g.setPointerCapture(e.pointerId);
+      at(e);
+    });
+    g.addEventListener('pointermove', (e) => {
+      if (held[i] && g.hasPointerCapture(e.pointerId)) at(e);
+    });
+    for (const end of ['pointerup', 'pointercancel', 'blur']) g.addEventListener(end, () => letGo(i));
+    g.addEventListener('keydown', (e) => {
+      const p = arrows[e.key];
+      if (!p || !loose()) return;
+      e.preventDefault();
+      held[i] = p;
+    });
+    g.addEventListener('keyup', (e) => {
+      if (arrows[e.key]) letGo(i);
+    });
+  });
   action.addEventListener('click', () => onAction());
   second.addEventListener('click', () => onSecond());
   actions(['Play the example', play]);

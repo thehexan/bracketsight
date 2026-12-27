@@ -1,0 +1,10 @@
+---
+import { adsOn } from '../data/pages';
+/* One labeled space, below the explanation and far from every control. Off until AdSense approves the site. */
+---
+
+{adsOn && (
+  <aside class="wrap ad" aria-label="Advertisement">
+    <div data-ad>Advertisement</div>
+  </aside>
+)}

@@ -25,3 +25,16 @@ Layout shift when a controller connects: 0.003.
 
 Accessibility and best practices were 100 on every run. The heaviest page is 45.1 KB compressed, against a limit of 150 KB.
 Both dials live, processor slowed four times: 60 frames a second, slowest 5% of frames 17.4 ms.
+
+## December 27, 2026, new look, on a local server
+
+`npm run check:speed`, 1 run for each connection, same phone profile.
+
+| Connection                       | Performance, four tool pages | LCP            | CLS | Blocking time |
+| -------------------------------- | ---------------------------- | -------------- | --- | ------------- |
+| Broadband, 40 ms                 | 100                          | 0.29 to 0.30 s | 0   | 0 ms          |
+| Slow 4G, 150 ms                  | 100                          | 0.95 to 0.96 s | 0   | 0 ms          |
+| Very slow, 300 ms and 0.7 Mbit/s | 98                           | 1.85 to 1.86 s | 0   | 0 ms          |
+
+Accessibility and best practices were 100 on every run. The heaviest page is 52.7 KB compressed.
+Example running, processor slowed four times: 60 frames a second, slowest 5% of frames 16.8 ms.

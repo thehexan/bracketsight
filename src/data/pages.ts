@@ -133,7 +133,7 @@ export const pages = [
     updated: d,
     title: 'Licenses | BracketSight',
     description:
-      'License notices for the open-source projects behind BracketSight, including the Archivo typeface and the dualshock-tools project.',
+      'License notices for the open-source projects behind BracketSight, including the Red Hat typefaces and the dualshock-tools project.',
   },
   {
     path: '/report/',
@@ -169,3 +169,5 @@ export const getPage = (path: string): Page => {
 };
 export const indexable: Page[] = pages.filter((p) => p.kind !== 'utility');
 export const isProduction = process.env.SITE_ENV === 'production';
+/** Shows the reserved ad spaces. Leave it off until AdSense has approved the site and the privacy page is updated. */
+export const adsOn = process.env.ADS === 'on';

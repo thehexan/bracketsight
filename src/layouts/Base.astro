@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css';
 import Mark from '../components/Mark.astro';
-import fontUrl from '../assets/archivo-lab.woff2?url';
+import displayFont from '../assets/red-hat-display.woff2?url';
+import textFont from '../assets/red-hat-text.woff2?url';
 import owner from '../data/owner.json';
 import { getPage, isProduction, pages } from '../data/pages';
 interface Props {
@@ -92,14 +93,17 @@ const nav = [
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={owner.siteName} />
     <meta property="og:image" content={`${site}/og.png`} />
-    <meta property="og:image:alt" content="The BracketSight stick dial with its needle at the edge" />
+    <meta
+      property="og:image:alt"
+      content="A white game controller on an orange background, beside the words See what your controller is really doing"
+    />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#F6F7F5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#101316" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F4581C" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <script is:inline src="/theme.js"></script>
     <script is:inline type="application/ld+json" set:html={ld} />
   </head>

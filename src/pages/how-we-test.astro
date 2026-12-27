@@ -6,12 +6,12 @@ import Document from '../layouts/Document.astro';
 <Document
   path="/how-we-test/"
   heading="How we test"
-  intro="The dial shows the stick position your browser reports, from 0 at the center to about 1 at the edge. The thresholds below are our own starting points and have not yet been tuned with real controllers."
+  intro="The numbers show the stick position your browser reports, from 0 at the center to about 1 at the edge. The thresholds below are our own starting points and have not yet been tuned with real controllers."
 >
   <h2>What this version does</h2>
   <p>
     It guides you through a rest test and a range test for each stick, and a check of the buttons and triggers. It then
-    compares the measurements with the thresholds below. The live dial works without starting a test.
+    compares the measurements with the thresholds below. The live drawing and its numbers work without starting a test.
   </p>
   <h2>What each measurement means</h2>
   <div class="table" tabindex="0" role="region" aria-label="Measurements and thresholds">
@@ -62,7 +62,7 @@ import Document from '../layouts/Document.astro';
   <h3>Range test</h3>
   <p>
     You make two slow circles in each direction. The circle is divided into 72 sectors, the same number as the marks
-    around the dial. The test gives no score until at least {t.coverage * 100}% of them have been reached.
+    around the stick. The test gives no score until at least {t.coverage * 100}% of them have been reached.
   </p>
   <h3>Buttons and triggers</h3>
   <p>

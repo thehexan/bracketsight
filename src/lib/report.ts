@@ -83,6 +83,15 @@ export function finding(f: Finding) {
   return d;
 }
 
+/** The one number that matters most, very large. */
+export function bigNumber(s: StickResult) {
+  const m = s.rest?.measured;
+  if (!m) return null;
+  const p = el('p', '', 'num');
+  p.append(el('strong', format(m.offset)), el('span', 'from center after you let go'));
+  return p;
+}
+
 /** Every number measured for one stick, with what it means. */
 export function measurementRows(s: StickResult): Row[] {
   const rows: Row[] = [];
@@ -151,6 +160,8 @@ export function renderSession(root: HTMLElement, s: Saved & Pick<SessionResult, 
     const box = el('section', '', 'report-stick');
     const drawing = stickPlots(k);
     box.append(el('h3', `${stickName(k.stick)} ${verdictWords[stickVerdict(k)]}`));
+    const number = bigNumber(k);
+    if (number) box.append(number);
     if (drawing) box.append(drawing);
     box.append(...explain(k).map(finding), table('Measurements', measurementRows(k)));
     root.append(box);

@@ -2,7 +2,7 @@ import { explain } from './engine/advice.ts';
 import type { SessionResult } from './engine/session.ts';
 import { format } from './dial';
 import { el, link, stickName, table, type Row } from './dom';
-import { buttonSection, finding, measurementRows, stickPlots } from './report';
+import { bigNumber, buttonSection, finding, measurementRows, stickPlots } from './report';
 
 export function headline(r: SessionResult): string {
   if (r.quick) {
@@ -56,12 +56,19 @@ export function renderResults(root: HTMLElement, r: SessionResult, names: string
     grid.append(box);
   }
   for (const s of r.sticks) {
-    const box = el('section');
-    box.append(el('h3', stickName(s.stick)), ...explain(s).map(finding));
-    const rows = measurementRows(s);
-    const plot = stickPlots(s);
-    if (plot) box.append(plot);
-    if (rows.length) box.append(table('Measurements', rows));
+    const box = el('section'),
+      text = el('div'),
+      data = el('div', '', 'result-data');
+    const number = bigNumber(s),
+      plot = stickPlots(s),
+      rows = measurementRows(s);
+    text.append(el('h3', stickName(s.stick)));
+    if (number) text.append(number);
+    text.append(...explain(s).map(finding));
+    if (plot) data.append(plot);
+    if (rows.length) data.append(table('Measurements', rows));
+    box.append(text);
+    if (data.childElementCount) box.append(data);
     grid.append(box);
   }
   if (r.buttons) grid.append(buttonSection(r.buttons, names));

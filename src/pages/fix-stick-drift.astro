@@ -1,18 +1,21 @@
 ---
+import AdSlot from '../components/AdSlot.astro';
 import Base from '../layouts/Base.astro';
 import { sources as s } from '../data/sources';
 ---
 
 <Base path="/fix-stick-drift/">
-  <section class="tool finder" aria-labelledby="tool-heading">
-    <div class="wrap">
-      <div class="finder-intro">
+  <section class="finder" aria-labelledby="tool-heading">
+    <div class="masthead">
+      <div class="wrap">
         <h1 id="tool-heading">Find the right fix for stick drift</h1>
         <p class="lead">
           To fix stick drift, clean around the stick first. If that does not last, the stick is worn and has to be
           replaced. Answer five questions to get the one step that fits your controller, your warranty and your skills.
         </p>
       </div>
+    </div>
+    <div class="wrap">
       <div class="finder-grid">
         <form class="finder-form" data-finder>
           <p class="finder-from" data-from role="status" hidden></p>
@@ -157,6 +160,7 @@ import { sources as s } from '../data/sources';
     </div>
   </section>
 
+  <AdSlot />
   <section class="section wrap split" aria-labelledby="parts">
     <div>
       <h2 id="parts">What a new stick involves</h2>

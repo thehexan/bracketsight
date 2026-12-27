@@ -57,18 +57,15 @@ test.describe('with a fake controller', () => {
     await fakePad(page);
   });
 
-  test('follows the chosen stick and handles a disconnect', async ({ page }) => {
+  test('follows both sticks and handles a disconnect', async ({ page }) => {
     await page.goto('/');
     await plug(page);
     await expect(page.getByRole('status')).toContainText('Controller connected');
     await move(page, [0.6, -0.8, 0, 0.3]);
-    await expect(page.locator('[data-distance]')).toHaveText('1.00');
-    await expect(page.locator('[data-y]')).toHaveText('\u22120.80');
-    await page.getByRole('button', { name: 'Right stick' }).click();
-    await expect(page.locator('[data-distance]')).toHaveText('0.30');
-    // Both dials move at once where there is room for them.
-    await expect(page.locator('[data-dial]').first()).toBeVisible();
-    await expect(page.locator('[data-dial] [data-aperture]').first()).toHaveText('1.00');
+    // Both sticks show their numbers at once, on every screen size.
+    await expect(page.locator('[data-distance]')).toHaveText(['1.00', '0.30']);
+    await expect(page.locator('[data-y]').first()).toHaveText('\u22120.80');
+    await expect(page.locator('[data-cap]').first()).toHaveAttribute('transform', 'translate(24 -32)');
     await page.evaluate(() => {
       window.pad = null;
     });
@@ -80,7 +77,7 @@ test.describe('with a fake controller', () => {
     await page.goto('/');
     await plug(page, '');
     await expect(page.getByRole('status')).toContainText('unknown layout');
-    await expect(page.getByRole('button', { name: 'Axes 1 and 2' })).toBeVisible();
+    await expect(page.getByText('Axes 1 and 2')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start the full test' })).toHaveCount(0);
   });
   test('a real controller interrupts the example', async ({ page }) => {
@@ -113,7 +110,7 @@ test.describe('with a fake controller', () => {
         value: () => [first, { ...first, index: 1, axes: [0.5, 0, 0, 0], buttons: pressed }],
       });
     });
-    await expect(page.locator('[data-x]')).toHaveText('0.50');
+    await expect(page.locator('[data-x]').first()).toHaveText('0.50');
   });
   for (const [name, text] of [
     ['healthy', 'Both sticks look healthy'],
@@ -223,6 +220,23 @@ test('the example can be skipped to its result', async ({ page }) => {
   await page.getByRole('button', { name: 'Skip to the result' }).click();
   await expect(page.getByRole('region', { name: 'Test result' })).toContainText('Rests off center, but steadily');
 });
+test('a stick on the drawing can be moved by hand, and the worn one does not come back', async ({ page }) => {
+  await page.goto('/');
+  const left = page.getByRole('application', { name: /Left stick/ });
+  await left.focus();
+  await page.keyboard.down('ArrowRight');
+  await expect(page.locator('[data-distance]').first()).toHaveText('1.00');
+  await page.keyboard.up('ArrowRight');
+  await expect(page.locator('[data-distance]').first()).toHaveText('0.09');
+  await expect(page.getByRole('status')).toContainText('this simulated stick still rests 0.09');
+  const box = (await page.getByRole('application', { name: /Right stick/ }).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width, box.y + box.height / 2);
+  await expect(page.locator('[data-distance]').nth(1)).toHaveText('1.00');
+  await page.mouse.up();
+  await expect(page.locator('[data-distance]').nth(1)).toHaveText('0.01');
+});
 test('reduced motion skips the animation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -264,7 +278,7 @@ test('works under the security headers without console errors', async ({ page })
 });
 test('files are cached for a year and pages are not', async ({ page, request }) => {
   await page.goto('/');
-  const font = await page.locator('link[rel=preload]').getAttribute('href');
+  const font = await page.locator('link[rel=preload]').first().getAttribute('href');
   expect((await request.get(font!)).headers()['cache-control']).toContain('immutable');
   expect((await request.get('/')).headers()['cache-control']).toContain('must-revalidate');
   expect((await request.get('/no-such-page/')).status()).toBe(404);

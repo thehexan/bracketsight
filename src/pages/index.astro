@@ -1,8 +1,33 @@
 ---
 import Tool from '../layouts/Tool.astro';
-import Dial from '../components/Dial.astro';
 import { distance, format } from '../lib/dial';
-import { good, lap, worn } from '../data/example';
+import { Session } from '../lib/engine/session';
+import { thresholds as t } from '../lib/engine/thresholds';
+import type { Stage } from '../lib/engine/types';
+import { profiles, simulate } from '../lib/sim/simulate';
+
+/* The sample is worked out by the real test engine, from two simulated controllers. */
+const stages: Stage[] = [
+  { kind: 'rest', stick: 0 },
+  { kind: 'range', stick: 0 },
+];
+const measure = (name: 'offset' | 'healthy') => {
+  const session = new Session(stages);
+  simulate(profiles[name], stages).forEach((f) => session.feed(f));
+  const s = session.result.sticks[0]!;
+  return { ...s.rest!.measured!, points: s.rest!.points!, reach: s.range!.measured!.minReach };
+};
+const before = measure('offset'),
+  after = measure('healthy');
+const SCALE = 1480;
+const samples = [
+  { name: 'Worn stick', at: before, good: false, text: 'rests off center' },
+  { name: 'New stick', at: after, good: true, text: 'rests in the center' },
+];
+const rows = [
+  { name: 'Distance from center', a: before.offset, b: after.offset, full: 0.1 },
+  { name: 'Shortfall at the edge', a: 1 - before.reach, b: 1 - after.reach, full: 0.1 },
+];
 ---
 
 <Tool
@@ -11,6 +36,49 @@ import { good, lap, worn } from '../data/example';
   heading="Test your controller"
   intro="This gamepad tester measures both sticks, the buttons and the triggers. The quick check takes 3 seconds, the full test about two minutes. Nothing leaves your browser."
 >
+  <section class="section wrap sample" aria-labelledby="sample">
+    <div>
+      <h2 id="sample">Drift is a number, not a feeling</h2>
+      <p class="num">
+        <strong>{format(before.offset)}</strong>
+        <span>from center after you let go. Below {t.offset.toFixed(2)} is likely healthy.</span>
+      </p>
+      <p>
+        The test lets the stick go eight times and marks where it stops. This one stops off center, always in the same
+        place, so the first step is to clean around it.
+      </p>
+      <p class="note soft">Simulated example. Our limits are estimates until they are tuned with real controllers.</p>
+    </div>
+    <div class="pair">
+      {samples.map((s) => (
+        <figure class="plot-figure">
+          <svg
+            class="plot"
+            viewBox="-160 -160 320 320"
+            role="img"
+            aria-label={`${s.name}, simulated: eight rest points about ${format(distance(s.at.rest))} from center`}
+          >
+            <circle class="face" r="152" />
+            <circle class="limit" r={t.offset * SCALE} />
+            <path class="ring" d="M-152 0H152M0-152V152" />
+            <text class="plot-label" y={t.offset * SCALE + 22}>
+              limit {t.offset.toFixed(2)}
+            </text>
+            {s.at.points.map((p) => (
+              <circle class:list={['settled', s.good && 'good']} cx={p.x * SCALE} cy={p.y * SCALE} r="11" />
+            ))}
+          </svg>
+          <figcaption>
+            <strong>
+              {format(s.at.offset)}, {s.text}
+            </strong>
+            <span>{s.name}, let go eight times</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
   <section class="section wrap split" aria-labelledby="route">
     <div>
       <h2 id="route">From a faulty stick to a proven fix</h2>
@@ -47,37 +115,33 @@ import { good, lap, worn } from '../data/example';
     </ol>
   </section>
 
-  <section class="section wrap compare" aria-labelledby="compare">
-    <figure>
-      <Dial
-        label={`Simulated worn stick, resting ${format(distance(worn))} from center`}
-        stick={worn}
-        trace={lap(worn, 0.03).slice(17)}
-        rest={worn}
-      />
-      <figcaption>
-        <span>Before</span>
-        <strong>{format(distance(worn))} from center</strong>
-      </figcaption>
-    </figure>
-    <figure class="is-good">
-      <Dial
-        label={`Simulated new stick, resting ${format(distance(good))} from center`}
-        stick={good}
-        trace={lap(good, 0.008).slice(17)}
-        rest={good}
-      />
-      <figcaption>
-        <span>After</span>
-        <strong>{format(distance(good))} from center</strong>
-      </figcaption>
-    </figure>
-    <div>
+  <section class="section band night" aria-labelledby="compare">
+    <div class="wrap">
       <h2 id="compare">The same test, twice</h2>
-      <p>
-        A repair is only finished when the second reading is better than the first. These two dials use simulated data.
-        Yours are saved in your browser, and nowhere else.
+      <p class="lead soft">
+        A repair is only finished when the second reading is better than the first. Your tests are saved in your
+        browser, and nowhere else.
       </p>
+      <dl class="bars">
+        {rows.map((r) => (
+          <div>
+            <dt>{r.name}</dt>
+            {[
+              ['Before', r.a],
+              ['After', r.b],
+            ].map(([when, v], i) => (
+              <dd class:list={[i && 'now']}>
+                <span>{when}</span>
+                <svg aria-hidden="true">
+                  <rect width={`${Math.min(100, (Number(v) / r.full) * 100).toFixed(1)}%`} height="20" rx="4" />
+                </svg>
+                <span>{format(Number(v))}</span>
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+      <p class="note soft">Simulated example. Shorter bars are better.</p>
     </div>
   </section>
 
@@ -106,7 +170,7 @@ import { good, lap, worn } from '../data/example';
           <tr>
             <th scope="row">Switch and other gamepads</th>
             <td data-label="Guided test">
-              Often. If the layout is unknown, you see the raw axes on the dial without the guided test
+              Often. If the layout is unknown, you see the raw axes without the guided test
             </td>
           </tr>
         </tbody>
@@ -126,7 +190,7 @@ import { good, lap, worn } from '../data/example';
         Calibration is mainly useful after the stick has been replaced.
       </p>
       <p>
-        The dial cannot measure input delay or polling rate reliably, so it does not show either.{' '}
+        A browser cannot measure input delay or polling rate reliably, so this site does not show either.{' '}
         <a href="/how-we-test/">See how each measurement works</a>, or go straight to the{' '}
         <a href="/stick-drift-test/">stick drift test</a> or the{' '}
         <a href="/controller-vibration-test/">vibration test</a>.

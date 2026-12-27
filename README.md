@@ -23,7 +23,7 @@ npm run dev              # http://localhost:4321
 ## Good to know
 
 - Builds are `noindex` unless `SITE_ENV=production` is set. Do not set it before launch is approved.
-- After changing the dial or logo, run `npm run preview`, then `node scripts/make-images.mjs` to redraw the icons.
+- After changing the controller drawing or logo, run `npm run preview`, then `node scripts/make-images.mjs` to redraw the icons.
 - `node scripts/analyze-recording.ts file.json` replays a controller recording with the current limits.
 
 The code belongs to Lehexan (SMC-Private) Limited. Notices for open-source work are in `licenses/`.
