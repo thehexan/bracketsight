@@ -58,7 +58,7 @@ const cross = [
       <stop offset="1" stop-color="#170d08"></stop>
     </radialGradient>
   </defs>
-  <use href="#pad-body" transform="translate(26 40)" fill="#d63f0a"></use>
+  <use href="#pad-body" transform="translate(26 40)" class="pad-shadow"></use>
   <path class="key" data-button="6" d="M196 140c4-62 34-92 84-92 40 0 58 20 62 72Z" fill="#1f130d"></path>
   <path class="key" data-button="7" d="M804 140c-4-62-34-92-84-92-40 0-58 20-62 72Z" fill="#1f130d"></path>
   <path class="key" data-button="4" d="M170 158c20-46 60-62 104-62h80v44H200Z" fill="#4a3529"></path>
@@ -99,9 +99,9 @@ const cross = [
   ))}
   <rect class="key" data-button="8" x="408" y="172" width="54" height="22" rx="11" fill="#8a6f60"></rect>
   <rect class="key" data-button="9" x="538" y="172" width="54" height="22" rx="11" fill="#8a6f60"></rect>
-  <g fill="none" stroke="#f4581c" stroke-width="7">
+  <g class="pad-badge">
     <path d="M484 226h-12v52h12M516 226h12v52h-12"></path>
-    <circle cx="500" cy="252" r="7" fill="#f4581c" stroke="none"></circle>
+    <circle cx="500" cy="252" r="7"></circle>
   </g>
   {STICKS[layout].map((at, i) => {
     const p = toDial(sticks[i]!);

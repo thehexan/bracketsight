@@ -7,7 +7,7 @@ const page = await browser.newPage({ colorScheme: 'light', bypassCSP: true });
 const icon = readFileSync('public/icon.svg', 'utf8');
 for (const size of [180, 192, 512]) {
   await page.setViewportSize({ width: size, height: size });
-  await page.setContent(`<body style="margin:0;background:#f4581c;display:grid">${icon}`);
+  await page.setContent(`<body style="margin:0;background:#ff7538;display:grid">${icon}`);
   await page.screenshot({ path: `public/icon-${size}.png` });
 }
 await page.setViewportSize({ width: 1200, height: 630 });

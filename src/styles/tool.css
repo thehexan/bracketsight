@@ -193,10 +193,10 @@ progress {
   border: 0;
   border-radius: 4px;
   overflow: hidden;
-  background: #b53d0f;
+  background: var(--hot-deep);
 }
 progress::-webkit-progress-bar {
-  background: #b53d0f;
+  background: var(--hot-deep);
 }
 progress::-webkit-progress-value {
   background: var(--night);

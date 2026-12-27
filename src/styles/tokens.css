@@ -31,7 +31,9 @@
 :root {
   color-scheme: light;
   /* These stay the same in both themes. Text on orange is always dark. */
-  --hot: #f4581c;
+  --hot: #ff7538;
+  /* The flat shadow and the empty part of a progress bar */
+  --hot-deep: #e5561c;
   --night: #1f130d;
   --on-night: #fff;
   --on-night-soft: #dbcbc1;
@@ -40,6 +42,8 @@
   --text: 'Red Hat Text', 'Text Fallback', Arial, sans-serif;
 
   --bg: #fff;
+  /* Thin lines, dots and bars on the page. The orange of the fields is too light for them on white. */
+  --mark: #e84e10;
   --panel: #f6f1ed;
   --ink: #1f130d;
   --ink-soft: #6a5a51;
@@ -54,6 +58,7 @@
   :root:not([data-theme='light']) {
     color-scheme: dark;
     --bg: #17100c;
+    --mark: var(--hot);
     --panel: #241a14;
     --ink: #fbf3ee;
     --ink-soft: #bfaea4;
@@ -68,6 +73,7 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #17100c;
+  --mark: var(--hot);
   --panel: #241a14;
   --ink: #fbf3ee;
   --ink-soft: #bfaea4;

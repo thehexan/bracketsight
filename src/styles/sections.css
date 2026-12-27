@@ -168,6 +168,9 @@ h2 + .lead {
 .bars .track {
   fill: var(--line);
 }
+.night .bars .now rect:last-child {
+  fill: var(--hot);
+}
 .night .bars .track {
   fill: #3b281e;
 }
@@ -185,7 +188,7 @@ h2 + .lead {
   font-weight: 700;
 }
 .bars .now rect:last-child {
-  fill: var(--hot);
+  fill: var(--mark);
 }
 
 /* Tables */

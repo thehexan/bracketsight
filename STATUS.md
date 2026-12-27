@@ -33,6 +33,7 @@
 
 ## Test results, December 27, 2026
 
+- December 28, after the lighter orange: a crawl in three engines visited every page on desktop and phone, pressed 984 buttons and options, and opened every link, 21 external ones included. No errors.
 - December 28: 106 unit tests, and 405 browser tests in Chromium, Firefox and WebKit. All pass.
 - New look: 83 unit tests, and 276 browser tests in Chromium, Firefox and WebKit. All pass. Looking at it by eye found two flaws, both fixed: the left vibration ring was cut off, and one instruction left a single word on its own line.
 - Before the new look: 83 unit tests, and 270 browser tests in Chromium, Firefox and WebKit. All pass. This was the first run in Firefox and WebKit. It found a select too short to tap in WebKit, and a false error when a vibration test was stopped. Both are fixed.

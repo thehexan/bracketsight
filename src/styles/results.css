@@ -156,7 +156,7 @@ section:not(:only-child) > .result-data {
   margin-top: 20px;
 }
 .replay-band {
-  fill: var(--hot);
+  fill: var(--mark);
   fill-opacity: 0.16;
 }
 .replay-line {
@@ -166,7 +166,7 @@ section:not(:only-child) > .result-data {
   stroke-linejoin: round;
 }
 .replay-dot {
-  fill: var(--hot);
+  fill: var(--mark);
 }
 .replay-plot .plot-label {
   text-anchor: start;
@@ -239,7 +239,7 @@ section:not(:only-child) > .result-data {
   fill: var(--ink);
 }
 .settled {
-  fill: var(--hot);
+  fill: var(--mark);
   fill-opacity: 0.55;
 }
 .settled.good {
@@ -254,9 +254,9 @@ section:not(:only-child) > .result-data {
   stroke-width: 2;
 }
 .reach {
-  fill: var(--hot);
+  fill: var(--mark);
   fill-opacity: 0.14;
-  stroke: var(--hot);
+  stroke: var(--mark);
   stroke-width: 3.5;
   stroke-linejoin: round;
 }
@@ -349,7 +349,7 @@ section:not(:only-child) > .result-data {
   fill: var(--line);
 }
 .timeline .seen {
-  fill: var(--hot);
+  fill: var(--mark);
 }
 .timeline-figure figcaption {
   margin-top: 8px;
@@ -376,5 +376,5 @@ section:not(:only-child) > .result-data {
   min-height: 24px;
   height: 24px;
   margin: 0;
-  accent-color: var(--hot);
+  accent-color: var(--mark);
 }

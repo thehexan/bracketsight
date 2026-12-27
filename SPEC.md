@@ -228,7 +228,9 @@ A large **controller drawing** in SVG is the hero of every testing page. It copi
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--hot` | #F4581C | same | Header, hero, answer card, footer, live marks |
+| `--hot` | #FF7538 | same | Header, hero, answer card, footer, marks on dark areas. Lightened on December 28 at the owner's request |
+| `--hot-deep` | #E5561C | same | The controller's flat shadow, empty progress bars |
+| `--mark` | #E84E10 | as `--hot` | Thin lines, dots and bars on the page, where they need 3:1 |
 | `--night` | #1F130D | same | Text on orange, the strip of live numbers, main buttons |
 | `--bg` | #FFFFFF | #17100C | Page |
 | `--panel` | #F6F1ED | #241A14 | Quiet areas |

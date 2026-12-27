@@ -6,6 +6,18 @@
   aspect-ratio: 1000 / 690;
   border-radius: 32px;
 }
+.pad-shadow {
+  fill: var(--hot-deep);
+}
+.pad-badge {
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 7;
+}
+.pad-badge circle {
+  fill: var(--hot);
+  stroke: none;
+}
 .stick:focus {
   outline: none;
 }

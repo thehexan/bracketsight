@@ -63,7 +63,7 @@ main p a,
 main li a,
 main td a,
 main th a {
-  text-decoration-color: var(--hot);
+  text-decoration-color: var(--mark);
 }
 a:hover {
   text-decoration-thickness: 3px;
