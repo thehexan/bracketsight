@@ -1,7 +1,7 @@
 /** Ten paced taps and a hold, for a button that works only sometimes. The measuring is in lib/engine/taps.ts. */
 import { buttonNames } from '../lib/engine/names.ts';
 import { HOLD_AT, TEST_MS, TapCapture, pace, summarize, type TapResult } from '../lib/engine/taps.ts';
-import { el, link, setText } from '../lib/view/dom.ts';
+import { el, link, onPress, setText } from '../lib/view/dom.ts';
 import { finding } from '../lib/view/report.ts';
 import { timeline } from '../lib/view/timeline.ts';
 import { shortName } from './live/finder.ts';
@@ -224,8 +224,8 @@ function mount(root: HTMLElement) {
     }
     requestAnimationFrame(poll);
   }
-  action.addEventListener('click', () => onAction());
-  second.addEventListener('click', () => onSecond());
+  onPress(action, () => onAction());
+  onPress(second, () => onSecond());
   if (typeof navigator.getGamepads === 'function') requestAnimationFrame(poll);
   else say('This browser cannot read controllers', 'Use a current version of Chrome, Edge, Firefox or Safari.');
 }

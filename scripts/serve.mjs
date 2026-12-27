@@ -41,7 +41,6 @@ createServer((req, res) => {
     file = 'dist/404.html';
     status = 404;
   }
-  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   for (const r of rules) if (path.startsWith(r.prefix)) for (const [k, v] of r.set) res.setHeader(k, v);
   res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream');
   let body = readFileSync(file);

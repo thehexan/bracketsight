@@ -288,6 +288,13 @@ test('shows no number until its source is clear', async ({ page }) => {
   await expect(page.locator('[data-distance]')).toHaveText(['0.00', '0.00']);
   await expect(page.getByRole('region', { name: 'Test result' })).toBeHidden();
 });
+test('a double-click on a button never presses the one that takes its place', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try a simulated example' }).click();
+  await page.getByRole('button', { name: 'Skip to the result' }).dblclick();
+  await expect(page.getByRole('region', { name: 'Test result' })).toContainText('not from yours');
+  await expect(page.getByRole('button', { name: 'Play it again' })).toBeVisible();
+});
 test('leaving the example brings back the empty start', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Try a simulated example' }).click();

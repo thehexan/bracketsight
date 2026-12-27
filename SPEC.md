@@ -322,6 +322,7 @@ At the end of phases 1, 3 and 5, take screenshots at 360, 768 and 1440 px in bot
 
 - No serial number, Bluetooth address, raw samples or calibration values leave the browser.
 - Use Cloudflare Web Analytics for page counts. Do not add event tracking in version 1.
+- Styles are part of each page since December 28, 2026, for speed, so the policy allows inline styles. Scripts are not inlined.
 - Set a Content Security Policy, `X-Content-Type-Options`, `Referrer-Policy`, and a `Permissions-Policy` that allows `hid` and `gamepad` only for this site. Test the policy again when ads are turned on.
 
 ## 12. Automation

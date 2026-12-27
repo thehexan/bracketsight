@@ -62,3 +62,17 @@ Accessibility and best practices were 100 on every run. The heaviest page is 53.
 ## December 28, 2026, public build with Google's AdSense script
 
 `npm run check:speed -- 1` against the public build, slow 4G only: performance 96 to 100, LCP 0.91 to 1.01 s, no layout shift, blocking time 75 to 212 ms. Best practices fell from 100 to 77, because Google sets third-party cookies. No ad was shown yet, and ads will add more.
+
+## December 28, 2026, styles inside the page, script parts fetched together
+
+1 run for each of ten pages, on a local server. Before and after, largest content:
+
+| Connection                       | Before         | After          |
+| -------------------------------- | -------------- | -------------- |
+| Broadband, 40 ms                 | 0.26 to 0.29 s | 0.21 to 0.27 s |
+| Slow 4G, 150 ms                  | 0.91 to 0.95 s | 0.76 to 0.89 s |
+| Very slow, 300 ms and 0.7 Mbit/s | 1.82 to 1.85 s | 1.51 to 1.55 s |
+
+With Google's script on slow 4G: performance 99 to 100, 0.76 to 0.80 s, blocking time 78 to 124 ms.
+
+Not visible in these numbers: Hostinger's servers near the visitor may now keep a page for ten minutes, and the next page is fetched when somebody points at its link. The old site took 0.62 s to its first byte from the owner's connection, because every page came from the main server.

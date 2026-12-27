@@ -52,3 +52,12 @@ export const whenExactly = (t: number) => seconds.format(new Date(t));
 export const setText = (e: Element, text: string) => {
   if (e.textContent !== text) e.textContent = text;
 };
+/** For a button that changes its meaning. The second half of a double-click must not press the new one. */
+export function onPress(b: HTMLButtonElement, run: () => void) {
+  let label = '';
+  b.addEventListener('click', (e) => {
+    if (e.detail > 1 && b.textContent !== label) return;
+    label = b.textContent ?? '';
+    run();
+  });
+}

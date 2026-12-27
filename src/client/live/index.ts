@@ -1,5 +1,5 @@
 import { format, type Layout } from '../../lib/view/dial.ts';
-import { setText } from '../../lib/view/dom.ts';
+import { onPress, setText } from '../../lib/view/dom.ts';
 import { buttonNames } from '../../lib/engine/names.ts';
 import { directionPoint } from '../../lib/engine/rest.ts';
 import { Session } from '../../lib/engine/session.ts';
@@ -273,7 +273,7 @@ function mount(root: HTMLElement) {
         'This is what drift looks like',
         `The simulated stick was let go, but it still rests ${format(first?.offset ?? 0)} from center. The full result is below.`,
       );
-      actions(['Exit the example', exitDemo, false], ['Play it again', play]);
+      actions(['Play it again', play, false], ['Exit the example', exitDemo]);
     } else {
       setState('result');
       say(headline(s.result), 'The full result is below. The drawing is live again.');
@@ -498,9 +498,9 @@ function mount(root: HTMLElement) {
     requestAnimationFrame(exampleOnly);
   }
 
-  action.addEventListener('click', () => onAction());
-  second.addEventListener('click', () => onSecond());
-  third.addEventListener('click', () => onThird());
+  onPress(action, () => onAction());
+  onPress(second, () => onSecond());
+  onPress(third, () => onThird());
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && session && !example) paused = true;
   });

@@ -14,7 +14,9 @@ Open the website, then **Deployments → Deployment settings**:
 | Output directory | `dist`                                        |
 | Entry file       | Empty. The site is static and needs no server |
 
-Choose **Save and redeploy**. Set the framework as well as the folder: the "Apply fix" button changes only one of them. If a deployment fails, the previous site stays online. To go back later, use the rollback under Deployments. Hostinger keeps up to two earlier versions.
+Choose **Save and redeploy**. Set the framework as well as the folder: the "Apply fix" button changes only one of them. "Use previous files" rebuilds the last version that worked, so it cannot bring new code. Take the code from GitHub, or push to `main`. After a deployment, choose Performance → CDN → Flush cache to show the new version everywhere at once. Otherwise it can take ten minutes.
+
+If a deployment fails, the previous site stays online. To go back later, use the rollback under Deployments. Hostinger keeps up to two earlier versions.
 
 Do not use "Auto-fix" on the Vulnerabilities page for warnings about `next`. They belong to the earlier site, and the list is scanned again on every deployment.
 

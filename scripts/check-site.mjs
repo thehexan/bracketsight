@@ -95,7 +95,7 @@ for (const p of pages.keys()) {
 
 // Weight budgets, section 19: compressed bytes on first load, for each page.
 const KB = 1024;
-const budget = { html: 20, css: 12, js: 40, font: 30, page: 150 };
+const budget = { html: 28, css: 0, js: 40, font: 30, page: 150 };
 const size = (p) => {
   const b = readFileSync(join(dist, p));
   return p.endsWith('.woff2') ? b.length : brotliCompressSync(b).length;

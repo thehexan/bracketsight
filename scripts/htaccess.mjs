@@ -12,7 +12,7 @@ export function readHeaders(text) {
   const rules = [];
   for (const line of text.split('\n')) {
     if (line.startsWith('/')) rules.push({ path: line.trim(), set: [] });
-    else if (line.trim() && !line.trim().startsWith('!')) {
+    else if (line.trim() && !/^[!#]/.test(line.trim())) {
       const [, name, value] = line.trim().match(/^([^:]+): (.*)$/);
       rules.at(-1).set.push([name, value]);
     }
@@ -35,6 +35,7 @@ const headerBlock = (set) => [
 
 export function htaccess(headers, redirects) {
   const everywhere = headers.find((h) => h.path === '/*');
+  const files = headers.filter((h) => !h.path.endsWith('*'));
   // Addresses are written out in full, because a server behind a CDN may think that the visitor came by http.
   const moved = new Map(redirects.map((r) => [r.from.replace(/\/$/, ''), r]));
   return `# Written by scripts/htaccess.mjs. Change public/_headers or public/_redirects instead.
@@ -57,7 +58,8 @@ ${[...moved].map(([from, r]) => `  RewriteRule ^${escape(from.slice(1))}/?$ ${si
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^(.*[^/])$ ${site}/$1/ [R=301,L]
 </IfModule>
-${headerBlock([...everywhere.set, ['Cache-Control', 'public, max-age=0, must-revalidate']]).join('\n')}
+${headerBlock(everywhere.set).join('\n')}
+${files.map((h) => `<Files "${h.path.slice(1)}">\n${headerBlock(h.set).join('\n')}\n</Files>`).join('\n')}
 `;
 }
 
@@ -66,7 +68,7 @@ export function writeHtaccess(dist) {
   const headers = readHeaders(read('_headers'));
   writeFileSync(join(dist, '.htaccess'), htaccess(headers, readRedirects(read('_redirects'))));
   // A folder's own file is the most widely supported way to give it different headers.
-  for (const { path, set } of headers.filter((h) => h.path !== '/*')) {
+  for (const { path, set } of headers.filter((h) => h.path !== '/*' && h.path.endsWith('*'))) {
     const folder = join(dist, path.replace(/\*$/, ''));
     if (existsSync(folder)) writeFileSync(join(folder, '.htaccess'), `${headerBlock(set).join('\n')}\n`);
   }
