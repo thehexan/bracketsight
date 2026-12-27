@@ -135,7 +135,7 @@ export const pages = [
     path: '/privacy-policy/',
     name: 'Privacy policy',
     kind: 'trust',
-    updated: first,
+    updated: d,
     title: 'BracketSight Privacy Policy',
     description:
       'What stays in your browser, what our hosting provider processes, how long information is kept, and how to make a privacy request.',

@@ -133,6 +133,15 @@ for (const line of readFileSync(join(dist, '_redirects'), 'utf8').split('\n')) {
   if (pages.has(from)) errors.push(`_redirects hides the page ${from}`);
 }
 
+// The host reads these, so a build without them would lose the security policy and the redirects.
+for (const [file, part] of [
+  ['.htaccess', 'Content-Security-Policy'],
+  ['.htaccess', 'ErrorDocument 404 /404.html'],
+  ['_astro/.htaccess', 'immutable'],
+])
+  if (!existsSync(join(dist, file)) || !readFileSync(join(dist, file), 'utf8').includes(part))
+    errors.push(`${file} is missing, or has no "${part}"`);
+
 const legal = [
   '/privacy-policy/',
   '/cookie-policy/',

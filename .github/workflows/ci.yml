@@ -14,7 +14,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
+      - run: npm run check:production
+      - run: npm run build:preview
       - run: npm run check:site
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:browser

@@ -8,7 +8,8 @@
   },
   "scripts": {
     "dev": "astro dev --port 4321",
-    "build": "astro build",
+    "build": "SITE_ENV=${SITE_ENV:-production} astro build",
+    "build:preview": "SITE_ENV=preview astro build",
     "preview": "node scripts/serve.mjs",
     "typecheck": "astro check",
     "test": "vitest run",
@@ -17,7 +18,8 @@
     "check:speed": "node scripts/check-speed.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run check:site && npm run test:browser",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run check:production && npm run build:preview && npm run check:site && npm run test:browser",
+    "check:production": "npm run build && SITE_ENV=production npm run check:site",
     "lint": "eslint .",
     "check:live": "node scripts/check-live.mjs"
   },
@@ -39,5 +41,10 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
   }
 }

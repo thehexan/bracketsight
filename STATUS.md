@@ -71,10 +71,10 @@
 - This repository is public on GitHub (`thehexan/bracketsight`). The earlier money tools are in its history, at the tag `money-tools-final`.
 - Not taken from the review: counting visits and finished tests, because the specification allows no event tracking in version 1.
 - GitHub Actions has never run. It runs after the first push to GitHub.
-- `npm audit` reports some issues in tools used while building. Nothing affected is sent to visitors.
+- `npm audit` reports nothing. Three packages that Astro uses while building are held at patched versions under `overrides` in `package.json`. Remove them when Astro has caught up.
 - Xbox warranty length was not found. See `docs/sources.md`.
 - Real ads need a looser security policy on the pages that show them. See `docs/launch.md`.
-- The live site and the domain's email are at Hostinger, not Cloudflare. `docs/launch.md` lists what to copy first.
+- Hosting is at Hostinger, not Cloudflare as the specification planned. Every build writes an `.htaccess` with the same headers and redirects, tested on Apache. The first deployment of the new site failed, because the panel was still set to Next.js.
 
 ## Next
 

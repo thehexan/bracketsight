@@ -1,61 +1,54 @@
-# Launch steps
+# Going live, and after
 
-For Ali Hassan. Nothing here has been done yet. Each step needs your own accounts, and step 4 changes the live site.
+For Ali Hassan. bracketsight.com is at Hostinger. Every push to `main` starts a deployment there.
 
-## 1. Before launch
+## 1. Settings in Hostinger
 
-- Connect at least one real controller and follow "How to record a controller" in `STATUS.md`. Run the vibration test too.
-- Open the site on a real iPhone and a real Android phone.
-- Ask five people to try it, using the table in section 24 of `SPEC.md`. Write the results in `docs/usefulness.md`.
-- Read each page aloud once (section 22).
+Open the website, then **Deployments → Deployment settings**:
 
-## 2. Put a private preview online
+| Setting          | Value                                         |
+| ---------------- | --------------------------------------------- |
+| Framework preset | Astro                                         |
+| Node version     | 22 or 24                                      |
+| Build command    | `build`                                       |
+| Output directory | `dist`                                        |
+| Entry file       | Empty. The site is static and needs no server |
 
-1. The code is on GitHub in `thehexan/bracketsight`, on `main`. The repository is public, so make it private in its settings if you prefer. The checks in `.github/workflows/ci.yml` run on every push.
-2. In Cloudflare Pages, connect the repository. Build command: `npm run build`. Output folder: `dist`. Set `NODE_VERSION` to `24`.
-3. Do not set `SITE_ENV`. Without it, every page tells search engines to stay away.
-4. Run `npm run check:live -- https://<the preview address>`.
+Save, then choose **Redeploy**. If a deployment fails, the previous site stays online. To go back later, use the rollback under Deployments. Hostinger keeps up to two earlier versions.
 
-## 3. Know what moves
+Do not use "Auto-fix" on the Vulnerabilities page for warnings about `next`. They belong to the earlier site, and the list is scanned again on every deployment.
 
-The live site and the email for bracketsight.com are both at Hostinger (checked December 27, 2026). Cloudflare Pages needs the domain's nameservers to point to Cloudflare, so **copy these DNS records first or email will stop**:
+## 2. Right after a deployment
 
-| Type | Name             | Value                                                                  |
-| ---- | ---------------- | ---------------------------------------------------------------------- |
-| MX   | bracketsight.com | `mx1.hostinger.com`, priority 5, and `mx2.hostinger.com`, priority 10  |
-| TXT  | bracketsight.com | The `google-site-verification` record, which keeps Search Console open |
-| TXT  | \_dmarc          | `v=DMARC1; p=none`                                                     |
-| Any  | Everything else  | Compare with the full list in the Hostinger panel                      |
+1. Run `npm run check:live -- https://bracketsight.com`. It opens every page, the redirects and the security headers, and makes sure that search engines are allowed in.
+2. In GitHub, set the repository variable `SITE_LIVE` to `true`. A daily check then opens an issue if a page breaks.
+
+If offline copies ever cause trouble, set `OFF` to `true` in `public/sw.js` and push.
+
+## 3. What changes for visitors
+
+The old About, Contact and Terms addresses lead to the new pages. The money tools have no equivalent, so their addresses answer 404 and drop out of search.
 
 The domain has no SPF record, so its email is more likely to be marked as spam. Hostinger's email settings show the record to add.
 
-Keep the Hostinger plan: it holds the mailbox, and the old site stays there in case you need to go back.
-
-The old About, Contact and Terms addresses redirect to the new pages (`public/_redirects`). The money tools have no equivalent here, so their addresses will answer 404 and will drop out of search. If they bring visitors you want to keep, move them to another domain before the switch.
-
-## 4. Switch
-
-1. In Cloudflare Pages, set `SITE_ENV=production` for production only, and build again.
-2. Add `bracketsight.com` as the custom domain, and redirect `www` to it.
-3. Run `npm run check:live -- https://bracketsight.com`.
-4. Send an email to info@bracketsight.com and check that it arrives.
-5. In Cloudflare's security settings, allow Search and Agent bots, and check that the live `robots.txt` matches ours (section 17).
-6. In GitHub, set the repository variable `SITE_LIVE` to `true`. A daily check then opens an issue if a page breaks.
-
-To go back, choose the previous deployment in Cloudflare Pages. If offline copies cause trouble, set `OFF` to `true` in `public/sw.js` and deploy.
-
-## 5. Search engines
+## 4. Search engines
 
 1. Submit `https://bracketsight.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
-2. Run `node scripts/index-now.mjs` once. It tells Bing about the pages and refuses to run before the site is live.
+2. Run `node scripts/index-now.mjs` once. It tells Bing about the pages, and refuses to run while the old site is online.
 
-## 6. AdSense
+## 5. AdSense
 
-1. Add the site to the company's existing account. Do not open a second one.
-2. Set `ADSENSE_PUBLISHER=pub-...` in Cloudflare Pages and build. This adds the ownership tag and `/ads.txt`. It loads no Google script and shows no ads.
+1. Use the company's existing account. Do not open a second one.
+2. In Hostinger, under Environment variables, set `ADSENSE_PUBLISHER=pub-...`. Saving redeploys the site with the ownership tag and `/ads.txt`. It loads no Google script and shows no ads. The earlier site had an `/ads.txt`, and it is gone until this is set.
 3. Request the review. Google decides, and nothing here can guarantee approval.
 4. After approval, these are still to be built, in phase 6:
    - **Ad code.** The site has reserved spaces but no real ad units.
    - **Security policy.** It blocks every outside script. Google supports its ad code only under a policy that uses a fresh code for each visit, which static pages cannot supply. The pages with ads will need a looser policy, and the others can keep the strict one.
    - **Consent.** Google's own message for the EEA, the UK and Switzerland, set up under Privacy & messaging.
 5. Only then set `ADS=on`. It also switches on the advertising text in the privacy and cookie policies.
+
+## 6. Still worth doing
+
+- Connect at least one physical controller and follow "How to record a controller" in `STATUS.md`. Run the vibration test too.
+- Open the site on a real iPhone and a real Android phone.
+- Ask five people to try it, using the table in section 24 of `SPEC.md`. Write the results in `docs/usefulness.md`.

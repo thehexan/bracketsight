@@ -1,8 +1,9 @@
-// Serves dist/ the way Cloudflare Pages does: applies _headers and _redirects, compresses, and answers 404 for unknown pages.
+// Serves dist/ the way the real host does: applies _headers and _redirects, compresses, and answers 404 for unknown pages.
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { brotliCompressSync } from 'node:zlib';
+import { readHeaders, readRedirects } from './htaccess.mjs';
 const port = Number(process.env.PORT ?? 4322);
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -15,21 +16,11 @@ const types = {
   '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
 };
-const rules = [];
-for (const line of readFileSync('dist/_headers', 'utf8').split('\n')) {
-  if (line.startsWith('/')) rules.push({ prefix: line.trim().replace(/\*$/, ''), set: [] });
-  else if (line.trim() && !line.trim().startsWith('!')) {
-    const [, k, v] = line.trim().match(/^([^:]+): (.*)$/);
-    rules.at(-1).set.push([k, v]);
-  }
-}
-const moved = new Map(
-  readFileSync('dist/_redirects', 'utf8')
-    .split('\n')
-    .filter((line) => line.startsWith('/'))
-    .map((line) => line.split(/\s+/))
-    .map(([from, to, status]) => [from, { to, status: Number(status) }]),
-);
+const rules = readHeaders(readFileSync('dist/_headers', 'utf8')).map((h) => ({
+  prefix: h.path.replace(/\*$/, ''),
+  set: h.set,
+}));
+const moved = new Map(readRedirects(readFileSync('dist/_redirects', 'utf8')).map((r) => [r.from, r]));
 createServer((req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
   const redirect = moved.get(path);
@@ -46,7 +37,7 @@ createServer((req, res) => {
     }
     file = join(file, 'index.html');
   }
-  if (!existsSync(file) || path === '/_headers' || path === '/_redirects') {
+  if (!existsSync(file) || path === '/_headers' || path === '/_redirects' || path.endsWith('.htaccess')) {
     file = 'dist/404.html';
     status = 404;
   }

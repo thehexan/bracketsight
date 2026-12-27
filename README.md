@@ -12,7 +12,7 @@ npx playwright install   # once, for the browser tests
 npm run dev              # http://localhost:4321
 ```
 
-`npm run build && npm run preview` serves the built site at http://localhost:4322. `npm run check` runs every check.
+`npm run build:preview && npm run preview` serves the built site at http://localhost:4322. `npm run check` runs every check.
 
 ## Documents
 
@@ -23,7 +23,7 @@ npm run dev              # http://localhost:4321
 
 ## Good to know
 
-- Builds are `noindex` unless `SITE_ENV=production` is set. Do not set it before launch is approved.
+- `npm run build` makes the public site, and Hostinger runs it for every push to `main`. `npm run build:preview` makes a private one: `noindex`, with a preview notice.
 - After changing the controller drawing or logo, run `npm run preview`, then `node scripts/make-images.mjs` to redraw the icons and sharing pictures.
 - `node scripts/analyze-recording.ts file.json` replays a controller recording with the current limits.
 

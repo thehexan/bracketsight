@@ -52,6 +52,13 @@ for (const agent of [
     errors.push(`${agent} gets a different answer (${r.status})`);
 }
 
+const front = await (await get('/')).text();
+if (
+  new URL(origin).hostname === 'bracketsight.com' &&
+  (/content="noindex/.test(front) || front.includes('Private preview'))
+)
+  errors.push('the public site is a preview build, which search engines are told to ignore');
+
 const headers = (await get('/')).headers;
 for (const name of ['content-security-policy', 'x-content-type-options', 'referrer-policy'])
   if (!headers.get(name)) errors.push(`the ${name} header is missing`);
