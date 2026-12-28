@@ -8,13 +8,7 @@
   font-family: 'Red Hat Text';
   src: url('../assets/red-hat-text.woff2') format('woff2');
   font-weight: 400 700;
-  font-display: swap;
-}
-/* For long reading text: used if it is ready at once, and never swapped in later, so paragraphs cannot move. */
-@font-face {
-  font-family: 'Red Hat Text Steady';
-  src: url('../assets/red-hat-text.woff2') format('woff2');
-  font-weight: 400 700;
+  /* Used if it is ready at once, and otherwise from the next page on. It is never swapped in, so text cannot move. */
   font-display: optional;
 }
 /* Arial, resized for each weight to match the real fonts, so that no line breaks differently when they arrive. */

@@ -280,11 +280,6 @@ caption {
 .document .prose > :first-child {
   margin-top: 0;
 }
-.document .prose,
-.document .lead,
-.document .updated {
-  font-family: 'Red Hat Text Steady', 'Text Fallback', Arial, sans-serif;
-}
 /* On a wide screen the reading column lines up with the second column of the tool pages. */
 @media (min-width: 1100px) {
   .document .prose {
