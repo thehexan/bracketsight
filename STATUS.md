@@ -35,6 +35,8 @@
 
 ## Test results, December 27, 2026
 
+- Stress test on the live site, December 28: 1,900 requests with up to 60 at once and no failure, 33,672 random actions with a misbehaving simulated controller, two minutes at 60 frames a second with steady memory, and complete tests in three engines by a robot that follows the instructions on screen. No errors on the site.
+- Layout shift on wide screens was missed at first, because only a phone profile was measured. It is now tested on every page at four widths, with late fonts. GitHub runs it on Linux, where fonts differ.
 - December 28, after the lighter orange: a crawl in three engines visited every page on desktop and phone, pressed 984 buttons and options, and opened every link, 21 external ones included. No errors.
 - December 28: 106 unit tests, and 405 browser tests in Chromium, Firefox and WebKit. All pass.
 - New look: 83 unit tests, and 276 browser tests in Chromium, Firefox and WebKit. All pass. Looking at it by eye found two flaws, both fixed: the left vibration ring was cut off, and one instruction left a single word on its own line.
