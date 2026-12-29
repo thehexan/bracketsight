@@ -23,6 +23,8 @@ for (const [from, to] of [
   ['/about-us', '/about/'],
   ['/contact-us', '/contact/'],
   ['/terms-and-conditions', '/terms/'],
+  ['/privacy', '/privacy-policy/'],
+  ['/privacy/', '/privacy-policy/'],
 ]) {
   const r = await get(from);
   if (r.status !== 301 || new URL(r.headers.get('location') ?? '', origin).pathname !== to)
@@ -42,8 +44,11 @@ for (const [path, part] of [
   if (r.status !== 200 || !(await r.text()).includes(part)) errors.push(`${path} is missing or wrong (${r.status})`);
 }
 
-const wrong = await get('/this-page-does-not-exist/');
-if (wrong.status !== 404) errors.push(`a wrong address answered ${wrong.status}, not 404`);
+// The money tools of the earlier site have no equivalent here. 404 is what makes search engines drop them.
+for (const path of ['/this-page-does-not-exist/', '/loans', '/paycheck/occupations', '/property/counties/nj/bergen']) {
+  const { status } = await get(path);
+  if (status !== 404) errors.push(`${path} answered ${status}, not 404`);
+}
 
 const robots = await (await get('/robots.txt')).text();
 if (!robots.includes('Sitemap: ')) errors.push('robots.txt does not name the sitemap');

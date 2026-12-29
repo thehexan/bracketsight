@@ -96,6 +96,13 @@ test('answers at the addresses that search engines and programs ask for', async 
     const r = await request.get(guess, { maxRedirects: 0 });
     expect([r.status(), r.headers()['location']], guess).toEqual([301, '/sitemap.xml']);
   }
+  // Addresses of the earlier site: one step to the page that replaced them, or 404 when nothing did.
+  for (const from of ['/privacy', '/privacy/']) {
+    const r = await request.get(from, { maxRedirects: 0 });
+    expect([r.status(), r.headers()['location']], from).toEqual([301, '/privacy-policy/']);
+  }
+  for (const gone of ['/loans', '/paycheck/occupations', '/property/counties/nj/bergen'])
+    expect((await request.get(gone, { maxRedirects: 0 })).status(), gone).toBe(404);
 });
 
 const move = (page: Page, axes: number[]) =>
