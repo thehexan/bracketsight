@@ -11,5 +11,5 @@ const test = latestTest(Astro.props.id);
     <strong>Tested by us</strong> on <time datetime={test.date}>{longDate(test.date)}</time>
   </>
 ) : (
-  'Untested'
+  <span class="whole">Untested</span>
 )}

@@ -36,8 +36,8 @@ for (const f of files.filter((x) => x.endsWith('.html'))) {
   need(all(html, /<title>([^<]+)<\/title>/g).length === 1, 'needs one title');
   const title = (all(html, /<title>([^<]+)<\/title>/g)[0] ?? '').replace(/&#?\w+;/g, '_');
   const about = (all(html, /<meta name="description" content="([^"]*)"/g)[0] ?? '').replace(/&#?\w+;/g, '_');
-  need(title.length <= 65, `title is ${title.length} characters, over 65`);
-  need(about.length > 20 && about.length <= 165, `description is ${about.length} characters`);
+  need(title.length <= 60, `title is ${title.length} characters, over 60`);
+  need(utility || (about.length >= 140 && about.length <= 155), `description is ${about.length} characters`);
   for (const [set, text, what] of [
     [titles, title, 'title'],
     [abouts, about, 'description'],

@@ -7,9 +7,9 @@ import { sample } from '../data/example.ts';
 import { format } from '../lib/view/dial.ts';
 import { thresholds as t } from '../lib/engine/thresholds.ts';
 
-const everywhere = 'Expected in Chrome, Edge, Firefox and Safari';
-const motors = 'Expected in Chrome, Edge and Safari';
-const reported = 'Expected where the browser reports it';
+const everywhere = 'Chrome, Edge, Firefox and Safari';
+const motors = 'Chrome, Edge and Safari';
+const reported = 'Any browser that reports it';
 const supported: { id: ControllerId; href?: string; guided: string; vibration: string }[] = [
   { id: 'dualsense', href: '/ps5-controller-test/', guided: everywhere, vibration: motors },
   { id: 'edge', guided: everywhere, vibration: motors },
@@ -36,7 +36,7 @@ const change = (a: number, b: number) => format(Number(format(a)) - Number(forma
   path="/"
   tests="full"
   heading="Test your gamepad online"
-  intro="This gamepad and controller tester measures both sticks, every button and the triggers. The result stays in your browser unless you share it."
+  intro="This gamepad and controller tester measures both sticks, every button and the triggers. Start here if you do not know yet what is wrong. The result stays in your browser unless you share it."
 >
   <section class="section wrap sample" aria-labelledby="sample">
     <div>
@@ -187,8 +187,8 @@ const change = (a: number, b: number) => format(Number(format(a)) - Number(forma
         <thead>
           <tr>
             <th scope="col">Controller</th>
-            <th scope="col">Guided test</th>
-            <th scope="col">Vibration</th>
+            <th scope="col">Guided test expected in</th>
+            <th scope="col">Vibration expected in</th>
             <th scope="col">Tested by us</th>
           </tr>
         </thead>

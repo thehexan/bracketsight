@@ -217,6 +217,10 @@ thead th {
 tbody th {
   font-weight: 700;
 }
+/* A narrow column must not cut one word in two. */
+.whole {
+  white-space: nowrap;
+}
 th:last-child,
 td:last-child {
   padding-right: 0;

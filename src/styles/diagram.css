@@ -21,7 +21,7 @@
   fill: var(--ink);
 }
 .diagram .thin,
-.diagram .logo {
+.diagram .nameplate {
   stroke: var(--control-line);
   stroke-width: 2.5;
 }
