@@ -22,7 +22,8 @@ Read `SPEC.md` (the rules) and `STATUS.md` (what is done and next) before changi
 - `src/client/`: the scripts that connect the engine to a page. `live/` runs the guided test, `tap-test.ts` the button test.
 - `src/lib/view/guide.ts`: every instruction during a test. Change the words there and nowhere else.
 - `src/styles/`: one file for each part, joined in `index.css`. The order matters.
-- `src/data/`: pages, owner facts, source links and the AdSense settings.
+- `src/data/`: pages, owner facts, source links and the AdSense settings. `tested-controllers.ts` holds real tests only; without a record a controller stays “Untested”. `TESTING-CHECKLIST.md` is the form.
+- `src/lib/engine/pads.ts`: which controller a page listens to. All three testers share it.
 - `public/`: `_headers` and `_redirects` (every build turns them into `.htaccess` for Hostinger), the offline worker `sw.js` and the sharing pictures.
 - Page titles, descriptions and kinds are in `src/data/pages.ts`. The sitemap, footer, tests and checks all read it.
 - `docs/launch.md`: the owner's steps for going live and for AdSense.
@@ -38,5 +39,6 @@ Read `SPEC.md` (the rules) and `STATUS.md` (what is done and next) before changi
 - Calibration is never the advice for a worn stick.
 - No controller name, serial number, address or reading leaves the browser.
 - Never report a hardware test that a person did not run.
+- No page may start with /loans, /paycheck, /aca, /property, /trades, /guides, /glossary or /authors until July 2027: Google was asked to hide those addresses.
 - No inline styles or outside scripts: the security policy blocks them.
 - No employer, client, phone number or address on the site.

@@ -28,13 +28,21 @@
 - Google's AdSense code (`pub-2801570923331123`) is on every public page since December 28, with matching policies and `/ads.txt`. It stays off `/report/`. See `docs/launch.md`.
 - On phones the live numbers sit under the drawing, so the button bar cannot cover them.
 - For an Xbox stick that rests steadily off center, the repair finder suggests Microsoft's free recalibration tool before a repair.
+- December 29, 2026:
+  - `/privacy` leads to the privacy policy in one step. The addresses of the old money tools still answer 404.
+  - All three testers follow the controller somebody presses, say so when one is unplugged, and are not disturbed by a stuck button. Unknown layouts get numbers and a next step. The screen stays on during a test.
+  - A stuck button, a trigger that stops short and very strong drift are reported in plain words. No limit was changed.
+  - `src/data/tested-controllers.ts` holds real tests only and is empty. `TESTING-CHECKLIST.md` is the form.
+  - The repair guides have original drawings, safety notes, help for a new stick that sits off center, warranty countries and a byline. Microsoft's warranty length was found.
+  - Titles are at most 60 characters and descriptions 140 to 155, which `check:site` enforces.
 - Standard folders, one stylesheet for each part, and ESLint.
 - The About page gives fuller details about Ali Hassan and Lehexan, at the owner's request. Section 16 of the specification is updated to match.
 - `docs/sources.md` records every outside claim. `docs/usefulness.md` has the visitor test, still empty.
 - `check:site` also checks title and description length and uniqueness, inline styles and "coming soon". `check:speed` runs Lighthouse on the tool pages.
 
-## Test results, December 27, 2026
+## Test results
 
+- December 29: 124 unit tests and 463 browser tests in Chromium, Firefox and WebKit. All pass. 84 page views at 360 and 1280 pixels in both themes, with 3,456 keyboard stops, found no problem. Of the 12 new tests for controllers, 11 fail in Chromium on the earlier version.
 - Stress test on the live site, December 28: 1,900 requests with up to 60 at once and no failure, 33,672 random actions with a misbehaving simulated controller, two minutes at 60 frames a second with steady memory, and complete tests in three engines by a robot that follows the instructions on screen. No errors on the site.
 - Layout shift on wide screens was missed at first, because only a phone profile was measured. It is now tested on every page at four widths, with late fonts. GitHub runs it on Linux, where fonts differ.
 - December 28, after the lighter orange: a crawl in three engines visited every page on desktop and phone, pressed 984 buttons and options, and opened every link, 21 external ones included. No errors.
@@ -74,9 +82,7 @@
 - No screenshot comparison tests. Reference pictures have to be made on the machine that compares them, so add them when GitHub Actions runs.
 - This repository is public on GitHub (`thehexan/bracketsight`). The earlier money tools are in its history, at the tag `money-tools-final`.
 - Not taken from the review: counting visits and finished tests, because the specification allows no event tracking in version 1.
-- GitHub Actions has never run. It runs after the first push to GitHub.
 - `npm audit` reports nothing. Three packages that Astro uses while building are held at patched versions under `overrides` in `package.json`. Remove them when Astro has caught up.
-- Xbox warranty length was not found. See `docs/sources.md`.
 - Hosting is at Hostinger, not Cloudflare as the specification planned. Every build writes an `.htaccess` with the same headers and redirects, tested on Apache. The first deployments failed, because the panel was still set to Next.js.
 
 ## Next
