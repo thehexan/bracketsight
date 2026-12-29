@@ -1,6 +1,7 @@
 /** The six cases a tester has to get right, each played by a simulated controller through the whole test. */
 import { describe, expect, it } from 'vitest';
 import { explain } from '../../src/lib/engine/advice.ts';
+import { guideFor } from '../../src/lib/engine/names.ts';
 import { RestCapture } from '../../src/lib/engine/rest.ts';
 import { Session } from '../../src/lib/engine/session.ts';
 import { TEST_MS, TapCapture, prompts, summarize } from '../../src/lib/engine/taps.ts';
@@ -126,5 +127,17 @@ describe('a controller unplugged in the middle', () => {
     expect(later.result.sticks[0]!.rest!.verdict).toBe('offset');
     while (!later.done) later.next();
     expect(later.result.sticks[1]!.rest).toMatchObject({ verdict: 'incomplete', measured: null });
+  });
+});
+describe('the guide offered after a test', () => {
+  it('fits the controller, and is left out when the name does not say which one it is', () => {
+    const path = (id: string) => guideFor(id)?.path ?? null;
+    expect(path('DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)')).toBe(
+      '/fix-stick-drift/ps5/',
+    );
+    expect(path('054c-0df2-DualSense Edge Wireless Controller')).toBe('/fix-stick-drift/ps5/');
+    expect(path('Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)')).toBeNull();
+    expect(path('Xbox Wireless Controller Extended Gamepad')).toBe('/fix-stick-drift/xbox/');
+    expect(path('Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)')).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
 /** Everything offered once a real test is finished: save, compare, share, and the next step. */
+import { guideFor } from '../lib/engine/names.ts';
 import { worstStick } from '../lib/engine/verdict.ts';
 import type { SessionResult } from '../lib/engine/session.ts';
 import { button, el, link, table } from '../lib/view/dom.ts';
@@ -57,8 +58,12 @@ export async function afterTest(root: HTMLElement, result: SessionResult, contro
         'p',
         'Does it happen in more than one game? Answer that and a few questions about the controller to get one recommended action. Your result is already filled in.',
       ),
-      link('Find the right fix', '/fix-stick-drift/', 'button primary'),
     );
+    const ways = el('p', '', 'guide-tools');
+    ways.append(link('Find the right fix', '/fix-stick-drift/', 'button primary'));
+    const guide = guideFor(controller);
+    if (guide) ways.append(link(guide.name, guide.path, 'button'));
+    next.append(ways, el('p', 'Then test again after cleaning, on this page and in this browser.', 'result-note'));
     root.append(next);
   }
   if (!result.sticks.some((s) => s.rest?.measured || s.range?.measured)) return;

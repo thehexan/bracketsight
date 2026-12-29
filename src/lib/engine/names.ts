@@ -42,6 +42,12 @@ const generic = shared([
   'Right stick click',
 ]);
 
+/** The repair guide for a controller, when its name says which one it is. A DualShock 4 has no guide of its own. */
+export function guideFor(id: string): { name: string; path: string } | null {
+  if (/dualsense|054c.*(0ce6|0df2)/i.test(id)) return { name: 'PS5 stick drift steps', path: '/fix-stick-drift/ps5/' };
+  if (/045e|xbox/i.test(id)) return { name: 'Xbox stick drift steps', path: '/fix-stick-drift/xbox/' };
+  return null;
+}
 /** Names for the standard layout. The id is only used to choose wording. */
 export function buttonNames(id: string): string[] {
   if (/054c|dualsense|dualshock|playstation/i.test(id)) return playstation;
