@@ -23,12 +23,15 @@ export function guide(session: Session, names: string[], paused: boolean): Guide
   if (a.kind === 'rest') {
     const n = a.run.target % capture.directions;
     const push = a.run.phase === 'push';
+    const far = a.run.awayMs > 6000;
     return {
       step: `${at}: ${stickName(a.stick).toLowerCase()}, release test`,
-      title: push ? `Push ${directions[n]}, then let go` : 'Hands off',
-      detail: push
-        ? `${back}Push to the orange target, then let the stick spring back by itself.`
-        : 'Measuring where the stick settles. This takes one second.',
+      title: far ? 'Let go of the stick' : push ? `Push ${directions[n]}, then let go` : 'Hands off',
+      detail: far
+        ? 'If you have already let go, it rests too far out for this test. End the test and start the quick check, which needs no push.'
+        : push
+          ? `${back}Push to the orange target, then let the stick spring back by itself.`
+          : 'Measuring where the stick settles. This takes one second.',
       count: `Direction ${n + 1} of ${capture.directions}`,
     };
   }

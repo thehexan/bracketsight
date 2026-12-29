@@ -1,6 +1,7 @@
 import { format, type Layout } from '../../lib/view/dial.ts';
 import { onPress, setText } from '../../lib/view/dom.ts';
 import { buttonNames } from '../../lib/engine/names.ts';
+import { PadWatch } from '../../lib/engine/pads.ts';
 import { directionPoint } from '../../lib/engine/rest.ts';
 import { Session } from '../../lib/engine/session.ts';
 import { capture } from '../../lib/engine/thresholds.ts';
@@ -10,6 +11,7 @@ import { keepUnfinished, unfinished, type Unfinished } from '../../lib/storage/h
 import { headline, renderResults } from '../../lib/view/results.ts';
 import { profiles, simulate } from '../../lib/sim/simulate.ts';
 import { afterTest } from '../after-test.ts';
+import { keepAwake } from '../wake.ts';
 import { createCamera } from './camera.ts';
 import { createFinder, shortName } from './finder.ts';
 import { createHandControl } from './hand-control.ts';
@@ -45,6 +47,7 @@ function mount(root: HTMLElement) {
   const buyer = root.dataset['buyer'] !== undefined;
   const layout = root.dataset['layout'] as Layout;
   const recorder = createRecorder(root);
+  const watch = new PadWatch<Gamepad>();
 
   let state: State = 'waiting';
   let pad: { index: number; id: string; standard: boolean; sticks: number } | null = null;
@@ -68,6 +71,7 @@ function mount(root: HTMLElement) {
   const setState = (s: State) => {
     state = s;
     root.dataset['state'] = s;
+    keepAwake(s === 'testing' && !example);
     const simulated = s === 'demo' || !!example;
     root.toggleAttribute('data-simulated', simulated);
     const counting = simulated || !!pad;
@@ -416,7 +420,11 @@ function mount(root: HTMLElement) {
     });
     // The drawing now follows a real controller, so it can no longer be moved by hand.
     grips.forEach((g) => g.setAttribute('tabindex', '-1'));
-    if (!pad.sticks) live('Controller connected, but it reports no sticks', 'Try another controller or browser.');
+    if (!pad.sticks)
+      live(
+        'Controller connected, but it reports no sticks',
+        'Its buttons still light up here. If it has sticks, connect it the other way, by USB or Bluetooth, or try a second browser.',
+      );
     else if (pad.standard) {
       live(
         'Controller connected',
@@ -434,12 +442,13 @@ function mount(root: HTMLElement) {
     } else
       live(
         'Controller connected with an unknown layout',
-        'Your browser does not know which stick or button is which. You see the raw numbers, and the guided test is off because it would have to guess.',
+        'Your browser does not know which stick or button is which, so you see raw numbers and the guided test is off. Connect it the other way, by USB or Bluetooth, or try a second browser. If the controller has a mode switch, try its PC mode.',
       );
   }
 
   function disconnect() {
     const during = state === 'testing';
+    watch.lost();
     const kept = during && session?.active?.kind !== 'quick' && (session?.index ?? 0) > 0;
     pad = null;
     session = null;
@@ -452,26 +461,24 @@ function mount(root: HTMLElement) {
     setState('disconnected');
     say(
       'Controller disconnected',
-      `${during ? (kept ? 'The finished steps are kept, and there is no result yet. ' : 'The test stopped and has no result. ') : ''}Reconnect it and press any button to continue.`,
+      `${during ? (kept ? 'The finished steps are kept, and there is no result yet. ' : 'The test stopped and has no result. ') : ''}Reconnect it and press any button to continue.${watch.others ? ' To use another connected controller, press a button on that one.' : ''}`,
     );
     actions(['Controller not detected?', finder.open, false], ['Try a simulated example', play]);
   }
 
   function poll(now: number) {
     const g = navigator.getGamepads();
+    watch.read(g);
     // During a test the choice is fixed, so another controller cannot join the same run.
     if (!session || example) finder.update(g, pad?.index ?? null);
     if (!pad) {
-      const connected = g.filter((p) => p?.connected);
-      const found = connected.find((p) => p!.buttons.some((b) => b.pressed)) ?? connected[0];
+      const found = watch.first();
       if (found) connect(found);
       else if (example) stepExample(now);
       else hand.settle();
     } else {
       const p = g[pad.index];
-      const other = session
-        ? undefined
-        : g.find((q) => q?.connected && q.index !== pad!.index && q.buttons.some((b) => b.pressed));
+      const other = session ? undefined : watch.other(pad.index);
       if (!p?.connected) disconnect();
       else if (other) connect(other);
       else {

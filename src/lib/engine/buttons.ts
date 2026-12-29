@@ -25,7 +25,12 @@ export class ButtonCapture {
   }
   /** The person says that the button does not respond. It stays on the list of buttons that were not seen. */
   giveUp() {
-    if (this.target !== null) this.gaveUp.add(this.target);
+    const { target } = this;
+    if (target === null) return;
+    this.gaveUp.add(target);
+    // It has been down since before it was asked for, so it is stuck and not silent.
+    const k = this.tracks[target];
+    if (k?.down) k.pressed = true;
   }
 
   feed(buttons: Button[], t: number) {

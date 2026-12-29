@@ -1,5 +1,7 @@
 import { button, el, link, setText } from '../lib/view/dom.ts';
 import { shortName } from './live/finder.ts';
+import { PadWatch } from '../lib/engine/pads.ts';
+import { keepAwake } from './wake.ts';
 import {
   PULSE_MS,
   STEPS,
@@ -39,6 +41,7 @@ function mount(root: HTMLElement) {
     setText(sourceDetail, b);
     root.toggleAttribute('data-simulated', a === 'Demonstration');
   };
+  const watch = new PadWatch<Gamepad>();
   let index: number | null = null;
   let answers: Answers = {};
   let run = 0;
@@ -195,6 +198,7 @@ function mount(root: HTMLElement) {
     ]);
   }
   function finish() {
+    keepAwake(false);
     quiet();
     step.hidden = answersBox.hidden = second.hidden = true;
     const f = judge(answers);
@@ -227,11 +231,13 @@ function mount(root: HTMLElement) {
     ({ left: 'on the left', right: 'on the right', both: 'on both sides', nowhere: 'nowhere' })[f];
 
   function begin() {
+    keepAwake(true);
     answers = {};
     results.hidden = true;
     void feel('strong');
   }
   function ready() {
+    keepAwake(false);
     step.hidden = answersBox.hidden = second.hidden = true;
     root.dataset['state'] = 'ready';
     say(
@@ -318,16 +324,24 @@ function mount(root: HTMLElement) {
   }
   const poll = () => {
     const g = navigator.getGamepads();
-    if (index === null) {
-      const found = g.find((p) => p?.connected);
+    watch.read(g);
+    // The Stop button is there only while a test runs, and a second controller cannot join that test.
+    const other = index !== null && second.hidden ? watch.other(index) : undefined;
+    if (index === null || other) {
+      const found = other ?? watch.first();
       if (found) connected(found as Rumbling);
     } else if (!g[index]?.connected) {
       index = null;
+      watch.lost();
+      keepAwake(false);
       quiet();
       step.hidden = answersBox.hidden = second.hidden = true;
       root.dataset['state'] = 'waiting';
       from('Disconnected', 'No controller to run');
-      say('Controller disconnected', 'Reconnect it and press any button to continue.');
+      say(
+        'Controller disconnected',
+        `Reconnect it and press any button to continue.${watch.others ? ' To use another connected controller, press a button on that one.' : ''}`,
+      );
       act('Show me how it works', () => void demo(), false);
     }
     requestAnimationFrame(poll);

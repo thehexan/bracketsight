@@ -1,10 +1,12 @@
 /** Ten paced taps and a hold, for a button that works only sometimes. The measuring is in lib/engine/taps.ts. */
 import { buttonNames } from '../lib/engine/names.ts';
+import { PadWatch } from '../lib/engine/pads.ts';
 import { HOLD_AT, TEST_MS, TapCapture, pace, summarize, type TapResult } from '../lib/engine/taps.ts';
 import { el, link, onPress, setText } from '../lib/view/dom.ts';
 import { finding } from '../lib/view/report.ts';
 import { timeline } from '../lib/view/timeline.ts';
 import { shortName } from './live/finder.ts';
+import { keepAwake } from './wake.ts';
 
 /** Bumpers and triggers come in pairs, so the other side is the natural comparison. */
 const PAIRS: Record<number, number> = { 4: 5, 5: 4, 6: 7, 7: 6, 10: 11, 11: 10 };
@@ -23,6 +25,7 @@ function mount(root: HTMLElement) {
   const action = $<HTMLButtonElement>('action');
   const second = $<HTMLButtonElement>('second');
   const results = $('results');
+  const watch = new PadWatch<Gamepad>();
   let pad: { index: number; names: string[] } | null = null;
   let chosen: number | null = null;
   let run: TapCapture | null = null;
@@ -38,6 +41,7 @@ function mount(root: HTMLElement) {
   };
   const setState = (s: string) => {
     root.dataset['state'] = s;
+    keepAwake(s === 'testing');
   };
   type Choice = [label: string, run: () => void];
   const actions = (a: Choice | null, b?: Choice | null, primary = true) => {
@@ -172,15 +176,26 @@ function mount(root: HTMLElement) {
   }
 
   function connect(g: Gamepad) {
-    pad = { index: g.index, names: buttonNames(g.id) };
+    // On an unknown layout nobody can say which button is which, so they are numbered.
+    const known = g.mapping === 'standard';
+    pad = { index: g.index, names: known ? buttonNames(g.id) : [] };
+    chosen = null;
+    results.hidden = true;
+    for (const n of ['name', 'now', 'seen']) setText($(n), '—');
     setText(source, 'Live');
     setText(sourceDetail, `Controller ${g.index + 1}: ${shortName(g.id)}`);
     setState('live');
-    say('Controller connected', 'Now press the button you want to test.');
+    say(
+      'Controller connected',
+      known
+        ? 'Now press the button you want to test.'
+        : 'Your browser does not know this layout, so its buttons have numbers and no names. Press the one you want to test. The test works the same.',
+    );
     actions(null);
   }
   function disconnect() {
     const during = !!run;
+    watch.lost();
     quiet();
     pad = null;
     chosen = null;
@@ -191,25 +206,28 @@ function mount(root: HTMLElement) {
     setText(sourceDetail, 'No reading yet');
     say(
       'Controller disconnected',
-      `${during ? 'The test stopped and has no result. ' : ''}Reconnect it and press the button you want to test.`,
+      `${during ? 'The test stopped and has no result. ' : ''}Reconnect it and press the button you want to test.${watch.others ? ' Or press a button on another connected controller.' : ''}`,
     );
     actions(null);
   }
 
   function poll(now: number) {
     const pads = navigator.getGamepads();
-    const g = pad ? pads[pad.index] : pads.find((p) => p?.connected);
+    watch.read(pads);
+    const other = pad && !run ? watch.other(pad.index) : undefined;
+    const g = other ?? (pad ? pads[pad.index] : watch.first());
     if (pad && !g?.connected) disconnect();
     else if (g) {
-      if (!pad) connect(g);
+      if (!pad || other) connect(g);
       root.querySelectorAll('[data-button]').forEach((e) => {
         e.classList.toggle(
           'lit',
           !!g.buttons[Number(e.getAttribute('data-button'))]?.pressed && g.mapping === 'standard',
         );
       });
-      const pressed = g.buttons.findIndex((b) => b.pressed);
-      if (!run && pressed >= 0 && pressed !== chosen) choose(pressed);
+      // Only a new press chooses, so a button that is stuck cannot keep the others from being tested.
+      const [pressed] = watch.pressed(g.index);
+      if (!run && pressed !== undefined && pressed !== chosen) choose(pressed);
       if (chosen !== null) {
         const down = !!g.buttons[chosen]?.pressed;
         setText($('now'), down ? 'Down' : 'Up');

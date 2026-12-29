@@ -9,6 +9,8 @@ export const pace = { count: 10, leadMs: 2000, everyMs: 1200, lampMs: 450, holdL
 /** People press a little early or late, so each prompt owns the time around it. */
 const EARLY_MS = 250;
 const HOLD_REACTION_MS = 700;
+/** Longer than two prompts. Nobody taps like that. */
+const STUCK_MS = 2 * pace.everyMs;
 const promptAt = (i: number) => pace.leadMs + i * pace.everyMs;
 const TAPS_END = promptAt(pace.count);
 export const HOLD_AT = TAPS_END + pace.holdLeadMs;
@@ -23,6 +25,8 @@ export type TapResult = {
   seen: number[];
   hold: { started: boolean; breaks: number; ms: number };
   every: number;
+  /** The longest time that the button stayed down while taps were asked for. */
+  longest: number;
 };
 
 export class TapCapture {
@@ -81,6 +85,7 @@ export class TapCapture {
         ms: during.reduce((n, p) => n + Math.min(p.up, HOLD_AT + pace.holdMs) - Math.max(p.down, HOLD_AT), 0),
       },
       every: this.t / Math.max(1, this.readings - 1),
+      longest: Math.max(0, ...this.presses.map((p) => Math.min(p.up, TAPS_END) - p.down)),
     };
   }
 }
@@ -100,6 +105,13 @@ export function summarize(r: TapResult, slips: ReadonlySet<number>): TapSummary 
       tone: 'none',
       title: 'No press was observed',
       advice: 'Check that you chose the right button, then run the test again.',
+    };
+  if (r.longest > STUCK_MS)
+    return {
+      ...base,
+      tone: 'warn',
+      title: 'The button stayed down',
+      advice: `Your browser saw it held for ${Math.round(r.longest / 1000)} seconds while single taps were asked for. If you let go each time, the button may be sticking. Press it firmly a few times, then repeat the test. If it happens again, ask about the warranty before you open the controller.`,
     };
   const notes: string[] = [];
   if (seen < asked) notes.push('Some prompts have no press. If you did press each time, repeat the test.');

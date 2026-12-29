@@ -16,6 +16,10 @@ export type Profile = {
   /** How far the edge falls short, evenly and in one direction. */
   uneven?: number;
   dent?: number;
+  /** The highest value of the right trigger. */
+  trigger?: number;
+  /** A button that never comes back up. */
+  stuck?: number;
 };
 export const profiles = {
   healthy: { rest: { x: 0.01, y: -0.01 }, noise: 0.003, uneven: 0.01 },
@@ -25,6 +29,9 @@ export const profiles = {
   jumpy: { rest: { x: 0.01, y: 0 }, noise: 0.002, spikes: 1, uneven: 0.02 },
   bouncy: { rest: { x: 0.01, y: 0 }, noise: 0.003, snap: 0.25, uneven: 0.02 },
   short: { rest: { x: 0.01, y: 0.01 }, noise: 0.003, uneven: 0.02, dent: 0.2 },
+  strong: { rest: { x: 0.36, y: -0.27 }, noise: 0.003, uneven: 0.02 },
+  sticky: { rest: { x: 0.01, y: -0.01 }, noise: 0.003, uneven: 0.01, stuck: 5 },
+  weakTrigger: { rest: { x: 0.01, y: -0.01 }, noise: 0.003, uneven: 0.01, trigger: 0.8 },
 } as const satisfies Record<string, Profile>;
 
 const STEP = 1 / 127.5;
@@ -58,13 +65,19 @@ export function simulate(p: Profile, stages: Stage[], hz = 60, seed = 7): Frame[
   for (const stage of stages) {
     if (stage.kind === 'buttons') {
       each(200, () => add(p.rest));
+      const down = (last: number) => {
+        const b = idle();
+        if (p.stuck !== undefined && last >= p.stuck) b[p.stuck] = { pressed: true, value: 1 };
+        return b;
+      };
       for (let i = 0; i < 16; i++) {
         each(120, (k) => {
-          const b = idle();
-          b[i] = { pressed: true, value: i === 6 || i === 7 ? Math.sin(k * Math.PI) : 1 };
+          const b = down(i);
+          const pull = Math.min(1, 1.3 * Math.sin(k * Math.PI)) * (i === 7 ? (p.trigger ?? 1) : 1);
+          b[i] = { pressed: true, value: i === 6 || i === 7 ? pull : 1 };
           add(p.rest, b);
         });
-        each(90, () => add(p.rest));
+        each(90, () => add(p.rest, down(i)));
       }
       continue;
     }

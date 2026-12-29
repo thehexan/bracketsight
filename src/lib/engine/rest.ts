@@ -94,7 +94,12 @@ export class RestCapture {
   private current: Sample[] = [];
   private trace: Sample[] = [];
   private movedSince: number | null = null;
+  private awaySince: number | null = null;
 
+  /** How long the stick has been so far out that a release could not be seen. */
+  get awayMs() {
+    return this.phase === 'push' && this.awaySince !== null && this.lastT !== null ? this.lastT - this.awaySince : 0;
+  }
   get done() {
     return this.releases.length >= capture.directions;
   }
@@ -124,6 +129,8 @@ export class RestCapture {
     this.lastT = s.t;
     if (stalled) this.restart();
     const r = Math.hypot(s.x, s.y);
+    if (r <= 1 - capture.releaseDrop || stalled) this.awaySince = null;
+    else this.awaySince ??= s.t;
     if (this.peak || this.phase !== 'push') this.trace.push(s);
     if (this.phase === 'push') {
       if (r >= capture.pushRadius && Math.abs(turn(Math.atan2(s.y, s.x), angles[this.target]!)) <= capture.pushAngle)

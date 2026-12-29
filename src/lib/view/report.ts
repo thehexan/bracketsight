@@ -129,19 +129,31 @@ export function measurementRows(s: StickResult): Row[] {
 export function buttonSection({ buttons, triggers, waiting }: NonNullable<SessionResult['buttons']>, names: string[]) {
   const box = el('section');
   const name = (i: number) => names[i] ?? `Button ${i + 1}`;
+  const stuck = buttons.filter((b) => b.index < 16 && b.pressed && !b.released).map((b) => b.index);
+  const silent = waiting.filter((i) => !stuck.includes(i));
   const twice = buttons.filter((b) => b.doublePresses > 0).map((b) => name(b.index));
   box.append(
     el('h3', 'Buttons and triggers'),
     finding(
-      waiting.length
+      silent.length
         ? {
             tone: 'none',
             title: 'Not every button was seen',
-            advice: `No full press from: ${list(waiting.map(name))}. If you did press one, try it again.`,
+            advice: `No full press from: ${list(silent.map(name))}. If you did press one, try it again.`,
           }
-        : { tone: 'ok', title: 'Every button was pressed and let go', advice: 'The browser saw each one.' },
+        : stuck.length
+          ? { tone: 'none', title: 'Every other button was pressed and let go', advice: 'The browser saw each one.' }
+          : { tone: 'ok', title: 'Every button was pressed and let go', advice: 'The browser saw each one.' },
     ),
   );
+  if (stuck.length)
+    box.append(
+      finding({
+        tone: 'warn',
+        title: stuck.length > 1 ? 'Some buttons stayed down' : 'A button stayed down',
+        advice: `${list(stuck.map(name))}: the browser saw a press and no release. If you let go, press it firmly a few times and repeat the test. A button that does this twice may be sticking.`,
+      }),
+    );
   if (twice.length)
     box.append(
       finding({
@@ -155,7 +167,18 @@ export function buttonSection({ buttons, triggers, waiting }: NonNullable<Sessio
     `${format(x.rest)} to ${format(x.highest)}`,
     x.returns === null ? 'Not pressed' : x.returns ? 'Returns to rest' : 'Does not fully return',
   ]);
-  if (rows.length && buttons.length > Math.max(...TRIGGERS)) box.append(table('Trigger travel', rows));
+  if (rows.length && buttons.length > Math.max(...TRIGGERS)) {
+    const short = triggers.filter((x) => x.returns !== null && format(x.highest) < '1.00');
+    if (short.length)
+      box.append(
+        finding({
+          tone: 'none',
+          title: short.length > 1 ? 'The triggers did not reach 1.00' : 'One trigger did not reach 1.00',
+          advice: `${list(short.map((x) => `${name(x.index)} reached ${format(x.highest)}`))}. Pull all the way and repeat the test. If it stops at the same number again, it may be losing travel. We have no tested limit for this, so it is not called a fault.`,
+        }),
+      );
+    box.append(table('Trigger travel', rows));
+  }
   return box;
 }
 
