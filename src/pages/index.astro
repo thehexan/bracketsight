@@ -1,10 +1,27 @@
 ---
 import RestPlot from '../components/RestPlot.astro';
+import Tested from '../components/Tested.astro';
 import Tool from '../layouts/Tool.astro';
+import { controllers, records, type ControllerId } from '../data/tested-controllers.ts';
 import { sample } from '../data/example.ts';
 import { format } from '../lib/view/dial.ts';
 import { thresholds as t } from '../lib/engine/thresholds.ts';
 
+const everywhere = 'Expected in Chrome, Edge, Firefox and Safari';
+const motors = 'Expected in Chrome, Edge and Safari';
+const reported = 'Expected where the browser reports it';
+const supported: { id: ControllerId; href?: string; guided: string; vibration: string }[] = [
+  { id: 'dualsense', href: '/ps5-controller-test/', guided: everywhere, vibration: motors },
+  { id: 'edge', guided: everywhere, vibration: motors },
+  { id: 'dualshock4', guided: everywhere, vibration: motors },
+  { id: 'xbox', href: '/xbox-controller-test/', guided: reported, vibration: motors },
+  { id: 'elite2', guided: reported, vibration: motors },
+  {
+    id: 'other',
+    guided: 'Depends on the layout. If it is unknown, you see the raw numbers',
+    vibration: 'Depends on the controller',
+  },
+];
 const before = sample('offset');
 const after = sample('healthy');
 const rows = [
@@ -158,8 +175,11 @@ const change = (a: number, b: number) => format(Number(format(a)) - Number(forma
     <div>
       <h2 id="works">Which controllers work?</h2>
       <p>
-        This is what the browsers’ own documentation leads us to expect. We have not confirmed a physical controller
-        yet, so every row says so.
+        This is what the browsers’ own documentation leads us to expect.{' '}
+        {records.length
+          ? 'A controller is marked as tested only after we have tried a real one.'
+          : 'We have not confirmed a physical controller yet, so every row says so.'}{' '}
+        <a href="/how-we-test/#tested">How we record a test</a>
       </p>
     </div>
     <div class="table" tabindex="0" role="region" aria-label="Supported controllers table">
@@ -169,32 +189,20 @@ const change = (a: number, b: number) => format(Number(format(a)) - Number(forma
             <th scope="col">Controller</th>
             <th scope="col">Guided test</th>
             <th scope="col">Vibration</th>
-            <th scope="col">Confirmed by us</th>
+            <th scope="col">Tested by us</th>
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <th scope="row">
-              <a href="/ps5-controller-test/">DualSense, DualSense Edge</a> and DualShock 4
-            </th>
-            <td data-label="Guided test">Expected in Chrome, Edge, Firefox and Safari</td>
-            <td data-label="Vibration">Expected in Chrome, Edge and Safari</td>
-            <td data-label="Confirmed by us">Untested</td>
-          </tr>
-          <tr>
-            <th scope="row">
-              <a href="/xbox-controller-test/">Xbox controllers</a>
-            </th>
-            <td data-label="Guided test">Expected where the browser reports them</td>
-            <td data-label="Vibration">Expected in Chrome, Edge and Safari</td>
-            <td data-label="Confirmed by us">Untested</td>
-          </tr>
-          <tr>
-            <th scope="row">Switch and other gamepads</th>
-            <td data-label="Guided test">Depends on the layout. If it is unknown, you see the raw numbers</td>
-            <td data-label="Vibration">Depends on the controller</td>
-            <td data-label="Confirmed by us">Untested</td>
-          </tr>
+          {supported.map(({ id, href, guided, vibration }) => (
+            <tr>
+              <th scope="row">{href ? <a href={href}>{controllers[id]}</a> : controllers[id]}</th>
+              <td data-label="Guided test">{guided}</td>
+              <td data-label="Vibration">{vibration}</td>
+              <td data-label="Tested by us">
+                <Tested id={id} />
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

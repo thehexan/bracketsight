@@ -1,0 +1,15 @@
+---
+import { latestTest, longDate, type ControllerId } from '../data/tested-controllers.ts';
+interface Props {
+  id: ControllerId;
+}
+const test = latestTest(Astro.props.id);
+---
+
+{test ? (
+  <>
+    <strong>Tested by us</strong> on <time datetime={test.date}>{longDate(test.date)}</time>
+  </>
+) : (
+  'Untested'
+)}

@@ -3,6 +3,10 @@ import { ENGINE_VERSION, thresholds as t } from '../lib/engine/thresholds.ts';
 import { BOUNCE } from '../lib/engine/release.ts';
 import { pace } from '../lib/engine/taps.ts';
 import Document from '../layouts/Document.astro';
+import { longDate, records } from '../data/tested-controllers.ts';
+import { format } from '../lib/view/dial.ts';
+
+const tests = [...records].sort((a, b) => b.date.localeCompare(a.date));
 ---
 
 <Document
@@ -128,6 +132,55 @@ import Document from '../layouts/Document.astro';
   <p>
     It runs one motor at a time for less than a second and asks what you felt. The browser cannot sense movement, so
     your answers are the measurement.
+  </p>
+  <h2 id="tested">Controllers we have tested</h2>
+  {tests.length ? (
+    <>
+      <p>
+        Each row is one physical controller, tested by a person on one computer. Another one of the same model can read
+        differently.
+      </p>
+      <div class="table" tabindex="0" role="region" aria-label="Controllers tested by us">
+        <table class="stack">
+          <thead>
+            <tr>
+              <th scope="col">Controller</th>
+              <th scope="col">Setup</th>
+              <th scope="col">Readings</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tests.map((t) => (
+              <tr>
+                <th scope="row">
+                  {t.model}
+                  <span class="change">
+                    Tested by us on <time datetime={t.date}>{longDate(t.date)}</time>
+                  </span>
+                </th>
+                <td data-label="Setup">
+                  {t.connection}, {t.browser}, {t.system}
+                </td>
+                <td data-label="Readings">
+                  Sticks at rest: left {format(t.leftRest)}, right {format(t.rightRest)}. Buttons seen: {t.buttons} of
+                  16. Vibration: {t.vibration.toLowerCase()}. {t.notes} {t.photo && <a href={t.photo}>Photo</a>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  ) : (
+    <p>
+      None yet. So far, every test of this site has used simulated controllers, and the list on the{' '}
+      <a href="/#works">home page</a> says “Untested” for each model.
+    </p>
+  )}
+  <p>
+    A model is marked “Tested by us” only when a person has run the full test on a real one and written down the date,
+    the connection, the browser, both resting values, the buttons that were seen and what the vibration did. We do not
+    fill a gap with an estimate.
   </p>
   <h2>What a browser cannot measure</h2>
   <p>

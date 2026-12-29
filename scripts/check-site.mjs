@@ -4,6 +4,7 @@ import { brotliCompressSync } from 'node:zlib';
 import { join } from 'node:path';
 import { publisher } from '../src/data/adsense.ts';
 import { pages as known } from '../src/data/pages.ts';
+import { problems, records } from '../src/data/tested-controllers.ts';
 const dist = 'dist';
 const site = 'https://bracketsight.com';
 const production = process.env.SITE_ENV === 'production';
@@ -140,6 +141,13 @@ for (const line of readFileSync(join(dist, '_redirects'), 'utf8').split('\n')) {
   if (!pages.has(to) && !existsSync(join(dist, to)))
     errors.push(`_redirects sends ${from} to ${to}, which does not exist`);
   if (pages.has(from)) errors.push(`_redirects hides the page ${from}`);
+}
+
+// "Tested by us" may only come from a complete record of a real test.
+for (const r of records) errors.push(...problems(r));
+for (const [p] of pages) {
+  const html = readFileSync(join(dist, p === '/404/' ? '404.html' : join(p, 'index.html')), 'utf8');
+  if (!records.length && /<strong>Tested by us/.test(html)) errors.push(`${p} says "Tested by us" without a record`);
 }
 
 // The host reads these, so a build without them would lose the security policy and the redirects.
