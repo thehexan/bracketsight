@@ -80,7 +80,7 @@ export const pages = [
     path: '/used-controller-test/',
     name: 'Used controller check',
     kind: 'tool',
-    updated: d,
+    updated: today,
     title: 'Used Controller Test – Check Before You Buy | BracketSight',
     description:
       'Test the sticks, triggers and buttons of a second-hand controller, tick off what a browser cannot see, and keep dated notes to show the seller.',
