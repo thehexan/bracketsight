@@ -70,10 +70,19 @@ export function advise(action: Action, c: Case): Advice {
             ? 'In the EEA, the UK and Switzerland, Nintendo repairs Joy-Con sticks without charge until further notice, even when they are worn or the warranty has ended. It may refuse one that someone else has opened.'
             : sony(c.family)
               ? 'In the US and Canada, Sony’s accessory warranty lasts one year from the date of purchase and asks for proof of purchase. Other countries have their own terms.'
-              : 'Look up the terms for your country on the maker’s site, and find your receipt.',
+              : c.family === 'xbox'
+                ? 'In the US, Canada, the EEA, the UK and Switzerland, Microsoft covers a standard Xbox controller for 90 days and an Elite Series 2 for one year. Normal wear is not included. Have your receipt ready.'
+                : 'Look up the terms for your country on the maker’s site, and find your receipt.',
           'Describe the problem, and keep a copy of your test result.',
         ],
-        sources: c.family === 'joycon' ? ['nintendoRepair'] : sony(c.family) ? ['sonyWarranty', 'sonyHelp'] : [],
+        sources:
+          c.family === 'joycon'
+            ? ['nintendoRepair']
+            : sony(c.family)
+              ? ['sonyWarranty', 'sonyHelp']
+              : c.family === 'xbox'
+                ? ['xboxWarrantyUs', 'xboxWarrantyEu']
+                : [],
       };
     case 'clean':
       return {
@@ -96,10 +105,10 @@ export function advise(action: Action, c: Case): Advice {
         why: 'The DualSense Edge is built for this. The whole stick lifts out, with no soldering.',
         steps: [
           'Buy a stick module made for the DualSense Edge.',
-          'Follow the iFixit guide. It rates the job very easy and allows 3 minutes for taking the stick out.',
+          'Switch the controller off and unplug it, then follow Sony’s or iFixit’s steps. iFixit rates the job very easy.',
           'Run the same test again and compare.',
         ],
-        sources: ['ifixitEdge'],
+        sources: ['sonyEdgeModule', 'ifixitEdge'],
       };
     case 'solder':
       return {

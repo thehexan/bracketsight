@@ -1,0 +1,95 @@
+/* Line drawings in the repair guides */
+.diagram-figure {
+  max-width: 460px;
+}
+.diagram :is(path, circle, rect) {
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+.diagram .face {
+  fill: var(--panel);
+  stroke: none;
+}
+.diagram .part {
+  fill: var(--bg);
+}
+.diagram .dark,
+.diagram .hole {
+  fill: var(--ink);
+}
+.diagram .thin,
+.diagram .logo {
+  stroke: var(--control-line);
+  stroke-width: 2.5;
+}
+.diagram .shell {
+  stroke-width: 9;
+}
+.diagram .board {
+  fill: var(--control-line);
+  stroke: none;
+}
+.diagram .solder {
+  fill: var(--mark);
+  stroke: none;
+}
+.diagram .spot,
+.diagram .glow,
+.diagram .arrow {
+  stroke: var(--mark);
+  stroke-width: 5;
+}
+.diagram .glow {
+  stroke-width: 11;
+}
+.diagram .lead-line {
+  stroke-width: 2;
+}
+.diagram .stick-of-swab {
+  stroke: var(--control-line);
+  stroke-width: 7;
+}
+.diagram .cotton {
+  stroke-width: 19;
+  stroke: var(--ink-soft);
+}
+.diagram-text {
+  font: 500 18px var(--text);
+  text-anchor: middle;
+  fill: var(--ink);
+}
+.diagram-text.strong {
+  font-weight: 700;
+}
+.diagram-text.small {
+  font-size: 15px;
+  fill: var(--ink-soft);
+}
+.route .plot-figure,
+.prose .plot-figure {
+  margin-top: 20px;
+}
+/* Under the text of its step, not under the number */
+.route .plot-figure {
+  grid-column: -2 / -1;
+}
+.diagram-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 28px;
+  margin-top: 24px;
+}
+.diagram-pair .plot-figure {
+  margin-top: 0;
+}
+
+/* The two tools of a guide, right under its introduction */
+.guide-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}

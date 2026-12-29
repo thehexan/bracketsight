@@ -1,11 +1,13 @@
 ---
 import AdSlot from '../../components/AdSlot.astro';
+import Diagram from '../../components/Diagram.astro';
 import Guide from '../../layouts/Guide.astro';
 import { sources as s } from '../../data/sources.ts';
 ---
 
 <Guide
   path="/fix-stick-drift/xbox/"
+  family="xbox"
   xbox
   heading="How to fix stick drift on an Xbox controller"
   intro="Measure the stick, clean around it, then try Microsoft’s free recalibration tool. It can correct a small, steady error. It cannot fix a worn stick, and Microsoft says so itself. A worn stick has to be replaced."
@@ -76,9 +78,17 @@ import { sources as s } from '../../data/sources.ts';
       <li>
         <span>Clean</span>
         <p>
-          Take the batteries out. Push the stick to one side and wipe around its base with a barely damp swab of
-          isopropyl alcohol, then repeat on the other sides. Let it dry.
+          Take the batteries out, or switch the controller off and unplug it. Push the stick to one side and wipe around
+          its base with a barely damp swab of isopropyl alcohol, then repeat on the other sides. Switch it on only when
+          it is fully dry.
         </p>
+        <Diagram
+          kind="clean"
+          title="The part to wipe"
+          label="A stick from the side. The cap is on top and a round dome sits below it, inside the opening of the shell. A swab touches the dome between the cap and the shell."
+        >
+          The dome under the cap collects dust. You can reach it with the controller closed.
+        </Diagram>
       </li>
       <li>
         <span>Recalibrate</span>
@@ -89,7 +99,10 @@ import { sources as s } from '../../data/sources.ts';
       </li>
       <li>
         <span>Test again</span>
-        <p>Only the number can tell you if it worked. Use the same browser and connection as the first time.</p>
+        <p>
+          Only the number can tell you if it worked. <a href="/stick-drift-test/">Repeat the drift test</a> with the
+          same browser and connection as the first time.
+        </p>
       </li>
     </ol>
   </section>
@@ -105,6 +118,13 @@ import { sources as s } from '../../data/sources.ts';
         stick. The old part does not survive. The guide is just as clear about persistent drift: cleaning will not cure
         it, because the module is probably worn out.
       </p>
+      <Diagram
+        kind="soldered"
+        title="Why it is difficult"
+        label="A stick on a circuit board. Its metal pins go through the board and are held by solder joints on the other side."
+      >
+        The stick comes off only when every joint has been melted. The drawing shows fewer pins than there are.
+      </Diagram>
       <h3>Elite Series 2</h3>
       <p>
         Microsoft sells <a href={s.xboxElite.url}>replacement components</a> for controllers that are out of warranty.
@@ -116,6 +136,95 @@ import { sources as s } from '../../data/sources.ts';
         If soldering is not for you, enter a repair price and the price of a new controller in the{' '}
         <a href="/fix-stick-drift/#costs">cost comparison</a>.
       </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="new-stick">
+    <h2 id="new-stick">If a new thumbstick rests off center</h2>
+    <div class="prose limits">
+      <p>
+        Test it twice before you touch the tool. When both results are off by the same amount,{' '}
+        <a href={s.xboxRecalibrate.url}>recalibrate the stick</a>. Microsoft offers its tool for exactly this step after
+        a self-repair.
+      </p>
+      <p>
+        When the two results differ, recalibration has nothing steady to work with. Look at the joints again, and check
+        that the part was made for your model.
+      </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="safety">
+    <div>
+      <h2 id="safety">Stay safe, and know when to stop</h2>
+      <p>
+        For an Elite Series 2, Microsoft’s own service guide warns of serious injury when its steps are not followed.
+      </p>
+    </div>
+    <div class="prose limits">
+      <ul>
+        <li>
+          <strong>No power.</strong> <a href={s.ifixitSolder.url}>Never solder on something that has power</a>. Remove
+          AA batteries. An Elite Series 2 has its battery inside.
+        </li>
+        <li>
+          <strong>Eyes and air.</strong> Hot solder can fly and gives off fumes. Use safety glasses and fresh air.
+        </li>
+        <li>
+          <strong>Alcohol and heat do not mix.</strong> Put the bottle away before the iron gets hot.
+        </li>
+        <li>
+          <strong>A swollen battery ends the job.</strong> <a href={s.ifixitBattery.url}>Do not charge or use it</a>,
+          and take it to a place that accepts old batteries.
+        </li>
+      </ul>
+      <p>
+        Hand the work to a repair shop if this would be your first time with a soldering iron. Fourteen joints on each
+        stick is a hard place to begin.
+      </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="warranty">
+    <div>
+      <h2 id="warranty">How long an Xbox controller is covered</h2>
+      <p>Microsoft’s own warranty documents, read on December 29, 2026.</p>
+    </div>
+    <div>
+      <div class="table" tabindex="0" role="region" aria-label="Xbox controller warranty">
+        <table class="stack">
+          <thead>
+            <tr>
+              <th scope="col">Where you bought it</th>
+              <th scope="col">Xbox controller</th>
+              <th scope="col">Elite Series 2</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">
+                <a href={s.xboxWarrantyUs.url}>US and Canada</a>
+              </th>
+              <td data-label="Xbox controller">90 days</td>
+              <td data-label="Elite Series 2">1 year</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <a href={s.xboxWarrantyEu.url}>EEA, UK and Switzerland</a>
+              </th>
+              <td data-label="Xbox controller">90 days</td>
+              <td data-label="Elite Series 2">1 year</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose limits">
+        <p class="note">
+          Both leave out normal wear and tear, and damage from a repair that Microsoft did not authorize. So ask before
+          you open the controller. We have not checked other countries. The law where you live may protect you for
+          longer than these documents do.
+        </p>
+      </div>
     </div>
   </section>
 

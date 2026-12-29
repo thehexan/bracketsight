@@ -1,0 +1,122 @@
+---
+/* Original line drawings for the repair guides. They show where to look and copy no maker's artwork or logo. */
+interface Props {
+  kind: 'reset' | 'clean' | 'module' | 'soldered';
+  title: string;
+  /** What the drawing shows, for somebody who cannot see it. */
+  label: string;
+}
+const { kind, title, label } = Astro.props;
+/** The pins of a soldered stick, on the board line. */
+const pins = [142, 166, 190, 214, 238, 262];
+---
+
+<figure class="plot-figure diagram-figure">
+  <svg class="plot diagram" viewBox="0 0 420 290" role="img" aria-label={label}>
+    <rect class="face" width="420" height="290" rx="20"></rect>
+    {kind === 'reset' && (
+      <>
+        <path class="part" d="M96 66c2-22 14-32 34-32 16 0 24 7 26 26ZM324 66c-2-22-14-32-34-32-16 0-24 7-26 26Z" />
+        <path
+          class="part"
+          d="M118 58C90 58 72 72 62 100 47 143 32 193 34 229c2 30 28 42 51 31 22-10 35-35 53-50 9-8 18-11 31-11h82c13 0 22 3 31 11 18 15 31 40 53 50 23 11 49-1 51-31 2-36-13-86-28-129-10-28-28-42-56-42Z"
+        />
+        <path class="thin" d="M158 92h104M158 104h104M158 116h72" />
+        <rect class="logo" x="164" y="136" width="66" height="22" rx="4" />
+        <text class="diagram-text small" x="197" y="152">
+          Logo
+        </text>
+        <circle class="spot" cx="252" cy="147" r="16" />
+        <circle class="hole" cx="252" cy="147" r="4" />
+        <path class="lead-line" d="M245 163 220 236" />
+        <text class="diagram-text strong" x="210" y="260">
+          Reset hole
+        </text>
+      </>
+    )}
+    {kind === 'clean' && (
+      <>
+        <path class="part" d="M118 176a88 88 0 0 1 176 0v34H118Z" />
+        <path class="glow" d="M131 128a88 88 0 0 1 34-31M247 97a88 88 0 0 1 34 31" />
+        <path class="part" d="M192 96V66h28v30Z" />
+        <path class="part dark" d="M146 66c0-20 26-30 60-30s60 10 60 30Z" />
+        <path class="shell" d="M20 176h84M308 176h92" />
+        <path class="stick-of-swab" d="M392 44 306 104" />
+        <path class="cotton" d="M312 100 290 115" />
+        <text class="diagram-text" x="206" y="26">
+          Cap
+        </text>
+        <text class="diagram-text" x="206" y="160">
+          Dome
+        </text>
+        <text class="diagram-text" x="54" y="206">
+          Shell
+        </text>
+        <text class="diagram-text" x="360" y="36">
+          Swab
+        </text>
+        <path class="lead-line" d="M126 112 88 92" />
+        <text class="diagram-text strong" x="66" y="68">
+          Clean
+        </text>
+        <text class="diagram-text strong" x="66" y="88">
+          here
+        </text>
+        <text class="diagram-text" x="206" y="250">
+          Turn the stick and go all the way round
+        </text>
+      </>
+    )}
+    {kind === 'module' && (
+      <>
+        <path class="shell" d="M60 232h300M60 232v-64M360 232v-64" />
+        <path class="part" d="M150 92h120v86H150Z" />
+        <path class="part" d="M197 92V66h26v26Z" />
+        <path class="part dark" d="M162 66c0-16 20-24 48-24s48 8 48 24Z" />
+        <path class="thin" d="M166 194v24M254 194v24" />
+        <path class="arrow" d="M210 224v-32m-11 11 11-11 11 11" />
+        <path class="part" d="M288 214h54v-10h-40v-20h-14Z" />
+        <text class="diagram-text" x="322" y="146">
+          Lever
+        </text>
+        <path class="lead-line" d="M322 154v44" />
+        <text class="diagram-text strong" x="92" y="140">
+          Module
+        </text>
+        <text class="diagram-text" x="210" y="264">
+          Slides out whole
+        </text>
+      </>
+    )}
+    {kind === 'soldered' && (
+      <>
+        <path class="part" d="M130 100h144v86H130Z" />
+        <path class="part" d="M189 100V72h26v28Z" />
+        <path class="part dark" d="M154 72c0-16 20-24 48-24s48 8 48 24Z" />
+        {pins.map((x) => (
+          <path class="thin" d={`M${x} 186v32`} />
+        ))}
+        <rect class="board" x="50" y="194" width="320" height="16" rx="3" />
+        {pins.map((x) => (
+          <circle class="solder" cx={x} cy="216" r="7" />
+        ))}
+        <text class="diagram-text" x="332" y="180">
+          Board
+        </text>
+        <path class="lead-line" d="M150 226 118 244" />
+        <text class="diagram-text strong" x="92" y="264">
+          Solder joints
+        </text>
+        <text class="diagram-text" x="286" y="264">
+          Must be melted
+        </text>
+      </>
+    )}
+  </svg>
+  <figcaption>
+    <strong>{title}</strong>
+    <span>
+      <slot />
+    </span>
+  </figcaption>
+</figure>

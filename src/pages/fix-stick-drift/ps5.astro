@@ -1,11 +1,13 @@
 ---
 import AdSlot from '../../components/AdSlot.astro';
+import Diagram from '../../components/Diagram.astro';
 import Guide from '../../layouts/Guide.astro';
 import { sources as s } from '../../data/sources.ts';
 ---
 
 <Guide
   path="/fix-stick-drift/ps5/"
+  family="dualsense"
   heading="How to fix stick drift on a PS5 controller"
   intro="Start with what is free: try a second game, reset the controller, and clean around the stick. If the drift comes back after that, the stick is most likely worn. On a DualSense Edge you can swap it in minutes. On a standard DualSense it takes soldering or a repair."
 >
@@ -65,6 +67,14 @@ import { sources as s } from '../../data/sources.ts';
           the Sony logo, is a small hole. Press the button inside with a pin for at least 5 seconds. Then connect the
           USB cable to the console and press the PS button.
         </p>
+        <Diagram
+          kind="reset"
+          title="Where the reset hole is"
+          label="The back of a DualSense with the logo in the middle. A small round hole is directly to the right of the logo."
+        >
+          The back of a standard DualSense, turned so that you can read the logo. The hole is just to the right of it,
+          as in <a href={s.ifixitDrift.url}>iFixit’s photo</a>.
+        </Diagram>
       </li>
       <li>
         <span>Update</span>
@@ -76,13 +86,25 @@ import { sources as s } from '../../data/sources.ts';
       <li>
         <span>Clean</span>
         <p>
-          With the power off, work a cotton swab with a little <a href={s.ifixitDrift.url}>90% isopropyl alcohol</a>{' '}
-          around the base of the stick. Wait until it is completely dry.
+          Switch the controller off and unplug it. Work a cotton swab with a little{' '}
+          <a href={s.ifixitDrift.url}>90% isopropyl alcohol</a> around the dome of the stick. The swab should be damp
+          and not dripping. Wait until everything is completely dry before you switch the controller on.
         </p>
+        <Diagram
+          kind="clean"
+          title="Where to clean"
+          label="A stick from the side. The cap is on top and a round dome sits below it, inside the opening of the shell. A swab touches the dome between the cap and the shell."
+        >
+          A stick from the side. Clean the round dome that shows between the cap and the shell. Nothing has to be
+          opened.
+        </Diagram>
       </li>
       <li>
         <span>Compare</span>
-        <p>Run the same test in the same browser, with the same cable. Both readings appear side by side.</p>
+        <p>
+          <a href="/stick-drift-test/">Test again after cleaning</a>, in the same browser and with the same cable. Both
+          readings appear side by side.
+        </p>
       </li>
     </ol>
   </section>
@@ -107,10 +129,29 @@ import { sources as s } from '../../data/sources.ts';
   <section class="section wrap split" aria-labelledby="replace">
     <h2 id="replace">When cleaning is not enough</h2>
     <div class="prose limits">
+      <p>Which PS5 controller you have decides how hard this is. Here are the two kinds of stick, from the side.</p>
+      <div class="diagram-pair">
+        <Diagram
+          kind="module"
+          title="DualSense Edge"
+          label="A stick module above an open bay in the controller, with a lever beside it. An arrow shows that the module slides out."
+        >
+          Raise the lever and slide the module out.
+        </Diagram>
+        <Diagram
+          kind="soldered"
+          title="Standard DualSense"
+          label="A stick on a circuit board. Its metal pins go through the board and are held by solder joints on the other side."
+        >
+          Every pin is soldered to the board. The number of pins here is simplified.
+        </Diagram>
+      </div>
       <h3>DualSense Edge</h3>
       <p>
-        The stick is a separate module that slides out. <a href={s.ifixitEdge.url}>iFixit’s guide</a> needs no soldering
-        for it, so replacing the module makes sense as soon as cleaning has failed.
+        <a href={s.sonyEdgeModule.url}>Sony sells the stick module separately</a> and shows how to swap it. Switch the
+        controller off and unplug it first. The left and right modules are the same part.{' '}
+        <a href={s.ifixitEdge.url}>iFixit’s guide</a> needs no soldering either, so a new module makes sense as soon as
+        cleaning has failed.
       </p>
       <h3>Standard DualSense</h3>
       <p>
@@ -118,14 +159,91 @@ import { sources as s } from '../../data/sources.ts';
         calls the job difficult and plans up to four hours for it. If you have never soldered, compare a repair shop
         with a new controller in the <a href="/fix-stick-drift/#costs">cost comparison</a>.
       </p>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="new-stick">
+    <div>
+      <h2 id="new-stick">The new stick sits off center</h2>
+      <p>A new stick can do that, and it does not have to mean that the part is bad.</p>
+    </div>
+    <ol class="route">
+      <li>
+        <span>Measure</span>
+        <p>
+          Run the <a href="/stick-drift-test/">drift test</a> twice. Look at whether the stick settles in the same place
+          each time.
+        </p>
+      </li>
+      <li>
+        <span>Same place</span>
+        <p>
+          The controller still expects the old part, so this is what calibration is for. We found no calibration tool
+          from Sony. The independent <a href={s.dualshockTools.url}>dualshock-tools</a> project has one for Chrome and
+          Edge on a computer. It is not ours, so read its warnings before you save anything to the controller.
+        </p>
+      </li>
+      <li>
+        <span>New place</span>
+        <p>
+          Do not calibrate. On a standard DualSense, check the solder joints and the part. On an Edge, take the module
+          out and push it in again until it clicks.
+        </p>
+      </li>
+      <li>
+        <span>Old stick</span>
+        <p>
+          Never calibrate a worn stick to avoid a repair. The same project says that it may help for a while, but can
+          also make the drift worse with no way to undo it.
+        </p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="safety">
+    <div>
+      <h2 id="safety">Before you open or solder anything</h2>
+      <p>Cleaning from the outside is low risk. Opening the controller is not the same job.</p>
+    </div>
+    <div class="prose limits">
+      <ul>
+        <li>
+          <strong>Power.</strong> Switch the controller off and unplug it. iFixit’s guide also disconnects the battery
+          from the board before any soldering.
+        </li>
+        <li>
+          <strong>Battery.</strong> Do not bend, pierce or heat it. If it looks swollen,{' '}
+          <a href={s.ifixitBattery.url}>stop using the controller and do not charge it</a>.
+        </li>
+        <li>
+          <strong>Alcohol.</strong> It burns easily. Let it dry fully, and keep the bottle away from a hot iron.
+        </li>
+        <li>
+          <strong>Soldering.</strong> The iron burns skin, and drops of solder can fly.{' '}
+          <a href={s.ifixitSolder.url}>Wear safety glasses</a> and keep the fumes away from your face. Too much heat
+          also lifts the tracks off the board, and that is hard to repair.
+        </li>
+      </ul>
+      <h3>When a repair shop is the better choice</h3>
       <p>
-        A new stick can rest off center at first, because the controller still expects the old one. That is the moment
-        for calibration. Before that, it can make a worn stick worse.
+        Choose one if you have never soldered, if the battery is damaged, or if you cannot afford to lose the
+        controller. Practice on a broken device first if you want to learn. Ask the shop for a full price and a
+        guarantee, then <a href="/fix-stick-drift/#costs">compare it with a new controller</a>.
       </p>
-      <h3>Still under warranty?</h3>
+    </div>
+  </section>
+
+  <section class="section wrap split" aria-labelledby="warranty">
+    <h2 id="warranty">Is it still under warranty?</h2>
+    <div class="prose limits">
       <p>
-        Then stop before you open it. In the US and Canada, <a href={s.sonyWarranty.url}>Sony’s accessory warranty</a>{' '}
-        lasts one year and asks the original buyer for proof of purchase.
+        Then stop before you open it. <a href={s.sonyWarranty.url}>Sony’s accessory warranty</a> lasts one year from the
+        day of purchase. It covers the original buyer, who needs proof of purchase.
+      </p>
+      <p>
+        <strong>That text is valid only in the United States and Canada.</strong> We have not checked Sony’s terms for
+        other countries. Look on the PlayStation site for your own country, and remember that the law there may give you
+        more time than the warranty does.
       </p>
     </div>
   </section>

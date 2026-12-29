@@ -1,14 +1,17 @@
 ---
 import Base from './Base.astro';
 import Controller from '../components/Controller.astro';
+import owner from '../data/owner.json';
 import { getPage } from '../data/pages.ts';
 interface Props {
   path: string;
   heading: string;
   intro: string;
   xbox?: boolean;
+  /** The option in the repair finder that fits this guide. */
+  family: 'dualsense' | 'xbox';
 }
-const { path, heading, intro, xbox = false } = Astro.props;
+const { path, heading, intro, family, xbox = false } = Astro.props;
 const drawing = xbox ? ({ layout: 'staggered', letters: ['A', 'B', 'X', 'Y'] } as const) : {};
 const page = getPage(path);
 const parent = getPage(page.parent ?? '/');
@@ -25,8 +28,16 @@ const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UT
         <h1>{heading}</h1>
         <p class="lead">{intro}</p>
         <p class="updated">
-          Last updated <time datetime={page.updated}>{date}</time>.{' '}
-          <a href="/how-we-test/#text">How this text is written</a>
+          By <a href="/about/">{owner.creator}</a>, software developer and not a repair technician. Last updated{' '}
+          <time datetime={page.updated}>{date}</time>. <a href="/how-we-test/#text">How this text is written</a>
+        </p>
+        <p class="guide-tools">
+          <a class="button primary" href={`/fix-stick-drift/#${family}`}>
+            Find my next step
+          </a>
+          <a class="button" href="/fix-stick-drift/#costs">
+            Compare the costs
+          </a>
         </p>
       </div>
       <Controller label="Drawing of a game controller" {...drawing} />

@@ -71,7 +71,7 @@ if (page.kind === 'guide')
     url: canonical,
     image: site + shareImage(page),
     dateModified: page.updated,
-    author: { '@id': org['@id'] },
+    author: { '@id': person['@id'] },
     publisher: { '@id': org['@id'] },
   });
 if (page.path !== '/' && page.kind !== 'utility')

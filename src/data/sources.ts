@@ -12,6 +12,14 @@ export const sources = {
     name: 'iFixit, DualSense Edge joysticks replacement',
     url: 'https://www.ifixit.com/Guide/DualSense+Edge+Joysticks+Replacement/176111',
   },
+  ifixitSolder: {
+    name: 'iFixit, how to solder and desolder',
+    url: 'https://www.ifixit.com/Guide/How+To+Solder+and+Desolder+Connections/750',
+  },
+  ifixitBattery: {
+    name: 'iFixit, what to do with a swollen battery',
+    url: 'https://www.ifixit.com/Wiki/What_to_do_with_a_swollen_battery',
+  },
   ifixitSwitch: {
     name: 'iFixit, Switch Pro Controller joystick drift',
     url: 'https://www.ifixit.com/Troubleshooting/Switch_Pro_Controller/Joystick+Drift/481790',
@@ -28,6 +36,10 @@ export const sources = {
   sonyEdgeHelp: {
     name: 'PlayStation, DualSense Edge troubleshooting',
     url: 'https://www.playstation.com/en-us/support/hardware/edge-troubleshoot/',
+  },
+  sonyEdgeModule: {
+    name: 'PlayStation, replacing a DualSense Edge stick module',
+    url: 'https://www.playstation.com/en-us/support/hardware/edge-replace-stick/',
   },
   sonyConnect: {
     name: 'PlayStation, DualSense with PC, Mac and phones',
@@ -48,6 +60,14 @@ export const sources = {
   xboxRecalibrate: {
     name: 'Xbox, controller recalibration tool',
     url: 'https://support.xbox.com/en-US/help/hardware-network/controller/controller-calibration-tool',
+  },
+  xboxWarrantyUs: {
+    name: 'Microsoft hardware warranty, US and Canada',
+    url: 'https://download.microsoft.com/download/ccebd527-a975-4a91-95f1-0091f49a7e36/HW-WARR-EN-NA(05-25)v.1.pdf',
+  },
+  xboxWarrantyEu: {
+    name: 'Microsoft hardware warranty, EEA, UK and Switzerland',
+    url: 'https://download.microsoft.com/download/7/0/c/70c98e27-16bb-49e5-958a-64358cc34a11/HW-WARR-EN-EU(10-24)v.1.pdf',
   },
   xboxElite: {
     name: 'Xbox, Elite Series 2 replacement components',
